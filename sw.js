@@ -11,8 +11,8 @@
    e mostrar o aviso "Nova versão disponível" dentro do app.
    ATUALIZACAO é o contador de publicações mostrado no aviso; sobe junto, e tem que bater
    com APP_VERSAO e APP_ATUALIZACAO do index.html. */
-const VERSAO = '2026-11-28.8';
-const ATUALIZACAO = 378;
+const VERSAO = '2026-11-28.9';
+const ATUALIZACAO = 379;
 const CACHE = 'mabe-erp-' + VERSAO;
 const ESSENCIAIS = [
   './',
@@ -73,6 +73,9 @@ button{background:#1a1714;color:#faf7f2;border:0;border-radius:10px;padding:12px
    "mabe-erp-", então a troca de versão não apaga) e abre o ERP com ?compartilhado=1; a página pergunta onde guardar.
    Se vier só texto (um link), guarda o texto para a página avisar. */
 const CACHE_COMPART = 'mabe-compartilhado';
+/* o leitor de imagem (vendor/tesseract, arquivos com versão fixa, uns 5,5 MB): num cache próprio, que o activate não
+   apaga (só apaga os 'mabe-erp-'), para o celular não baixar de novo a cada publicação */
+const CACHE_OCR = 'mabe-ocr-5.1.1';
 async function receberCompartilhado(req) {
   try {
     const fd = await req.formData();
@@ -100,6 +103,19 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  /* o leitor de imagem: do cache próprio; sem ele, da rede SEM o tempo limite (no celular, 4 MB passam dos 12 s) */
+  if (url.pathname.includes('/vendor/tesseract/')) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE_OCR);
+      const emCache = await c.match(req);
+      if (emCache) return emCache;
+      const resp = await fetch(req);
+      if (resp && resp.ok) { try { await c.put(req, resp.clone()); } catch (err) {} }
+      return resp;
+    })());
+    return;
+  }
 
   if (ehDocumento(req)) {
     e.respondWith((async () => {

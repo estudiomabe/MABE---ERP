@@ -63,6 +63,14 @@ e não em CDN externo: no celular a página ficava em branco esperando
   primeiro desses PDFs e guarda na memória; fontesPdfNoDoc(doc) registra
   no documento. Sem as fontes, o PDF sai em Times/Helvetica com um
   aviso. Os outros PDFs seguem em Helvetica.
+- Tesseract.js 5.1.1 (vendor/tesseract/: tesseract.min.js, worker.min.js,
+  tesseract-core-simd-lstm.wasm.js e tesseract-core-lstm.wasm.js, e o
+  dicionário por.traineddata.gz — @tesseract.js-data/por 4.0.0_best_int;
+  licença Apache 2.0) — lê o texto do comprovante em IMAGEM recebido pelo
+  Compartilhar (textoDaImagem → linhasDoOcr → lerComprovante, o mesmo do
+  PDF). Roda no aparelho, a imagem não sai dele; carregado no primeiro uso
+  (carregarLib('ocr')); o aparelho baixa uns 5,5 MB uma vez (o sw.js guarda
+  em mabe-ocr-5.1.1, um cache que não é apagado a cada publicação).
 - xlsx-js-style 1.2.0 (vendor/xlsx.bundle.js; fork do SheetJS com suporte
   a estilos de célula) — exportação do backup em Excel com a identidade
   visual do estúdio.

@@ -2493,8 +2493,8 @@ window.addEventListener('error',e=>{mostrarErroGlobal((e.message||'erro')+(e.lin
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;mostrarErroGlobal('(promessa) '+(r&&r.message?r.message:String(r))+(r&&r.stack?' — '+String(r.stack).split('\n').slice(1,2).join('').trim():''));});
 /* ================= BIBLIOTECAS SOB DEMANDA =================
    Gráficos, PDF e Excel são pesados e quase nunca usados de cara: entram no primeiro uso. */
-const LIB_ARQS={chart:['vendor/chart.umd.min.js'],jspdf:['vendor/jspdf.umd.min.js','vendor/jspdf.plugin.autotable.min.js'],xlsx:['vendor/xlsx.bundle.js']};
-const LIB_PRONTA={chart:()=>!!window.Chart,jspdf:()=>!!window.jspdf,xlsx:()=>!!window.XLSX};
+const LIB_ARQS={chart:['vendor/chart.umd.min.js'],jspdf:['vendor/jspdf.umd.min.js','vendor/jspdf.plugin.autotable.min.js'],xlsx:['vendor/xlsx.bundle.js'],ocr:['vendor/tesseract/tesseract.min.js']};
+const LIB_PRONTA={chart:()=>!!window.Chart,jspdf:()=>!!window.jspdf,xlsx:()=>!!window.XLSX,ocr:()=>!!window.Tesseract};
 const LIB_CARGA={};
 function carregarLib(nome){
  if(LIB_PRONTA[nome]())return Promise.resolve(true);
@@ -2503,7 +2503,7 @@ function carregarLib(nome){
    const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=()=>falhou(new Error(src));document.head.appendChild(el);})),
   Promise.resolve()).then(()=>true).catch(()=>{delete LIB_CARGA[nome];return false;});
  return LIB_CARGA[nome];}
-const LIB_NOMES={chart:'de gráficos',jspdf:'de PDF',xlsx:'de planilha'};
+const LIB_NOMES={chart:'de gráficos',jspdf:'de PDF',xlsx:'de planilha',ocr:'de leitura de imagem'};
 async function libPronta(nome){const ok=await carregarLib(nome);
  if(!ok)toast('Não consegui carregar a biblioteca '+LIB_NOMES[nome]+'. Verifique sua conexão e tente de novo.','error',7000);
  return ok;}
@@ -15464,7 +15464,8 @@ async function textoDoPdf(bytes,inflar){
    O manifest.json põe o ERP instalado na lista do Compartilhar (imagem e PDF). O sw.js recebe o arquivo, guarda no
    cache "mabe-compartilhado" (fica lá até ser anexado ou descartado: "Agora não" mostra de novo na próxima abertura)
    e abre ./?compartilhado=1. Aqui a pessoa escolhe o lançamento, e o arquivo vai pelo mesmo caminho do 📎
-   (anexarCompFin). Só no Android com o app instalado pelo Chrome; no iPhone o sistema não oferece isso. */
+   (anexarCompFin). Só no Android com o app instalado pelo Chrome; no iPhone o sistema não oferece isso.
+   Desde 28/11/2026 a imagem também é lida (textoDaImagem, Tesseract no aparelho), não só o PDF. */
 const CACHE_COMPART='mabe-compartilhado';
 const COMPART={itens:[],textos:[],tipo:'todas',soSem:true,busca:'',gravando:false,urls:[]};
 async function lerCompartilhados(){if(!('caches' in window))return {itens:[],textos:[]};
@@ -15501,7 +15502,7 @@ function htmlArqsCompart(){
 /* o caminho principal: a janela "Novo Lançamento" do Financeiro, com o comprovante preso (vai junto no Salvar).
    Tipo começa em Saída (o comprovante de um pagamento feito), data de hoje, Pago */
 var FIN_COMP_PENDENTE=null;
-/* LIDO_COMP: o que saiu do PDF ({valor,data,tipo,nome,autent,desc}) ou null; ACHADO_COMP: {f,exato} quando o
+/* LIDO_COMP: o que saiu do PDF ou da imagem ({valor,data,tipo,nome,autent,desc,daImagem}) ou null; ACHADO_COMP: {f,exato} quando o
    pagamento já está no Financeiro (exato = pela Autenticação, que é o identificador da linha do extrato) */
 var LIDO_COMP=null,ACHADO_COMP=null,CC_LEMBRADO_COMP='';
 async function abrirLancCompart(opc){opc=opc||{};
@@ -15529,8 +15530,42 @@ async function abrirLancCompart(opc){opc=opc||{};
  prepararCompModalFin('');
  if(!d)setTimeout(()=>{try{$('fin-desc').focus();}catch(e){}},120);}
 /* ----- ler o comprovante (PDF com texto, como o da Cora) ----- */
-async function lerComprovanteRecebido(){const it=COMPART.itens.find(x=>x.file&&x.file.type==='application/pdf');if(!it)return null;
- try{const linhas=await textoDoPdf(new Uint8Array(await it.file.arrayBuffer()),inflarPdf);return lerComprovante(linhas);}catch(e){return null;}}
+async function lerComprovanteRecebido(){const it=COMPART.itens.find(x=>x.file&&x.file.type==='application/pdf');
+ if(it){try{const linhas=await textoDoPdf(new Uint8Array(await it.file.arrayBuffer()),inflarPdf);return lerComprovante(linhas);}catch(e){return null;}}
+ /* sem PDF: a imagem (print do app do banco, foto do papel) */
+ const im=COMPART.itens.find(x=>x.file&&/^image\//.test(x.file.type));if(!im)return null;
+ toast('Lendo a imagem do comprovante…'+(window.Tesseract?'':' Na primeira vez o aparelho baixa o leitor (uns 5 MB) e guarda.'),'info',9000);
+ try{const linhas=await textoDaImagem(im.file);
+  const d=linhas&&linhas.length?lerComprovante(linhasDoOcr(linhas)):null;
+  if(!d){toast('Não consegui ler os dados da imagem: preencha o valor e a descrição.','info',7000);return null;}
+  d.daImagem=true;return d;}
+ catch(e){toast('Não consegui ler a imagem ('+((e&&e.message)||e)+'): preencha o valor e a descrição.','info',8000);return null;}}
+/* ----- ler o comprovante em IMAGEM -----
+   Tesseract.js 5.1.1 (vendor/tesseract/, licença Apache 2.0), em português, roda no próprio aparelho: a imagem não sai
+   dele. No primeiro uso baixa uns 5,5 MB (o núcleo de leitura e o dicionário); o sw.js guarda num cache que não some a
+   cada publicação, e o dicionário fica também no IndexedDB do próprio Tesseract. Um leitor só por sessão. */
+let OCR_WORKER=null;
+async function textoDaImagem(file){
+ if(!await carregarLib('ocr'))throw new Error('leitor não carregou — confira a internet');
+ /* caminhos absolutos: o leitor roda num worker criado a partir de um blob, onde caminho relativo não funciona */
+ const base=new URL('vendor/tesseract/',location.href).href;
+ if(!OCR_WORKER)OCR_WORKER=Tesseract.createWorker('por',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true})
+  .catch(e=>{OCR_WORKER=null;throw e;});
+ const w=await OCR_WORKER,r=await w.recognize(file);
+ return String((r&&r.data&&r.data.text)||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}
+/* no print do app o rótulo e o valor vêm na mesma linha ("Valor R$ 333,33", "Destinatário: Fulano"); o lerComprovante
+   espera o rótulo numa linha e o valor na seguinte, como no PDF: aqui a linha é partida em duas */
+const ROT_OCR=/^(valor pago|valor do pagamento|valor da transferencia|valor|quem pagou|quem recebeu|pagador|recebedor|destinatario|destino|origem|remetente|favorecido|beneficiario|para|de|data e hora|data do pagamento|data da transferencia|data|autenticacao)\b\s*:?\s*(.+)$/;
+function linhasDoOcr(linhas){const out=[];
+ linhas.forEach(l=>{
+  /* "Nome" é rótulo dentro do bloco Destino/Origem (Nubank, Inter): sozinho some; "Nome Fulano" vira "Fulano" */
+  if(/^nome\s*:?$/i.test(l))return;
+  l=l.replace(/^nome\s*:?\s+/i,'');
+  const m=semAcento(l).match(ROT_OCR);
+  /* semAcento só tira os acentos: as posições batem com a linha original */
+  if(m&&m[2].trim()){const n=m[1].length;out.push(l.slice(0,n).trim(),l.slice(n).replace(/^\s*:?\s*/,'').trim());}
+  else out.push(l);});
+ return out;}
 async function inflarPdf(u){if(typeof DecompressionStream==='undefined')throw new Error('sem DecompressionStream');
  return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());}
 /* das linhas do comprovante: valor, data, tipo (o estúdio no "De" = Saída; no "Para" = Entrada), nome do outro lado,
@@ -15540,9 +15575,13 @@ function lerComprovante(linhas){if(!Array.isArray(linhas)||!linhas.length)return
  const pos=rots=>N.findIndex(x=>rots.includes(x));
  const depois=rots=>{const i=pos(rots);return i>=0&&i<L.length-1?L[i+1]:'';};
  const bloco=rots=>{const i=pos(rots);return i>=0?L.slice(i+1,i+4).join(' '):'';};
- const vtxt=depois(['valor','valor pago','valor do pagamento','valor da transferencia'])||L.find(x=>/R\$\s*[\d.]+,\d{2}/.test(x))||'';
+ const vtxt=depois(['valor','valor pago','valor do pagamento','valor da transferencia'])||L.find(x=>/R[$S]\s*[\d.]+,\d{2}/.test(x))||'';
  const vm=vtxt.match(/([\d.]+,\d{2})/),valor=vm?Number(vm[1].replace(/\./g,'').replace(',','.')):null;
- const dl=L.find(x=>/\b\d{2}\/\d{2}\/\d{4}\b/.test(x))||'',dm=dl.match(/(\d{2})\/(\d{2})\/(\d{4})/),data=dm?dm[3]+'-'+dm[2]+'-'+dm[1]:'';
+ const dl=L.find(x=>/\b\d{2}\/\d{2}\/\d{4}\b/.test(x))||'',dm=dl.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+ /* o app do banco às vezes escreve o mês por extenso: "16 nov 2026", "16 de novembro de 2026" */
+ const MES_TXT={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+ const me=dm?null:N.map(x=>x.match(/\b(\d{1,2})\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s*(?:de\s+)?(\d{4})\b/)).find(Boolean);
+ const data=dm?dm[3]+'-'+dm[2]+'-'+dm[1]:me?me[3]+'-'+String(MES_TXT[me[2]]).padStart(2,'0')+'-'+String(me[1]).padStart(2,'0'):'';
  const DE=['de','pagador','origem','remetente','quem pagou'],PARA=['para','recebedor','destinatario','destino','favorecido','beneficiario','quem recebeu'];
  const cnpj=String(((DB.config||{}).empresa||{}).cnpj||'').replace(/\D/g,'');
  const ehEstudio=t=>{const s=semAcento(t);return NOME_ESTUDIO_FIN.test(s)||(cnpj.length===14&&s.replace(/\D/g,'').includes(cnpj));};
@@ -15580,7 +15619,7 @@ function htmlCompPendenteFin(){const a=ACHADO_COMP,d=LIDO_COMP;let msg;
  const ccTxt=CC_LEMBRADO_COMP&&d&&d.nome?' O centro de custo veio da última vez com '+esc(d.nome)+'.':'';
  if(a&&a.exato)msg='<div class="cpt-ok">✓ Este pagamento já está no Financeiro (veio do extrato do banco). Confira o centro de custo, o pedido e a observação e toque em Salvar: o comprovante vai junto.'+ccTxt+'</div>';
  else if(a)msg='<div class="cpt-talvez">Achei no Financeiro um lançamento com o mesmo valor e a mesma data. Se for este, confira e toque em Salvar: o comprovante vai junto.'+ccTxt+'</div>';
- else if(d)msg='<div class="cpt-ok">✓ Lido do comprovante: tipo, data, valor e descrição'+(CC_LEMBRADO_COMP?'; o centro de custo é o da última vez com '+esc(d.nome):'')+'. Confira e toque em Salvar.</div>';
+ else if(d)msg='<div class="cpt-ok">✓ Lido '+(d.daImagem?'da imagem do comprovante (confira com atenção: a leitura de imagem pode errar)':'do comprovante')+': tipo, data, valor e descrição'+(CC_LEMBRADO_COMP?'; o centro de custo é o da última vez com '+esc(d.nome):'')+'. Confira e toque em Salvar.</div>';
  else msg='<div class="comp-fin-nota">Vai junto quando você tocar em Salvar.</div>';
  return '<div class="cpt-arqs" style="margin-bottom:6px">'+htmlArqsCompart()+'</div>'+msg
   +'<div class="cpt-acoes-form">'+(a?'<button type="button" class="btn btn-ghost btn-sm" onclick="abrirLancCompart({novo:true})">Não é este: criar lançamento novo</button>'
@@ -17328,6 +17367,14 @@ e não em CDN externo: no celular a página ficava em branco esperando
   primeiro desses PDFs e guarda na memória; fontesPdfNoDoc(doc) registra
   no documento. Sem as fontes, o PDF sai em Times/Helvetica com um
   aviso. Os outros PDFs seguem em Helvetica.
+- Tesseract.js 5.1.1 (vendor/tesseract/: tesseract.min.js, worker.min.js,
+  tesseract-core-simd-lstm.wasm.js e tesseract-core-lstm.wasm.js, e o
+  dicionário por.traineddata.gz — @tesseract.js-data/por 4.0.0_best_int;
+  licença Apache 2.0) — lê o texto do comprovante em IMAGEM recebido pelo
+  Compartilhar (textoDaImagem → linhasDoOcr → lerComprovante, o mesmo do
+  PDF). Roda no aparelho, a imagem não sai dele; carregado no primeiro uso
+  (carregarLib('ocr')); o aparelho baixa uns 5,5 MB uma vez (o sw.js guarda
+  em mabe-ocr-5.1.1, um cache que não é apagado a cada publicação).
 - xlsx-js-style 1.2.0 (vendor/xlsx.bundle.js; fork do SheetJS com suporte
   a estilos de célula) — exportação do backup em Excel com a identidade
   visual do estúdio.
@@ -19514,13 +19561,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.8';
+const APP_VERSAO='2026-11-28.9';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=378;
+const APP_ATUALIZACAO=379;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
