@@ -1103,6 +1103,45 @@ body.sem-fin-obs .fin-obs { display:none; }
 .conc-ajuste { background:rgba(200,169,110,0.12);border-left:3px solid var(--accent);border-radius:8px;padding:11px 13px;font-size:13px;margin-bottom:14px;line-height:1.5; }
 /* Financeiro: abas Lançamentos / Conferir com o banco (só com as colunas de origem no banco) */
 .fin-abas { display:inline-flex;margin-bottom:14px; }
+/* aba Datas de Pagamentos e Vencimentos */
+.fd-mes { display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:14px; }
+.fd-mes strong { min-width:120px;text-align:center; }
+.fd-grid { display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start; }
+.fd-card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+.fd-tit { font-size:14px;font-weight:700;margin-bottom:4px; }
+.fd-resumo { display:block;font-size:11.5px;font-weight:500;color:var(--text-muted);margin-top:2px; }
+.fd-nota { font-size:11px;color:var(--text-muted);margin:8px 0 6px;line-height:1.45; }
+.fd-cab, .fd-l { display:grid;gap:10px;align-items:center; }
+.fd-l-cf { grid-template-columns:minmax(0,1.2fr) 98px 64px 64px minmax(0,1.2fr) minmax(0,1.5fr); }
+.fd-busca { padding:6px 9px;font-size:12.5px; }
+.fd-sit small { display:block;font-weight:500;color:var(--text-muted);margin-top:1px; }
+.fd-l-fp { grid-template-columns:minmax(0,1fr) 110px; }
+.fd-cab { font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-muted);padding:8px 0 6px;border-bottom:1px solid var(--border); }
+.fd-l { padding:9px 0;border-bottom:1px solid var(--border);font-size:13px; }
+.fd-l:last-child { border-bottom:0; }
+.fd-nome { font-weight:600;overflow-wrap:anywhere; }
+.fd-val { text-align:right;font-size:12.5px; }
+.fd-campo small { display:none; }
+.fd-dia { padding:6px 8px;text-align:center;font-family:var(--mono); }
+.fd-sit { font-size:12px;color:var(--text-muted); }
+.fd-sit.ok { color:var(--success);font-weight:700; } .fd-sit.perto { color:var(--warning);font-weight:700; } .fd-sit.atraso { color:var(--danger);font-weight:700; }
+.fd-pago { display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer; }
+.fd-pago input { width:18px;height:18px;margin:0; }
+.fd-vazio { font-size:12.5px;color:var(--text-muted);padding:10px 0; }
+@media (max-width:860px) {
+  .fd-grid { grid-template-columns:minmax(0,1fr); }
+  .fd-card { padding:14px; }
+  .fd-cab { display:none; }
+  .fd-l-cf { grid-template-columns:1fr 1fr;gap:8px 12px;grid-template-areas:"nome val" "chega vence" "busca busca" "sit sit"; }
+  .fd-l-cf .fd-nome { grid-area:nome; } .fd-l-cf .fd-val { grid-area:val; }
+  .fd-l-cf .fd-c-chega { grid-area:chega; } .fd-l-cf .fd-c-vence { grid-area:vence; }
+  .fd-l-cf .fd-c-busca { grid-area:busca; } .fd-l-cf .fd-sit { grid-area:sit;font-size:13px; }
+  .fd-busca { min-height:42px;font-size:16px; }
+  .fd-campo small { display:block;font-size:10.5px;color:var(--text-muted);margin-bottom:3px; }
+  .fd-l-fp { grid-template-columns:1fr 120px; }
+  .fd-l-fp .fd-campo small { display:none; }
+  .fd-dia { min-height:42px;font-size:16px; }
+}
 .fin-abas .per-tab { display:inline-flex;align-items:center;gap:6px; }
 .fin-aba-n { min-width:18px;padding:0 6px;border-radius:10px;background:var(--accent);color:#1a1714;font-size:10.5px;font-family:var(--mono);font-weight:700;line-height:17px;text-align:center; }
 .fin-aba-n:empty { display:none; }
@@ -1639,6 +1678,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
       <div class="per-tabs fin-abas" id="fin-abas" role="tablist" aria-label="Financeiro" style="display:none">
         <button type="button" class="per-tab active" role="tab" data-vista="lista" onclick="trocarVistaFin('lista')">Lançamentos</button>
         <button type="button" class="per-tab" role="tab" data-vista="conferir" onclick="trocarVistaFin('conferir')">Conferir com o banco<span class="fin-aba-n" id="fin-conferir-n"></span></button>
+        <button type="button" class="per-tab" role="tab" data-vista="datas" onclick="trocarVistaFin('datas')">Datas de Pagamentos e Vencimentos</button>
       </div>
       <div class="period-bar" id="fin-per-bar">
         <div class="per-tabs">
@@ -1650,7 +1690,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <select class="form-control" id="fin-per-ano-sel" style="width:auto;min-width:90px" aria-label="Ano" onchange="onFinChange()"></select>
         <span id="fin-per-label" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--text-muted)"></span>
       </div>
-      <div class="stat-row">
+      <div class="stat-row" id="fin-stats">
         <div class="stat-box"><div class="stat-value" id="fin-saldo">R$0</div><div class="stat-label">Saldo Atual</div><div class="fin-saldo-div" id="fin-saldo-div"></div></div>
         <div class="stat-box"><div class="stat-value" id="fin-ent" style="color:var(--success)">R$0</div><div class="stat-label">Recebido no mês</div><div class="fin-ent-taxa" id="fin-ent-taxa" title="A diferença entre as vendas que caíram na maquininha e o repasse que entrou no banco (Juntar repasse, em Conferir com o banco)"></div></div>
         <div class="stat-box"><div class="stat-value" id="fin-sai" style="color:var(--danger)">R$0</div><div class="stat-label">Pago no mês</div></div>
@@ -1663,6 +1703,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <div class="cb-intro">O extrato do banco é a referência. Quando um lançamento seu (do pedido, à mão ou da compra) é o mesmo dinheiro de uma linha do banco, <strong>Mesclar</strong> deixa só a linha do banco: ela fica com a data e o valor do banco e recebe o seu nome, o pedido, o centro de custo e a observação. O seu sai das listas e das contas. Nada é mesclado sozinho, e <strong>Separar</strong> desfaz.</div>
         <div id="fin-conferir-corpo"></div>
       </div>
+      <div id="fin-datas-view" style="display:none"></div>
     </div>
 
     <div class="section" id="section-centrocustos">
@@ -2589,6 +2630,7 @@ function loadDB(){try{DB=JSON.parse(localStorage.getItem(DKEY));}catch(e){DB=nul
  if(!DB.config.custosFixosExtras)DB.config.custosFixosExtras=[];
  if(!DB.config.temposProducao)DB.config.temposProducao={};
  if(!DB.config.folhaPagamento)DB.config.folhaPagamento=[];
+ if(!DB.config.agendaContas)DB.config.agendaContas={contas:{},pagos:{},folha:{}};
  if(!DB.config.empresa)DB.config.empresa={endereco:'',bairro:'',cep:'',cidade:'',estado:'',telefone:'',email:'',site:''};
  ['endereco','bairro','cep','cidade','estado','telefone','email','site'].forEach(k=>{if(DB.config.empresa[k]===undefined)DB.config.empresa[k]='';});}
 /* o espaço do navegador para a cópia local é limitado (uns 5 milhões de caracteres): cheio, o setItem dá erro. Antes o
@@ -3484,7 +3526,7 @@ const quandoPeriodoFin=()=>PER_FIN.modo==='tudo'?'':PER_FIN.modo==='ano'?String(
 /* a barra (some na aba Conferir com o banco, como a lista) e os rótulos "Recebido em out/2026" / "Pago em 2026" */
 function pintarPeriodoFin(){const barra=$('fin-per-bar');if(!barra)return;
  syncPerBar('fin-per',PER_FIN);
- barra.style.display=FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO?'none':'';
+ barra.style.display=(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO)||FIN_VISTA==='datas'?'none':'';
  const quando=quandoPeriodoFin();
  [['fin-ent','Recebido'],['fin-sai','Pago']].forEach(([id,nome])=>{const v=$(id),l=v&&v.parentElement&&v.parentElement.querySelector('.stat-label');if(!l)return;
   if(l.dataset.rotulo===undefined)l.dataset.rotulo=l.textContent;
@@ -12967,7 +13009,8 @@ function renderFinanceiro(){pintarPeriodoFin();const ym=today().slice(0,7);
  /* as sugestões são calculadas uma vez para as abas, a aba Conferir e o bloco do saldo (o desenho só lê) */
  SUGESTOES_FIN_MEMO=FIN_LIGACAO_NO_BANCO?sugestoesFinAgora():null;CONF_SALDO_FIN_MEMO={};
  try{pintarAbasFin();
-  if(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO){renderConferirBancoFin();return;}}
+  if(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO){renderConferirBancoFin();return;}
+  if(FIN_VISTA==='datas')return;}
  finally{SUGESTOES_FIN_MEMO=null;CONF_SALDO_FIN_MEMO=null;}
  const fTipo=$('fin-tipo-filter')?$('fin-tipo-filter').value:'';
  const fSt=$('fin-status-filter')?$('fin-status-filter').value:'';
@@ -14781,7 +14824,105 @@ function depoisDestravarFin(fazer){const travado=ajusteTravadoFin(),p=fazer();
   return r;});}
 
 /* ----- telas ----- */
-function trocarVistaFin(v){FIN_VISTA=v==='conferir'?'conferir':'lista';irAoTopo();FIN_MOSTRAR=FIN_PASSO;renderFinanceiro();
+/* ================= DATAS DE PAGAMENTOS E VENCIMENTOS =================
+   Aba do Financeiro (pedido do dono, 28/11/2026). Custos Fixos: cada conta das Configurações (aluguel, IPTU, água,
+   energia, contador, outros e os extras), com o dia em que a conta chega, o dia do vencimento e a situação no mês
+   escolhido. O "paga" vem do Financeiro (pedido do dono): uma saída do mês cujo texto (o do lançamento ou o do banco)
+   tem o "como aparece no extrato" da conta — ex.: LIGHT para a Energia —, ou o nome da conta quando ele está vazio.
+   Paga = lançamento Pago; lançada = Pendente. Folha de Pagamento: o dia de pagamento de cada pessoa da folha das
+   Configurações. Guardado num campo só da tabela config, 'agendaContas': {contas:{chave:{chega,vence,busca}},
+   folha:{id:{dia}}}. As contas, os valores e as pessoas continuam nas Configurações. */
+const CF_FIXOS=[['aluguel','Aluguel'],['iptu','IPTU'],['agua','Água'],['energia','Energia'],['contador','Contador'],['outros','Outros']];
+let FIN_DATAS_YM=null;
+function agendaContas(){let a=DB.config.agendaContas;if(!a||typeof a!=='object'||Array.isArray(a))a=DB.config.agendaContas={};
+ a.contas=a.contas||{};a.pagos=a.pagos||{};a.folha=a.folha||{};return a;}
+/* só as contas que existem: com valor nas Configurações ou com alguma data já marcada */
+function contasFixasAgenda(){const cf=DB.config.cf||{},ag=agendaContas();
+ return CF_FIXOS.map(([k,nome])=>({k,nome,valor:Number(cf[k])||0}))
+  .concat((DB.config.custosFixosExtras||[]).map(c=>({k:'x:'+c.id,nome:c.nome||'(sem nome)',valor:Number(c.valor)||0})))
+  .filter(c=>c.valor>0||ag.contas[c.k]);}
+/* dia 31 em fevereiro vira o último dia do mês */
+const diaDoMesFin=(ym,dia)=>{const [a,m]=ym.split('-').map(Number),ult=new Date(a,m,0).getDate();return ym+'-'+String(Math.min(Math.max(1,dia),ult)).padStart(2,'0');};
+/* as saídas do mês que são desta conta: o texto do lançamento ou o do banco tem um dos termos (separados por vírgula)
+   do "como aparece no extrato"; vazio, procura pelo nome da conta. Sem acento e sem diferença de maiúscula. */
+function termosContaFin(c,ag){const b=String((ag.contas[c.k]||{}).busca||'').trim()||c.nome;
+ return b.split(',').map(t=>semAcento(t).trim()).filter(t=>t.length>=3);}
+function lancamentosContaFin(ym,c,ag){const termos=termosContaFin(c,ag);if(!termos.length)return [];
+ return finVisiveis().filter(f=>f.tipo==='Saída'&&f.status!=='Cancelado'&&String(f.data||'').slice(0,7)===ym
+  &&termos.some(t=>semAcento((f.desc||'')+' '+(f.descBanco||'')).includes(t)));}
+function situacaoContaFin(ym,c,ag){const ls=lancamentosContaFin(ym,c,ag);
+ const pagos=ls.filter(f=>f.status==='Pago'),pend=ls.filter(f=>f.status!=='Pago');
+ const soma=l=>l.reduce((s,f)=>s+(Number(f.val)||0),0),datas=l=>l.map(f=>fmtD(f.data).slice(0,5)).join(', ');
+ if(pagos.length)return {cls:'ok',pago:true,txt:'✓ Paga em '+datas(pagos),sub:fmt(soma(pagos))+(pagos.length>1?' em '+pagos.length+' lançamentos':'')+' no Financeiro'};
+ const v=ag.contas[c.k]&&ag.contas[c.k].vence,d=v?diaDoMesFin(ym,v):null,dias=d?diasEntre(today(),d):null;
+ if(pend.length)return {cls:dias!==null&&dias<0?'atraso':'perto',txt:'Lançada, ainda não paga',sub:fmt(soma(pend))+' pendente no Financeiro'+(d?' · vence '+fmtD(d):'')};
+ if(!d)return {cls:'',txt:'Nenhum pagamento no Financeiro',sub:'sem vencimento marcado'};
+ const sub='nenhum pagamento no Financeiro';
+ if(dias<0)return {cls:'atraso',txt:'Atrasada há '+(-dias)+(dias===-1?' dia':' dias'),sub};
+ if(dias===0)return {cls:'perto',txt:'Vence hoje',sub};
+ if(dias<=5)return {cls:'perto',txt:'Vence em '+dias+(dias===1?' dia':' dias'),sub};
+ return {cls:'',txt:'Vence '+fmtD(d),sub};}
+function renderDatasFin(){const el=$('fin-datas-view');if(!el)return;
+ const ym=FIN_DATAS_YM||(FIN_DATAS_YM=today().slice(0,7)),ag=agendaContas(),pode=canEdit();
+ const [ano,mes]=ym.split('-').map(Number),nomeMes=MESES[mes-1]+'/'+ano,dis=pode?'':' disabled';
+ const dia=(val,acao,rot)=>'<input type="number" class="form-control fd-dia" min="1" max="31" step="1" inputmode="numeric" placeholder="—" aria-label="'+esc(rot)+'" value="'+(val||'')+'" onchange="'+acao+'"'+dis+'>';
+ const contas=contasFixasAgenda().sort((a,b)=>((ag.contas[a.k]||{}).vence||99)-((ag.contas[b.k]||{}).vence||99)||a.nome.localeCompare(b.nome,'pt-BR'));
+ const sits=new Map(contas.map(c=>[c.k,situacaoContaFin(ym,c,ag)])),pagas=contas.filter(c=>sits.get(c.k).pago);
+ const total=contas.reduce((s,c)=>s+c.valor,0),totalPago=pagas.reduce((s,c)=>s+c.valor,0);
+ let h='<div class="fd-mes"><button type="button" class="btn btn-ghost btn-sm" onclick="mudarMesDatasFin(-1)" aria-label="Mês anterior">‹</button><strong>'+nomeMes+'</strong>'
+  +'<button type="button" class="btn btn-ghost btn-sm" onclick="mudarMesDatasFin(1)" aria-label="Mês seguinte">›</button>'
+  +(ym!==today().slice(0,7)?'<button type="button" class="btn btn-ghost btn-sm" onclick="mudarMesDatasFin(0)">Mês atual</button>':'')+'</div><div class="fd-grid">';
+ /* Custos Fixos */
+ h+='<div class="fd-card"><div class="fd-tit">Custos Fixos<span class="fd-resumo">'+pagas.length+' de '+contas.length+(contas.length===1?' conta paga':' contas pagas')+' em '+nomeMes.toLowerCase()+' · '+fmt(totalPago)+' de '+fmt(total)+'</span></div>'
+  +'<div class="fd-nota">Os dias valem para todo mês. Se a conta foi paga vem do <strong>Financeiro</strong>: uma saída do mês escolhido acima com o texto de “Como aparece no extrato” (ex.: LIGHT, Contabilidade; mais de um, separe por vírgula). Vazio, procura pelo nome da conta. As contas e os valores vêm das Configurações (Custo Fixo).</div>';
+ if(!contas.length)h+='<div class="fd-vazio">Nenhum custo fixo nas Configurações. Cadastre em Configurações → Custo Fixo.</div>';
+ else{h+='<div class="fd-cab fd-l-cf"><span>Conta</span><span style="text-align:right">Valor/mês</span><span>Chega dia</span><span>Vence dia</span><span>Como aparece no extrato</span><span>Situação no mês</span></div>';
+  contas.forEach(c=>{const d=ag.contas[c.k]||{},s=sits.get(c.k);
+   h+='<div class="fd-l fd-l-cf" data-k="'+esc(c.k)+'"><span class="fd-nome">'+esc(c.nome)+'</span><span class="fd-val mono">'+fmt(c.valor)+'</span>'
+    +'<label class="fd-campo fd-c-chega"><small>Chega dia</small>'+dia(d.chega,"mudarDiaContaFin(this,'chega')",'Dia em que a conta de '+c.nome+' chega')+'</label>'
+    +'<label class="fd-campo fd-c-vence"><small>Vence dia</small>'+dia(d.vence,"mudarDiaContaFin(this,'vence')",'Dia do vencimento de '+c.nome)+'</label>'
+    +'<label class="fd-campo fd-c-busca"><small>Como aparece no extrato</small><input type="text" class="form-control fd-busca" maxlength="120" placeholder="'+esc(c.nome)+'" aria-label="Como '+esc(c.nome)+' aparece no extrato" value="'+esc(d.busca||'')+'" onchange="mudarBuscaContaFin(this)"'+dis+'></label>'
+    +'<span class="fd-sit '+s.cls+'">'+s.txt+(s.sub?'<small>'+s.sub+'</small>':'')+'</span></div>';});}
+ h+='</div>';
+ /* Folha de Pagamento: por enquanto, só o dia de cada pessoa */
+ const folha=(DB.config.folhaPagamento||[]).slice().sort((a,b)=>((ag.folha[a.id]||{}).dia||99)-((ag.folha[b.id]||{}).dia||99)||String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+ h+='<div class="fd-card"><div class="fd-tit">Folha de Pagamento</div><div class="fd-nota">O dia de pagamento de cada pessoa. As pessoas vêm das Configurações (Folha de Pagamento).</div>';
+ if(!folha.length)h+='<div class="fd-vazio">Ninguém na folha das Configurações.</div>';
+ else{h+='<div class="fd-cab fd-l-fp"><span>Pessoa</span><span>Dia de pagamento</span></div>';
+  folha.forEach(p=>{h+='<div class="fd-l fd-l-fp" data-id="'+esc(p.id)+'"><span class="fd-nome">'+esc(p.nome)+'</span>'
+   +'<label class="fd-campo"><small>Dia de pagamento</small>'+dia((ag.folha[p.id]||{}).dia,'mudarDiaFolhaFin(this)','Dia de pagamento de '+p.nome)+'</label></div>';});}
+ h+='</div></div>';
+ el.innerHTML=h;}
+function mudarMesDatasFin(n){const ym=FIN_DATAS_YM||today().slice(0,7);
+ if(!n)FIN_DATAS_YM=today().slice(0,7);else{const [a,m]=ym.split('-').map(Number);FIN_DATAS_YM=ymDe(a,m-1+n);}
+ renderDatasFin();}
+/* grava o campo inteiro, uma gravação depois da outra (duas mudanças rápidas não se atropelam) */
+let AGENDA_FILA=Promise.resolve();
+function salvarAgendaFin(det){saveDB();const valor=JSON.stringify(agendaContas());
+ AGENDA_FILA=AGENDA_FILA.then(async()=>{const {error}=await supa.from('config').upsert({campo:'agendaContas',valor});
+  if(error){toast('Erro ao salvar no Supabase: '+error.message,'error');return;}
+  syncSheets('config','upsert',{campo:'agendaContas',valor});if(det)log('editar','Financeiro',det);}).catch(()=>{});}
+/* dia de 1 a 31; vazio apaga; outro número volta ao que estava */
+function lerDiaFin(inp){const t=String(inp.value).trim();if(t==='')return '';const v=Number(t);
+ if(!Number.isInteger(v)||v<1||v>31){toast('O dia vai de 1 a 31.','error');return null;}return v;}
+function mudarDiaContaFin(inp,campo){if(!guard()){renderDatasFin();return;}
+ const k=inp.closest('[data-k]').dataset.k,v=lerDiaFin(inp);if(v===null){renderDatasFin();return;}
+ const ag=agendaContas(),c=Object.assign({},ag.contas[k]);if(v)c[campo]=v;else delete c[campo];
+ if(c.chega||c.vence||c.busca)ag.contas[k]=c;else delete ag.contas[k];
+ const nome=(contasFixasAgenda().find(x=>x.k===k)||{nome:k}).nome;
+ salvarAgendaFin(nome+': '+(campo==='chega'?'conta chega':'vence')+' '+(v?'dia '+v:'sem dia marcado'));renderDatasFin();}
+function mudarBuscaContaFin(inp){if(!guard()){renderDatasFin();return;}
+ const k=inp.closest('[data-k]').dataset.k,v=String(inp.value).trim().slice(0,120),ag=agendaContas();
+ const c=Object.assign({},ag.contas[k]);if(v)c.busca=v;else delete c.busca;
+ if(c.chega||c.vence||c.busca)ag.contas[k]=c;else delete ag.contas[k];
+ const nome=(contasFixasAgenda().find(x=>x.k===k)||{nome:k}).nome;
+ salvarAgendaFin(nome+': aparece no extrato como "'+(v||nome)+'"');renderDatasFin();}
+function mudarDiaFolhaFin(inp){if(!guard()){renderDatasFin();return;}
+ const id=inp.closest('[data-id]').dataset.id,v=lerDiaFin(inp);if(v===null){renderDatasFin();return;}
+ const ag=agendaContas();if(v)ag.folha[id]={dia:v};else delete ag.folha[id];
+ const p=(DB.config.folhaPagamento||[]).find(x=>x.id===id);
+ salvarAgendaFin('Folha: '+(p?p.nome:'pessoa')+' recebe '+(v?'dia '+v:'sem dia marcado'));renderDatasFin();}
+function trocarVistaFin(v){FIN_VISTA=v==='conferir'||v==='datas'?v:'lista';irAoTopo();FIN_MOSTRAR=FIN_PASSO;renderFinanceiro();
  if(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO)conferirProblemasNoServidorFin();}
 /* mesclagem pela metade que só este aparelho vê (a resposta de uma gravação se perdeu): ao abrir Conferir com o
    banco, relê do servidor os lançamentos envolvidos e mostra como estão de fato */
@@ -14791,11 +14932,17 @@ async function conferirProblemasNoServidorFin(){const ps=problemasMesclaFin();if
  if(await relerFinanceiroFin([...ids],true)&&FIN_VISTA==='conferir'&&CUR==='financeiro')renderFinanceiro();}
 /* abas e contador; sem as colunas de origem no banco o Financeiro fica como sempre foi */
 function pintarAbasFin(){const abas=$('fin-abas');if(!abas)return;
- const on=FIN_LIGACAO_NO_BANCO,vista=on?FIN_VISTA:'lista';
- abas.style.display=on?'':'none';
+ const on=FIN_LIGACAO_NO_BANCO,vista=FIN_VISTA==='datas'?'datas':on?FIN_VISTA:'lista';
+ /* a aba das datas não depende do banco: as abas aparecem sempre, e a de conferir só com as colunas de origem */
+ abas.style.display='';
+ const bConf=abas.querySelector('[data-vista="conferir"]');if(bConf)bConf.style.display=on?'':'none';
  abas.querySelectorAll('.per-tab').forEach(b=>{const a=b.dataset.vista===vista;b.classList.toggle('active',a);b.setAttribute('aria-selected',a?'true':'false');});
  $('fin-lista-view').style.display=vista==='lista'?'':'none';
  $('fin-conferir-view').style.display=vista==='conferir'?'':'none';
+ $('fin-datas-view').style.display=vista==='datas'?'':'none';
+ /* nas datas, os números do topo (saldo, recebido, pago) e o período ficam de fora: a aba tem o mês dela */
+ const st=$('fin-stats');if(st)st.style.display=vista==='datas'?'none':'';
+ if(vista==='datas')renderDatasFin();
  const el=$('fin-conferir-n');if(!el)return;
  let n=0;if(on){const s=sugestoesFinAgora();n=s.semDuvida.length+s.confira.length+s.antigos.length+problemasMesclaFin().length;}
  el.textContent=n?String(n):'';el.title=n?n+' para conferir':'';}
@@ -16416,6 +16563,7 @@ async function carregarConfigSupabase(){
   else if(campo==='custosFixosExtras'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.custosFixosExtras=arr;}catch(e){}}
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
+  else if(campo==='agendaContas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.agendaContas=o;}catch(e){}}
   else if(campo==='empresaInfo'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.empresa=obj;}catch(e){}}
   else if(campo==='ultimaImportacaoOfx'){DB.config.ultimaImportacaoOfx=valor||'';}
   else if(campo==='saldoBancoOfx'){try{const o=JSON.parse(valor);if(o&&typeof o==='object')DB.config.saldoBancoOfx=o;}catch(e){}}
@@ -17778,6 +17926,21 @@ e não numera nada.
 
 ## 7. Módulos / telas do sistema
 
+- Financeiro → aba Datas de Pagamentos e Vencimentos (desde 28/11/2026,
+  ao lado de Lançamentos e Conferir com o banco; aparece sempre). Dois
+  cartões: Custos Fixos (cada conta das Configurações — aluguel, IPTU,
+  água, energia, contador, outros e extras —, com o dia em que a conta
+  chega, o dia do vencimento, o "como aparece no extrato" e a situação
+  no mês escolhido) e Folha de Pagamento (o dia de pagamento de cada
+  pessoa). Os dias valem para todo mês. Se a conta foi paga vem do
+  Financeiro, não de marcação à mão (pedido do dono): uma saída do mês
+  cujo texto (desc ou descBanco, sem acento) tem um dos termos do "como
+  aparece no extrato" (separados por vírgula; vazio = o nome da conta) —
+  Pago = paga, Pendente = lançada e não paga (lancamentosContaFin,
+  situacaoContaFin). Guardado na tabela config, campo agendaContas
+  ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
+  contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
+  'x:'+id. Cada mudança grava na hora e entra no Histórico.
 - Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
   Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
   abre embaixo do número a conta por extenso com os números do período
@@ -19334,13 +19497,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.6';
+const APP_VERSAO='2026-11-28.7';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=376;
+const APP_ATUALIZACAO=377;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

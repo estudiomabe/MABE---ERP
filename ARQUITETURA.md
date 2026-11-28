@@ -673,6 +673,21 @@ e não numera nada.
 
 ## 7. Módulos / telas do sistema
 
+- Financeiro → aba Datas de Pagamentos e Vencimentos (desde 28/11/2026,
+  ao lado de Lançamentos e Conferir com o banco; aparece sempre). Dois
+  cartões: Custos Fixos (cada conta das Configurações — aluguel, IPTU,
+  água, energia, contador, outros e extras —, com o dia em que a conta
+  chega, o dia do vencimento, o "como aparece no extrato" e a situação
+  no mês escolhido) e Folha de Pagamento (o dia de pagamento de cada
+  pessoa). Os dias valem para todo mês. Se a conta foi paga vem do
+  Financeiro, não de marcação à mão (pedido do dono): uma saída do mês
+  cujo texto (desc ou descBanco, sem acento) tem um dos termos do "como
+  aparece no extrato" (separados por vírgula; vazio = o nome da conta) —
+  Pago = paga, Pendente = lançada e não paga (lancamentosContaFin,
+  situacaoContaFin). Guardado na tabela config, campo agendaContas
+  ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
+  contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
+  'x:'+id. Cada mudança grava na hora e entra no Histórico.
 - Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
   Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
   abre embaixo do número a conta por extenso com os números do período
