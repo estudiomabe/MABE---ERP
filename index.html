@@ -2603,7 +2603,7 @@ function toast(msg,type,ms){const c=$('toast-container');
  if(!fixo)setTimeout(()=>fecharToast(t),ms||3200);
  return t;}
 function fecharToast(t){if(!t||!t.parentNode)return;t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);}
-function openModal(id){$(id).classList.add('open');}
+function openModal(id){const m=$(id),ja=m.classList.contains('open');m.classList.add('open');if(!ja)marcarPassoVoltar();}
 function closeModal(id){$(id).classList.remove('open');}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
 
@@ -3084,6 +3084,7 @@ function irAoTopo(suave){const c=$('content');if(!c)return;
  if(suave&&c.scrollTo)c.scrollTo({top:0,behavior:'smooth'});else c.scrollTop=0;}
 /* chamada pelo orcShow/vndShow ANTES de trocar o que aparece: a lista ainda está na tela para medir */
 function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;if(antes===view)return;
+ if(view!=='lista')marcarPassoVoltar();
  const c=$('content');if(!c)return;
  if(antes==='lista')POS_LISTA[sec]=c.scrollTop;
  if(view!=='lista'){c.scrollTop=0;return;}
@@ -3095,12 +3096,55 @@ function destacarUltimoAberto(sec){
  const alvo=[...document.querySelectorAll('#section-'+sec+' [onclick*="\''+id+'\'"]')]
   .map(el=>el.closest('.pedido-card, tr')).find(el=>el&&el.offsetParent);
  if(!alvo)return;alvo.classList.remove('acabou-de-abrir');void alvo.offsetWidth;alvo.classList.add('acabou-de-abrir');}
-function toggleSidebar(){$('sidebar').classList.toggle('open');}
+/* ================= VOLTAR DO SISTEMA (Android) =================
+   O botão/gesto de voltar fecha, um passo por toque: a janela aberta (pelo próprio botão de fechar dela, que faz as
+   conferências de sempre), o filtro de coluna, os resultados da busca, o menu lateral, a tela interna (orçamento ou
+   pedido aberto → lista, pelo "← Voltar" da própria tela) e, por fim, volta à tela anterior; sem anterior, ao Painel.
+   Como: cada passo que a pessoa abre COM UM TOQUE (janela, tela, orçamento/pedido aberto, menu) põe uma entrada no
+   histórico; o voltar tira uma e o popstate fecha o que está por cima (voltarUmPasso). Só com toque porque o Chrome do
+   Android PULA as entradas postas sem interação — uma "trava" reposta a cada voltar sairia do app no 2º voltar seguido.
+   Quando não há mais nada para fechar, volta direto ao começo do histórico e avisa: o próximo voltar sai do app.
+   Também vale para o voltar do navegador no computador. */
+let SEC_HIST=[],VOLTANDO_SEC=false,PASSOS_HIST=0,IGNORAR_POP=false;
+function marcarPassoVoltar(){if(!USER||VOLTANDO_SEC)return;
+ const ua=navigator.userActivation;if(ua&&!ua.isActive)return;
+ try{history.pushState({mabePasso:1},'');PASSOS_HIST++;}catch(e){}}
+/* a janela de cima: a de maior z-index; empate, a que vem depois na página */
+function janelaNoTopo(){let topo=null,zt=-1;
+ document.querySelectorAll('.modal-overlay.open').forEach(m=>{const z=parseInt(getComputedStyle(m).zIndex,10)||0;if(z>=zt){zt=z;topo=m;}});
+ return topo;}
+function voltarUmPasso(){
+ const m=janelaNoTopo();
+ if(m){const b=m.querySelector('.modal-close');if(b)b.click();else closeModal(m.id);return true;}
+ const pop=$('fc-pop')||$('orc-pop');if(pop){pop.remove();return true;}
+ const bx=$('busca-resultados');if(bx&&!bx.hidden){const g=$('global-search');if(g&&g.value){g.value='';handleSearch('');}fecharBusca();return true;}
+ const sb=$('sidebar');if(sb&&sb.classList.contains('open')){closeSidebar();return true;}
+ if(CUR in VISTA&&VISTA[CUR]!=='lista'){
+  const sec=$('section-'+CUR),b=sec&&[...sec.querySelectorAll('button')].find(x=>/^←\s*Voltar/.test(x.textContent.trim())&&x.offsetParent!==null);
+  VOLTANDO_SEC=true;
+  try{if(b)b.click();else if(CUR==='orcamentos'){orcShow('lista');renderOrcamentos();}else if(CUR==='vendas'){vndShow('lista');renderSection('vendas');}}
+  finally{VOLTANDO_SEC=false;}
+  return true;}
+ const ir=s=>{VOLTANDO_SEC=true;try{navigate(s);}finally{VOLTANDO_SEC=false;}return true;};
+ while(SEC_HIST.length){const s=SEC_HIST.pop();if(s!==CUR&&TITLES[s]&&podeVer(s))return ir(s);}
+ if(CUR!=='dashboard'&&podeVer('dashboard'))return ir('dashboard');
+ return false;}
+window.addEventListener('popstate',()=>{
+ if(IGNORAR_POP){IGNORAR_POP=false;return;}
+ if(!USER)return;
+ if(PASSOS_HIST>0)PASSOS_HIST--;
+ if(voltarUmPasso())return;
+ /* nada mais para fechar: pula as entradas que sobraram (de janelas fechadas pelo X) para o próximo voltar sair já */
+ if(PASSOS_HIST>0){const n=PASSOS_HIST;PASSOS_HIST=0;IGNORAR_POP=true;history.go(-n);}
+ toast('Toque em voltar de novo para sair do ERP.','info',2500);});
+function toggleSidebar(){$('sidebar').classList.toggle('open');if($('sidebar').classList.contains('open'))marcarPassoVoltar();}
 function closeSidebar(){$('sidebar').classList.remove('open');}
 function navigate(sec){
  if(!podeVer(sec)){toast('Seu nível de acesso ('+nivelDe(USER)+') não inclui esta seção.','error');if(sec!=='dashboard')navigate('dashboard');return;}
  /* tocar de novo na aba aberta: dentro de um orçamento/pedido volta para a lista (onde estava); já na lista, sobe ao topo */
  const mesmaAba=sec===CUR,naLista=!(sec in VISTA)||VISTA[sec]==='lista';
+ /* voltar do sistema: guarda de onde veio e marca o passo (a não ser quando é o próprio voltar) */
+ if(!VOLTANDO_SEC&&!mesmaAba&&CUR&&USER){SEC_HIST.push(CUR);if(SEC_HIST.length>30)SEC_HIST.shift();marcarPassoVoltar();}
  CUR=sec;ITEM_PARA_PEDIDO=null;FICHA_PROD_ID='';ORC_ITEM_PROD_ID='';
  /* abrir o Financeiro vindo de outra tela começa de novo pelos 100 primeiros da lista (ver desenharListaFin) */
  if(sec==='financeiro'&&!mesmaAba)FIN_MOSTRAR=FIN_PASSO;
@@ -18023,6 +18067,16 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Voltar do sistema (desde 28/11/2026; auditoria R09 / "app de ponta" item
+  1): o voltar do Android fecha um passo por toque — janela aberta (pelo
+  botão de fechar dela), filtro de coluna, busca, menu lateral, tela
+  interna (orçamento/pedido aberto → lista, pelo "← Voltar"), tela
+  anterior (SEC_HIST) e o Painel. Cada passo aberto com um toque (openModal,
+  navigate, trocarVista para fora da lista, menu) põe uma entrada no
+  histórico (marcarPassoVoltar; só com navigator.userActivation ativo,
+  porque o Chrome do Android pula entradas postas sem interação); o
+  popstate fecha o de cima (voltarUmPasso). Sem nada para fechar, volta ao
+  começo do histórico e avisa que o próximo voltar sai do app.
 - Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
   Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
   abre embaixo do número a conta por extenso com os números do período
@@ -19582,13 +19636,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.10';
+const APP_VERSAO='2026-11-28.11';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=380;
+const APP_ATUALIZACAO=381;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

@@ -701,6 +701,16 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Voltar do sistema (desde 28/11/2026; auditoria R09 / "app de ponta" item
+  1): o voltar do Android fecha um passo por toque — janela aberta (pelo
+  botão de fechar dela), filtro de coluna, busca, menu lateral, tela
+  interna (orçamento/pedido aberto → lista, pelo "← Voltar"), tela
+  anterior (SEC_HIST) e o Painel. Cada passo aberto com um toque (openModal,
+  navigate, trocarVista para fora da lista, menu) põe uma entrada no
+  histórico (marcarPassoVoltar; só com navigator.userActivation ativo,
+  porque o Chrome do Android pula entradas postas sem interação); o
+  popstate fecha o de cima (voltarUmPasso). Sem nada para fechar, volta ao
+  começo do histórico e avisa que o próximo voltar sai do app.
 - Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
   Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
   abre embaixo do número a conta por extenso com os números do período
