@@ -168,6 +168,11 @@ Sem lista de arquivos, sem nome de função no texto principal.
   `href` executa código no navegador de quem clica.
 - **Número de dinheiro novo no painel entra também na regra
   `body.sem-valores`**, que esconde valores de quem não tem permissão.
+- **Tamanho de letra sai da escala, não de um número solto:**
+  `font-size:var(--t-apoio,13px)` (degraus `--t-micro` 10 · `--t-mini` 11 ·
+  `--t-rotulo` 12 · `--t-apoio` 13 · `--t-corpo` 14 · `--t-texto` 15 ·
+  `--t-campo` 16 · `--t-titulo` 18; no celular o micro vira 11). Cor de texto
+  nova tem contraste **medido** de pelo menos 4,5:1 sobre o fundo onde fica.
 - **PDFs ficam em Helvetica, menos a proposta, o pedido e o recibo.** Esses três
   usam EB Garamond + Josefin Sans (vendor/fontes/) no desenho "editorial com
   filetes", escolhidos pelo dono em 27/11/2026; nos outros PDFs, outras fontes
