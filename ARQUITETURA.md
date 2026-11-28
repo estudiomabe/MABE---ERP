@@ -681,7 +681,10 @@ e não numera nada.
   Ordem dos cartões (pedido do dono, 28/11/2026): em cima Orçamentos do
   Período, Faturamento, Despesas Fixas e Lucro; a Meta; embaixo Caixa (o
   saldo do banco hoje, saldoCardFin — o mesmo Saldo Atual do Financeiro),
-  A Receber, Recebido, Pago, Ticket Médio e Margem (seis colunas). O
+  A Receber, Recebido, Pago, Ticket Médio e Margem (seis colunas). Desde
+  28/11/2026 a Margem é a média simples das margens das fichas dos pedidos
+  do período (margemDasFichas: lucro verde ÷ preço dos itens aprovados do
+  orçamento de origem; sem orçamento fica de fora). O
   texto abaixo descreve as contas; as posições citadas nele são de antes.
   Período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do

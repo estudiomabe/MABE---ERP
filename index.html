@@ -132,6 +132,9 @@ button.salvando { opacity:0.6;cursor:progress; }
 .kpi-mini { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:20px; }
 /* no cartão estreito (Margem) a variação vai em cima e a nota embaixo, sem partir o "+22,1 p.p." */
 .kpi-mini .kpi-delta { flex-direction:column;align-items:flex-start;gap:1px;font-size:10px;margin-top:4px;white-space:nowrap; }
+.kpi-mini .kpi-delta .kd-nota { white-space:normal; }
+.kpi-aviso { font-size:10px;line-height:1.35;font-style:italic;color:var(--warning);margin-top:5px; }
+@media (max-width:860px) { .kpi-aviso { font-size:11px; } }
 /* "como é calculado": o "i" ao lado do nome e a conta que abre embaixo do número */
 .como-btn { display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;padding:0;border-radius:50%;
   border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);font:700 9.5px/1 Georgia,serif;font-style:italic;
@@ -1566,7 +1569,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Recebido<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-entradas">R$0</div><div class="kpi-sub">o que já entrou no período</div><div class="kpi-como" id="como-receb"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
         <div class="kpi-card" style="--card-accent:var(--warning)"><div class="kpi-label">Pago<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-saidas">R$0</div><div class="kpi-sub">o que já saiu no período</div><div class="kpi-como" id="como-pago"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div></div>
         <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Ticket Médio<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-ticket">R$0</div><div class="kpi-sub" id="kpi-ticketsub">por pedido</div><div class="kpi-como" id="como-ticket"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4a1.2 1.2 0 0 1 1.2-1.2h8a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Margem<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-margem">0%</div><div class="kpi-delta" id="kpi-margem-d"></div><div class="kpi-sub" id="kpi-margemsub">lucro ÷ faturamento</div><div class="kpi-como" id="como-margem"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Margem<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-margem">0%</div><div class="kpi-delta" id="kpi-margem-d"></div><div class="kpi-sub" id="kpi-margemsub">média das margens das fichas</div><div class="kpi-aviso">É a margem da ficha do pedido (planejada no orçamento), não a margem real.</div><div class="kpi-como" id="como-margem"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div></div>
       </div>
       </div>
       <div class="charts-grid">
@@ -3542,6 +3545,17 @@ function contaLucroPainel(M){const c=M.custosPedidos;
  if(c.estimados)partes.push((c.estimados===1?'1 pedido sem ficha estimado':c.estimados+' pedidos sem ficha estimados')+' pela margem de contribuição '+fmt(c.est));
  if(c.semBase)partes.push(c.semBase+(c.semBase===1?' pedido sem custo (sem ficha, sem gasto e sem margem para estimar)':' pedidos sem custo (sem ficha, sem gasto e sem margem para estimar)'));
  return 'Faturamento '+fmt(M.faturamento)+' − custos dos pedidos '+fmt(c.total)+' ('+partes.join('; ')+') − despesas fixas '+fmt(M.despesas)+' = '+fmt(M.lucro);}
+/* ================= MARGEM DAS FICHAS =================
+   Margem de cada pedido = lucro (o número verde) dos itens aprovados do orçamento de origem ÷ preço desses itens — a
+   margem colocada ao orçar. O cartão Margem é a média simples entre os pedidos do período (cada pedido pesa igual).
+   Pedido sem orçamento, ou com orçamento sem preço, fica de fora e é contado; o mesmo orçamento em dois pedidos conta
+   uma vez. null quando nenhum pedido do período tem ficha. */
+function margemDasFichas(vendas){const vistos=new Set();const lista=[];let sem=0;
+ vendas.forEach(v=>{const o=orcDoPedido(v);if(!o){sem++;return;}if(vistos.has(o.id))return;vistos.add(o.id);
+  const itens=itensOrc(o),preco=itens.reduce((s,it)=>s+(Number(it.preco)||0),0),lucro=itens.reduce((s,it)=>s+(Number(it.lucro)||0),0);
+  if(!(preco>0)){sem++;return;}
+  lista.push({num:v.num,orc:o.num,pct:lucro/preco*100});});
+ return {media:lista.length?lista.reduce((s,x)=>s+x.pct,0)/lista.length:null,lista,sem};}
 function metricasDoPeriodo(p){
  const oPer=DB.orcamentos.filter(o=>matchPer(o.data,p)&&o.status!=='Reprovado');
  const oFeitos=oPer.filter(o=>o.status!=='Rascunho');
@@ -3563,6 +3577,7 @@ function metricasDoPeriodo(p){
   despesas:custoFixo+folha,lucro,
   ticket:vPer.length?faturamento/vPer.length:0,
   margem:faturamento>0?lucro/faturamento*100:0,
+  margemFichas:margemDasFichas(vPer),
   orcFeitos:oFeitos.reduce((s2,o)=>s2+Number(o.preco||0),0),
   orcRasc:oRasc.reduce((s2,o)=>s2+Number(o.preco||0),0)};}
 /* ================= META DO PAINEL =================
@@ -3705,7 +3720,13 @@ function pintarComoCalcula(M,aRec){
   +' + frete, comissão e maquininha '+fmt(c.outros)+' (da ficha) + imposto '+fmt(c.imp)+' ('+fmtN(imp,imp%1?2:0)+'% das Configurações)'
   +(c.estimados?' + '+fmt(c.est)+' de '+n(c.estimados,'pedido','pedidos')+' sem ficha nem gasto, estimado pela margem média dos orçamentos aprovados':'')+'.'
   +' A mão de obra das fichas não entra: ela é paga pela folha, que está nas despesas fixas.');
- put('margem',fat>0?'Lucro '+b(M.lucro)+' ÷ Faturamento '+b(fat)+' = <strong>'+fmtN(M.margem,1)+'%</strong>: de cada R$ 100 vendidos, sobraram R$ '+fmtN(M.margem,0)+'.'+(PER.modo!=='tudo'?' A seta compara em pontos percentuais com a margem '+ant+'.':''):'Sem faturamento '+per+', não há margem para calcular.');
+ const mf=M.margemFichas;
+ put('margem',mf.lista.length?'Média das margens das fichas de '+n(mf.lista.length,'pedido','pedidos')+' '+per+': '
+  +mf.lista.slice(0,6).map(x=>'V-'+pad(x.num)+' '+fmtN(x.pct,1)+'%').join(' · ')+(mf.lista.length>6?' · mais '+(mf.lista.length-6):'')
+  +' → <strong>'+fmtN(mf.media,1)+'%</strong>. A margem de cada pedido é o lucro verde dos itens aprovados do orçamento ÷ o preço desses itens: a margem colocada ao orçar. Cada pedido pesa igual.'
+  +(mf.sem?' '+n(mf.sem,'pedido sem orçamento fica','pedidos sem orçamento ficam')+' de fora.':'')
+  +(PER.modo!=='tudo'?' A seta compara em pontos percentuais com a média '+ant+'.':'')
+  :'Nenhum pedido '+per+' tem orçamento com ficha: não há margem para calcular.');
  const totalPed=aRec.lista.reduce((s,x)=>s+(Number(x.v.total)||0),0);
  put('arec','Nos '+n(aRec.lista.length,'pedido','pedidos')+' que ainda têm saldo: total '+b(totalPed)+' − já pago '+b(totalPed-aRec.total)+' = '+b(aRec.total)+'. Pedidos de <strong>qualquer data</strong> (não segue o período), sem os cancelados, inclusive os entregues. Toque no cartão para ver os pedidos.');
  const banco=FIN_LIGACAO_NO_BANCO||DB.financeiro.some(x=>origemFin(x));
@@ -3774,15 +3795,20 @@ function renderDashboard(){
  /* Caixa: o saldo do banco hoje, o mesmo Saldo Atual do Financeiro (não segue o período) */
  const saldo=saldoCardFin();
  $('kpi-saldo').textContent=fmtSinal(saldo);$('kpi-saldo').style.color=corSinal(saldo);
- const margem=M.margem;
- $('kpi-margem').textContent=(Math.round(margem*10)<0?'−':'')+fmtN(Math.abs(margem),1)+'%';
- $('kpi-margem').style.color=Math.round(margem*10)<0?'var(--danger)':'';
- $('kpi-margemsub').textContent=faturamento>0?'lucro ÷ faturamento':'sem faturamento no período';
+ /* Margem: a média das margens das fichas dos pedidos do período (margemDasFichas) */
+ const MF=M.margemFichas,margem=MF.media;
+ $('kpi-margem').textContent=margem===null?'—':(Math.round(margem*10)<0?'−':'')+fmtN(Math.abs(margem),1)+'%';
+ $('kpi-margem').style.color=margem!==null&&Math.round(margem*10)<0?'var(--danger)':'';
+ $('kpi-margemsub').textContent=MF.lista.length?'média das fichas de '+MF.lista.length+(MF.lista.length===1?' pedido':' pedidos')+(MF.sem?' · '+MF.sem+' sem orçamento':'')
+  :MF.sem?'pedidos sem orçamento: sem margem de ficha':'sem pedidos no período';
 
  /* variação contra o período anterior */
  pintarDelta('kpi-resultado-d',faturamento,A?A.faturamento:null,'cima');
  pintarDelta('kpi-lucro-d',lucro,A?A.lucro:null,'cima');
- pintarDelta('kpi-margem-d',margem,A?A.margem:null,'cima',true);
+ /* sem margem neste período não há o que comparar; sem margem no anterior, o pintarDelta já diz isso */
+ if(margem===null){$('kpi-margem-d').className='kpi-delta';$('kpi-margem-d').innerHTML='';}
+ else if(A&&A.margemFichas.media===null){$('kpi-margem-d').className='kpi-delta';$('kpi-margem-d').innerHTML='<span class="kd-nota">'+(PER.modo==='ano'?'ano':'mês')+' anterior sem pedidos com ficha</span>';}
+ else pintarDelta('kpi-margem-d',margem,A?A.margemFichas.media:null,'cima',true);
  pintarComoCalcula(M,aRec);
 
  renderAnaliseEntregues();renderPedidosAndamento();pintarMeta(M);
@@ -3929,7 +3955,7 @@ async function gerarPdfDashboard(){if(!guardValores())return;
    ['Despesas Fixas',fmt(custoFixoMensalDash+folhaPagamentoDash)+'  (custo fixo '+fmt(custoFixoMensalDash)+' + folha '+fmt(folhaPagamentoDash)+(MDash.corrido.parcial?'; até hoje':'')+')'],
    ['Lucro',(MDash.lucro<0?'- ':'')+fmt(Math.abs(MDash.lucro))+'  (faturamento − custos dos pedidos − despesas fixas)'],
    ['A Receber',fmt(aReceberDash.total)+'  ('+textoAReceber(aReceberDash.lista.length)+')'],
-   ['Margem',fmtN(MDash.margem,1)+'%  (lucro / faturamento)']
+   ['Margem',MDash.margemFichas.media===null?'—':fmtN(MDash.margemFichas.media,1)+'%  (média das margens das fichas de '+MDash.margemFichas.lista.length+' pedido(s))']
   ],theme:'plain',
   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:8,fontStyle:'bold',cellPadding:{top:3,bottom:3,left:3,right:3}},
   bodyStyles:{fontSize:9,textColor:DARK,cellPadding:{top:3,bottom:3,left:3,right:3}},
@@ -17760,7 +17786,10 @@ e não numera nada.
   Ordem dos cartões (pedido do dono, 28/11/2026): em cima Orçamentos do
   Período, Faturamento, Despesas Fixas e Lucro; a Meta; embaixo Caixa (o
   saldo do banco hoje, saldoCardFin — o mesmo Saldo Atual do Financeiro),
-  A Receber, Recebido, Pago, Ticket Médio e Margem (seis colunas). O
+  A Receber, Recebido, Pago, Ticket Médio e Margem (seis colunas). Desde
+  28/11/2026 a Margem é a média simples das margens das fichas dos pedidos
+  do período (margemDasFichas: lucro verde ÷ preço dos itens aprovados do
+  orçamento de origem; sem orçamento fica de fora). O
   texto abaixo descreve as contas; as posições citadas nele são de antes.
   Período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
@@ -19305,13 +19334,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.5';
+const APP_VERSAO='2026-11-28.6';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=375;
+const APP_ATUALIZACAO=376;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
