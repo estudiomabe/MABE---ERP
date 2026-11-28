@@ -701,6 +701,18 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria "app de ponta" (28/11/2026), itens 2, 3, 6, 7 e 8:
+  endereço de cada tela no hash (#/financeiro, #/orcamento/81, #/pedido/41;
+  rotaAtual/atualizarRota com replaceState, o último guardado em
+  erp_mabe_ultima_rota e reaberto no login — abrirRotaInicial; um link
+  com o endereço abre direto a ficha); a altura da lista de cada tela
+  volta ao voltar para ela (POS_SEC, enquanto o app está aberto); todo
+  controle responde ao toque (:active sob hover:none); falha de carga do
+  servidor vira uma faixa fixa no topo com "Tentar de novo" (aviso-carga,
+  mostrarAvisoCarga, tentarCarregarDeNovo) no lugar do aviso que sumia;
+  plural de verdade (plural()) e telefone formatado (fmtTelVer) nas telas;
+  a tela entra com um esmaecer curto e, no celular, a janela sobe de
+  baixo — tudo sem animação com "reduzir movimento".
 - Voltar do sistema (desde 28/11/2026; auditoria R09 / "app de ponta" item
   1): o voltar do Android fecha um passo por toque — janela aberta (pelo
   botão de fechar dela), filtro de coluna, busca, menu lateral, tela

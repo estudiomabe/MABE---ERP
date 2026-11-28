@@ -123,6 +123,13 @@ body.ocultar-valores .v-oc, body.ocultar-valores canvas { filter:blur(7px);user-
 button.salvando { opacity:0.6;cursor:progress; }
 #content { flex:1;overflow-y:auto;padding:22px; }
 .section { display:none; } .section.active { display:block; }
+/* 7. falha ao carregar do servidor: uma faixa que fica (não some como o aviso do canto), com "Tentar de novo" */
+.aviso-carga { position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;
+  background:#fbeee6;border:1px solid #e8c7b3;border-radius:10px;font-size:13px;color:#6b3b22;box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.aviso-carga[hidden] { display:none; }
+.aviso-carga .ac-txt { flex:1;min-width:200px;line-height:1.45; }
+.aviso-carga .btn { min-height:36px; }
+@media (max-width:860px) { .aviso-carga .ac-txt { flex-basis:100%; } .aviso-carga .btn { min-height:44px;flex:1;justify-content:center; } }
 .kpi-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px; }
 /* Quatro números herói em cima, o resto numa faixa menor embaixo: com nove
    cartões do mesmo tamanho nada se destaca e a tela vira parede de números. */
@@ -1282,6 +1289,27 @@ body.sem-valores .rp-val, body.sem-valores .rp-resumo, body.sem-valores .fin-ent
   .comp-fin .comp-chip button { min-width:44px;min-height:44px;font-size:15px; }
   .comp-fin-acao .btn { min-height:44px;padding:0 18px;justify-content:center; }
 }
+/* 8. a tela entra com um esmaecer curto (só opacidade: transform num ancestral desarruma o que é position:fixed); no
+   celular a janela sobe de baixo. Tudo desligado para quem pediu "reduzir movimento" no aparelho. */
+@keyframes tela-entra { from { opacity:0; } to { opacity:1; } }
+.section.active { animation:tela-entra .16s ease-out; }
+@media (max-width:860px) {
+  .modal-overlay .modal { transform:translateY(36px);transition:transform .22s cubic-bezier(.2,.8,.25,1); }
+  .modal-overlay.open .modal { transform:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .section.active { animation:none; }
+  .modal-overlay, .modal-overlay .modal { transition:none !important; }
+}
+/* 6. todo controle responde no instante do toque (no celular não há hover: é o :active que mostra que pegou) */
+@media (hover:none) {
+  .pedido-card:active:not(:has(button:active, select:active, a:active, input:active)),
+  .pa-item.pa-clica:active, tr.an-clica:active > td, tr[onclick]:active > td, .tar-linha:active { background:var(--surface2); }
+  .btn-ghost:active, .per-tab:active, .pcp-aba:active, .modal-close:active, .pc-link:active, .pc-itens-btn:active,
+  .como-btn:active, .busca-item:active, .cpt-item:active { background:var(--surface3); }
+  .btn-primary:active, .btn-danger:active { filter:brightness(0.9); }
+  .pc-link:active, .per-tab:active, .modal-close:active { transform:scale(0.96); }
+}
 @media (hover:none) {
   .btn:active { transform:scale(0.97); }
   .nav-item:active { background:rgba(255,255,255,0.08); }
@@ -1581,6 +1609,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
     <button class="btn btn-primary" id="btn-new" onclick="openNew()" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span id="btn-new-label">Novo</span></button>
   </div>
   <div id="content">
+    <div id="aviso-carga" class="aviso-carga" role="alert" hidden></div>
 
     <div class="section active" id="section-dashboard">
       <div class="period-bar">
@@ -2510,6 +2539,15 @@ async function libPronta(nome){const ok=await carregarLib(nome);
 
 /* ================= HELPERS ================= */
 const $=id=>document.getElementById(id);
+/* 8. "1 pedido", "3 pedidos" — no lugar do "pedido(s)" */
+const plural=(n,um,varios)=>n+' '+(Number(n)===1?um:varios);
+/* 8. telefone como se lê: (21) 98700-0063 / (21) 2222-3333; número de fora (+ e outro país) fica como foi escrito */
+function fmtTelVer(t){const s=String(t||'').trim();if(!s)return '';let d=s.replace(/\D/g,'');
+ if(s.startsWith('+')&&!d.startsWith('55'))return s;
+ if(d.length>=12&&d.startsWith('55'))d=d.slice(2);
+ if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+ if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+ return s;}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* o formatador de reais é criado uma vez (o toLocaleString com opções monta um a cada chamada: com milhares de
    lançamentos, só formatar os valores levava centenas de ms). O texto é o mesmo */
@@ -2566,7 +2604,20 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+
    dispara 14 avisos empilhados que cobrem a tela inteira — no celular fica
    impossível usar o sistema. Junta tudo num aviso só. */
 let ERRO_CARGA_TIMER=null,ERRO_CARGA_LISTA=[],ERRO_CARGA_REDE=false;
-function erroDeCarga(entidade,error){
+function mostrarAvisoCarga(html){const el=$('aviso-carga');if(!el)return;
+ el.innerHTML='<span class="ac-txt">'+html+'</span><button type="button" class="btn btn-primary btn-sm" onclick="tentarCarregarDeNovo(this)">Tentar de novo</button>'
+  +'<button type="button" class="btn btn-ghost btn-sm" onclick="$(\'aviso-carga\').hidden=true">Fechar</button>';
+ el.hidden=false;}
+/* busca tudo de novo, como o puxar para atualizar; se falhar outra vez, o erroDeCarga mostra a faixa de novo */
+let TENTANDO_CARGA=false,ERRO_CARGA_N=0;
+async function tentarCarregarDeNovo(b){if(TENTANDO_CARGA)return;TENTANDO_CARGA=true;
+ if(b){b.disabled=true;b.textContent='Buscando…';}
+ const antes=ERRO_CARGA_N;
+ try{await Promise.all(cargasDoBanco().map(p=>Promise.resolve(p).catch(()=>null)));}finally{TENTANDO_CARGA=false;}
+ if(USER){renderSection(CUR);updateBadges();}
+ /* nenhuma carga falhou desta vez: a faixa sai. Se falhou, o erroDeCarga a mostra de novo (com o botão de volta) */
+ if(ERRO_CARGA_N===antes){const el=$('aviso-carga');if(el)el.hidden=true;toast('Dados atualizados.','success');}}
+function erroDeCarga(entidade,error){ERRO_CARGA_N++;
  const msg=String((error&&error.message)||error||"");
  /* "tempo esgotado": o prazo de uma leitura (lerTudoSupabase) também é falta de rede, e entra no aviso único */
  if(/failed to fetch|networkerror|load failed|network request failed|tempo esgotado/i.test(msg))ERRO_CARGA_REDE=true;
@@ -2577,8 +2628,9 @@ function erroDeCarga(entidade,error){
   const lista=ERRO_CARGA_LISTA.slice(0,3).join(", ")+(n>3?" e mais "+(n-3):"");
   const rede=ERRO_CARGA_REDE;
   ERRO_CARGA_LISTA=[];ERRO_CARGA_REDE=false;
-  if(rede)toast("Sem conexão com o servidor. O ERP está mostrando os últimos dados salvos neste aparelho — o que você alterar fica guardado e é enviado quando a conexão voltar.","info",10000);
-  else toast("Erro ao carregar "+lista+": "+msg,"error",9000);
+  /* a faixa fica na tela até tentar de novo (o aviso do canto sumia em segundos e a tela ficava sem saída) */
+  mostrarAvisoCarga(rede?'<strong>Sem conexão com o servidor.</strong> Você está vendo os últimos dados salvos neste aparelho — o que alterar fica guardado e é enviado quando a conexão voltar.'
+   :'<strong>Não consegui carregar '+esc(lista)+'.</strong> '+esc(semJargaoDeRede(msg)));
  },500);}
 /* Erro de gravação fica na tela até a pessoa fechar no ✕: sumindo em 3 segundos,
    ninguém lê e quem estava salvando sai achando que salvou. Os demais avisos
@@ -2961,7 +3013,7 @@ function afterLogin(){document.body.classList.add('logado');
  const ini=USER.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
  $('sidebar-avatar').textContent=ini;$('sidebar-username').textContent=USER.nome;atualizarRotuloSessao();
  aplicarPermissoes();
- navigate(secaoInicial());updateBadges();
+ navigate(secaoInicial());abrirRotaInicial();updateBadges();
  if(!DB.clientes.length&&!DB.produtos.length)toast('Bem-vindo! Carregue os dados de demonstração em Configurações.','info');
  if(DB.config.sheetsUrl)carregarDaPlanilha(true).then(ok=>{if(ok)toast('Dados atualizados a partir da planilha.','info');});
  verificarColunaOrigem();verificarColunaObsFin();verificarColunaLigacaoFin();verificarColunaCompFin();verificarColunaAnexosVenda();verificarColunaPagsVenda();conferirColunaLixeiraVnd();
@@ -3079,11 +3131,39 @@ let CUR='dashboard';
    (ou no fim) da rolagem da anterior. Agora: aba nova e tela interna começam no
    topo; voltar para a lista devolve a posição em que ela estava, com um destaque
    rápido no cartão de onde a pessoa saiu; tocar de novo na aba já aberta sobe ao topo. */
-const VISTA={orcamentos:'lista',vendas:'lista'},POS_LISTA={};
+const VISTA={orcamentos:'lista',vendas:'lista'},POS_LISTA={},POS_SEC={};
 function irAoTopo(suave){const c=$('content');if(!c)return;
  if(suave&&c.scrollTo)c.scrollTo({top:0,behavior:'smooth'});else c.scrollTop=0;}
 /* chamada pelo orcShow/vndShow ANTES de trocar o que aparece: a lista ainda está na tela para medir */
-function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;if(antes===view)return;
+/* ================= ENDEREÇO DE CADA TELA (auditoria "app de ponta", item 2) =================
+   A tela aberta fica no endereço: #/financeiro, #/orcamento/81 (o orçamento aberto), #/pedido/41 (a ficha do pedido).
+   Trocado sem criar passo no histórico (replaceState), para não atrapalhar o voltar do Android. O último endereço fica
+   guardado no aparelho: ao reabrir o app — o Android às vezes fecha o app parado — ele volta para dentro do mesmo
+   orçamento ou pedido. Um link com o endereço (mandado pelo WhatsApp) abre direto naquela ficha depois do login. */
+const LASTROTA_KEY='erp_mabe_ultima_rota';
+const ROTA_SEC={vendas:'pedidos',pcp:'producao'},SEC_ROTA={pedidos:'vendas',producao:'pcp'};
+function rotaAtual(){if(!USER||!CUR)return '';
+ if(CUR==='orcamentos'&&VISTA.orcamentos==='detalhe'){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(o&&o.num)return '#/orcamento/'+o.num;}
+ if(CUR==='vendas'&&VISTA.vendas==='form'){const id=($('vnd-id')||{}).value,v=id&&DB.vendas.find(x=>x.id===id);if(v&&v.num)return '#/pedido/'+v.num;}
+ return '#/'+(ROTA_SEC[CUR]||CUR);}
+let ROTA_T=null;
+function atualizarRota(){clearTimeout(ROTA_T);ROTA_T=setTimeout(()=>{const h=rotaAtual();if(!h)return;
+ if(location.hash!==h){try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch(e){}}
+ try{localStorage.setItem(LASTROTA_KEY,h);}catch(e){}},0);}
+/* abre a tela de um endereço; devolve true se abriu */
+function abrirRota(h){const m=String(h||'').match(/^#\/([a-z]+)(?:\/(\d+))?$/);if(!m)return false;const nome=m[1],num=m[2];
+ if(nome==='orcamento'&&num){const o=DB.orcamentos.find(x=>Number(x.num)===Number(num));if(!o||!podeVer('orcamentos'))return false;
+  navigate('orcamentos');abrirDetalheOrc(o.id);return true;}
+ if(nome==='pedido'&&num){const v=DB.vendas.find(x=>Number(x.num)===Number(num));if(!v||!podeVer('vendas'))return false;
+  navigate('vendas');if(canEdit()&&verValores())editVenda(v.id);return true;}
+ const sec=SEC_ROTA[nome]||nome;if(!TITLES[sec]||!podeVer(sec))return false;navigate(sec);return true;}
+/* depois do login: o endereço do link, ou o último guardado no aparelho */
+function abrirRotaInicial(){let guardada='';try{guardada=localStorage.getItem(LASTROTA_KEY)||'';}catch(e){}
+ /* o endereço da barra (link ou recarga) primeiro; se ele não abrir nada (ficha que não existe mais), o guardado */
+ const tenta=r=>{if(!r||!/^#\//.test(r))return false;if(r===rotaAtual())return true;return abrirRota(r);};
+ if(!tenta(location.hash))tenta(guardada);
+ atualizarRota();}
+function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;atualizarRota();if(antes===view)return;
  if(view!=='lista')marcarPassoVoltar();
  const c=$('content');if(!c)return;
  if(antes==='lista')POS_LISTA[sec]=c.scrollTop;
@@ -3145,6 +3225,8 @@ function navigate(sec){
  const mesmaAba=sec===CUR,naLista=!(sec in VISTA)||VISTA[sec]==='lista';
  /* voltar do sistema: guarda de onde veio e marca o passo (a não ser quando é o próprio voltar) */
  if(!VOLTANDO_SEC&&!mesmaAba&&CUR&&USER){SEC_HIST.push(CUR);if(SEC_HIST.length>30)SEC_HIST.shift();marcarPassoVoltar();}
+ /* 3. a altura em que estava na lista da tela que sai (enquanto o app estiver aberto) */
+ if(!mesmaAba&&CUR){const c=$('content');if(c&&(!(CUR in VISTA)||VISTA[CUR]==='lista'))POS_SEC[CUR]=c.scrollTop;}
  CUR=sec;ITEM_PARA_PEDIDO=null;FICHA_PROD_ID='';ORC_ITEM_PROD_ID='';
  /* abrir o Financeiro vindo de outra tela começa de novo pelos 100 primeiros da lista (ver desenharListaFin) */
  if(sec==='financeiro'&&!mesmaAba)FIN_MOSTRAR=FIN_PASSO;
@@ -3164,6 +3246,9 @@ function navigate(sec){
  /* a Agenda tem rolagem própria (vai para hoje logo abaixo) */
  if(!mesmaAba)irAoTopo();else if(naLista&&sec!=='calendario')irAoTopo(true);
  renderSection(sec);
+ /* 3. volta para a altura em que estava na lista (quem chamou o navigate pode rolar para outro lugar depois) */
+ if(!mesmaAba&&sec!=='calendario'&&POS_SEC[sec]&&(!(sec in VISTA)||VISTA[sec]==='lista')){const c=$('content');if(c)c.scrollTop=POS_SEC[sec];}
+ atualizarRota();
  if(sec==='calendario')rolarAgendaParaHoje();
  prepararOrdenacao(sec);
  if(sec==='clientes')carregarClientesSupabase();
@@ -3199,7 +3284,7 @@ const podeAbrirComValores=()=>canEdit()&&verValores();
 function fontesBusca(){return [
  {sec:'comissoes',grupo:'Comissões',itens:listaComissionados(),cod:c=>'',txt:c=>c.nome,sub:c=>c.papel||'',extra:c=>[c.contato,c.obs],abrir:c=>editComissionado(c.id)},
  {sec:'servicos',grupo:'Serviços',itens:listaServicos(),cod:sv=>'',txt:sv=>sv.nome,sub:sv=>sv.fornId?fornName(sv.fornId):'',extra:sv=>[sv.unidade,sv.obs],abrir:sv=>editServico(sv.id)},
- {sec:'clientes',grupo:'Clientes',itens:DB.clientes,cod:c=>'',txt:c=>c.nome,sub:c=>c.tel||'',extra:c=>[c.email,c.doc,c.cidade,c.bairro,c.cep,c.contato2Nome],abrir:c=>editCliente(c.id)},
+ {sec:'clientes',grupo:'Clientes',itens:DB.clientes,cod:c=>'',txt:c=>c.nome,sub:c=>fmtTelVer(c.tel),extra:c=>[c.email,c.doc,c.cidade,c.bairro,c.cep,c.contato2Nome],abrir:c=>editCliente(c.id)},
  {sec:'orcamentos',grupo:'Orçamentos',itens:DB.orcamentos,cod:o=>'ORC-'+pad(o.num),txt:o=>cliName(o.cliId),sub:o=>o.status,extra:o=>[(o.itens||[]).map(i=>i.desc).join(' '),o.obs],abrir:o=>abrirDetalheOrc(o.id),pode:()=>true},
  {sec:'vendas',grupo:'Pedidos',itens:DB.vendas,cod:v=>'V-'+pad(v.num),txt:v=>cliName(v.cliId),sub:v=>v.status,extra:v=>[(v.itens||[]).map(i=>i.desc).join(' '),v.obs],abrir:v=>editVenda(v.id),pode:podeAbrirComValores},
  /* a etapa pelo nome ("🔨 Montagem"): o número sozinho não dizia nada. A OP concluída
@@ -3852,16 +3937,16 @@ function renderDashboard(){
  const oFeitos=M.oFeitos,oRasc=M.oRasc,vPer=M.vPer;
  const entradas=M.entradas,saidas=M.saidas,faturamento=M.faturamento,ticket=M.ticket;
  $('kpi-orcamentos').textContent=fmtK(M.orcFeitos);
- $('kpi-osub').textContent=oFeitos.length+' orçamento(s)'
+ $('kpi-osub').textContent=plural(oFeitos.length,'orçamento','orçamentos')
   +(oRasc.length?'  ·  +'+oRasc.length+' em rascunho ('+fmtK(M.orcRasc)+')':'');
  $('kpi-ticket').textContent=fmtK(ticket);
- $('kpi-ticketsub').textContent=vPer.length?('média de '+vPer.length+' pedido(s)'):'sem pedidos no período';
+ $('kpi-ticketsub').textContent=vPer.length?('média de '+plural(vPer.length,'pedido','pedidos')):'sem pedidos no período';
  $('kpi-entradas').textContent=fmtK(entradas);
  $('kpi-saidas').textContent=fmtK(saidas);
  /* cor neutra; vermelho (e com "−") só quando o número fica negativo */
  $('kpi-resultado').textContent=fmtSinal(faturamento);
  $('kpi-resultado').style.color=corSinal(faturamento);
- $('kpi-rsub').textContent='soma de '+vPer.length+' pedido(s) no período';
+ $('kpi-rsub').textContent='soma de '+plural(vPer.length,'pedido','pedidos')+' no período';
  const corrido=M.corrido;
  const custoFixoPeriodo=M.custoFixo,folhaPeriodo=M.folha;
  $('kpi-despfixas').textContent=fmtK(custoFixoPeriodo+folhaPeriodo);
@@ -4595,7 +4680,7 @@ function renderClientesCards(lista){const alvo=$('clientes-cards');if(!alvo)retu
   const tel=telDiscar(c.tel),wa=linkWhatsapp(c.tel),ped=pedidosDe[c.id];
   const links=[tel?'<a class="pc-link" href="tel:'+tel+'">📞 Ligar</a>':'',wa?'<a class="pc-link" href="'+wa+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'',
    c.email?'<a class="pc-link" href="mailto:'+esc(c.email)+'">✉️ E-mail</a>':''].filter(Boolean).join('');
-  const detalhe=[c.tel,c.cidade].filter(Boolean).map(esc).join(' · ');
+  const detalhe=[fmtTelVer(c.tel),c.cidade].filter(Boolean).map(esc).join(' · ');
   return '<div class="pedido-card">'
    +'<div class="pc-topo"><div class="pc-cliente">'+esc(c.nome)+'</div><span class="badge '+(c.status==='Ativo'?'badge-success':c.status==='Bloqueado'?'badge-danger':'badge-muted')+'">'+esc(c.status||'—')+'</span></div>'
    +(detalhe?'<div class="pc-pag">'+detalhe+'</div>':'')
@@ -4607,7 +4692,7 @@ function renderClientesCards(lista){const alvo=$('clientes-cards');if(!alvo)retu
 function renderClientes(){const lista=clientesFiltrados().filter(c=>fcPassa('cli',c));
  const n=$('cli-busca-n');if(n)n.textContent=lista.length===DB.clientes.length?DB.clientes.length+' clientes':lista.length+' de '+DB.clientes.length;
  renderClientesCards(lista);
- $('tb-clientes').innerHTML=lista.map((c,i)=>'<tr><td class="mono">'+(i+1)+'</td><td><strong>'+esc(c.nome)+'</strong></td><td>'+esc(c.email||'—')+'</td><td>'+esc(c.tel||'—')+'</td><td class="mono">'+esc(c.doc||'—')+'</td><td>'+esc(cidadeUf(c)||'—')+'</td><td><span class="badge '+(c.status==='Ativo'?'badge-success':c.status==='Bloqueado'?'badge-danger':'badge-muted')+'">'+c.status+'</span></td><td>'+actionBtns("editCliente('"+c.id+"')","delCliente('"+c.id+"')")+'</td></tr>').join('')||emptyRow(8,fcMsgVazia('cli',DB.clientes.length?'Nenhum cliente encontrado':'Nenhum cliente cadastrado'));fcPintar('cli',lista);}
+ $('tb-clientes').innerHTML=lista.map((c,i)=>'<tr><td class="mono">'+(i+1)+'</td><td><strong>'+esc(c.nome)+'</strong></td><td>'+esc(c.email||'—')+'</td><td>'+esc(fmtTelVer(c.tel)||'—')+'</td><td class="mono">'+esc(c.doc||'—')+'</td><td>'+esc(cidadeUf(c)||'—')+'</td><td><span class="badge '+(c.status==='Ativo'?'badge-success':c.status==='Bloqueado'?'badge-danger':'badge-muted')+'">'+c.status+'</span></td><td>'+actionBtns("editCliente('"+c.id+"')","delCliente('"+c.id+"')")+'</td></tr>').join('')||emptyRow(8,fcMsgVazia('cli',DB.clientes.length?'Nenhum cliente encontrado':'Nenhum cliente cadastrado'));fcPintar('cli',lista);}
 function emptyRow(n,msg){return '<tr><td colspan="'+n+'" style="color:var(--text-muted);text-align:center;padding:26px">'+msg+'</td></tr>';}
 let CLIENTE_RAPIDO_ORC=false,CLIENTE_RAPIDO_VENDA=false;
 function abrirNovoClienteRapido(){openCliente();CLIENTE_RAPIDO_ORC=true;}
@@ -6014,7 +6099,7 @@ function renderVendas(){syncPerBar('vnd-per',PER_VND);
  const expandido=VND_EXPANDIDOS.has(v.id);
  const chevron=itens.length?'<button class="btn btn-ghost btn-sm" style="padding:3px 7px;margin-right:4px" title="'+(expandido?'Recolher itens':'Ver itens do pedido')+'" onclick="event.stopPropagation();toggleItensVenda(\''+v.id+'\')">'+(expandido?'▾':'▸')+'</button>':'<span style="display:inline-block;width:29px"></span>';
  const abrirPedido='if(event.target.closest(\'button,select,label,a,input,.status-drop\'))return;editVenda(\''+v.id+'\')';
- const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+itens.length+' item(ns)</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+v.status+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="event.stopPropagation();abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
+ const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+plural(itens.length,'item','itens')+'</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+v.status+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="event.stopPropagation();abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
  let linhasItens='';
  if(expandido&&itens.length){
   linhasItens=itens.map(it=>'<tr class="venda-item-row sub-row" style="background:var(--surface2);cursor:pointer" onclick="'+abrirPedido+'"><td></td><td></td><td></td><td colspan="2" style="padding:5px 14px;font-size:11px;font-weight:400;color:rgba(122,111,98,0.85)">• '+esc(it.desc||'—')+'</td><td class="mono" style="font-size:11px;font-weight:600;color:var(--text)">'+fmt((it.qty||1)*(it.preco||0))+'</td><td class="mono" style="font-size:10.5px;font-weight:400;color:rgba(122,111,98,0.85)">'+(it.qty||1)+' × '+fmt(it.preco||0)+'</td><td></td><td></td><td></td></tr>').join('');
@@ -9722,7 +9807,7 @@ function pedidosAntigosFin(){if(modo317()||!FIN_LIGACAO_NO_BANCO)return [];
 function pintarAvisoAntigosVnd(){const el=$('vnd-antigos-aviso');if(!el)return;
  const ant=canEdit()?pedidosAntigosFin():[];
  if(!ant.length){el.style.display='none';el.innerHTML='';return;}
- el.innerHTML='<span>'+ant.length+' pedido(s) com pagamentos antigos para ligar ao Financeiro.</span><button type="button" class="btn btn-ghost btn-sm" onclick="ligarPedidosAntigos()">Ligar agora</button>';
+ el.innerHTML='<span>'+(ant.length===1?'1 pedido':ant.length+' pedidos')+' com pagamentos antigos para ligar ao Financeiro.</span><button type="button" class="btn btn-ghost btn-sm" onclick="ligarPedidosAntigos()">Ligar agora</button>';
  el.style.display='';}
 function ligarPedidosAntigos(){const ant=pedidosAntigosFin();if(!ant.length)return;
  abrirAssistentePagamentos(ant[0].id,{fila:ant.map(v=>v.id)});}
@@ -11660,7 +11745,7 @@ function renderPCP(){const t=today();
  if($('pcp-stats'))$('pcp-stats').style.display=fin?'none':'';
  if($('pcp-modo-tabs'))$('pcp-modo-tabs').style.display=fin?'none':'';
  if($('pcp-filtro-label')){const tot=DB.producao.length;
-  $('pcp-filtro-label').textContent=ativas.length===tot?(tot+' ordem(ns)'):(ativas.length+' de '+tot+' ordem(ns)');}
+  $('pcp-filtro-label').textContent=ativas.length===tot?plural(tot,'ordem','ordens'):(ativas.length+' de '+plural(tot,'ordem','ordens'));}
  const atras=ativas.filter(o=>opAtrasada(o,t)).length;
  const ym=t.slice(0,7);const concMes=DB.producao.filter(o=>o.status==='Concluída'&&String(o.fim||'').slice(0,7)===ym).length;
  const caixa=s=>'<div class="pcp-stat"><div class="pcp-stat-val" style="'+s[2]+'">'+s[1]+'</div><div class="pcp-stat-label">'+s[0]+'</div></div>';
@@ -12169,7 +12254,7 @@ function montarPdfPcp(){
  y+=18;doc.setFontSize(7.5);centralizar('SITUAÇÃO DE HOJE',y,0.5);
  y+=9;doc.setFontSize(11);doc.setTextColor(...DARK);
  const atrasadas=ativas.filter(o=>o.prazo&&o.prazo<t&&o.status!=='Concluída').length;
- const resumo=ativas.length+' ordem(ns) em aberto'+(atrasadas?'   ·   '+atrasadas+' atrasada(s)':'');
+ const resumo=plural(ativas.length,'ordem','ordens')+' em aberto'+(atrasadas?'   ·   '+plural(atrasadas,'atrasada','atrasadas'):'');
  doc.text(resumo,CX,y,{align:'center'});
  if(fPrio){y+=7;doc.setFontSize(9);doc.setTextColor(...MUTED);doc.text('Filtro: prioridade '+fPrio,CX,y,{align:'center'});}
 
@@ -13083,7 +13168,7 @@ function renderFinanceiro(){pintarPeriodoFin();const ym=today().slice(0,7);
  const busca=buscaFinAtual(),tabela=!ehCelular();FIN_BUSCA_DESENHADA=busca;
  let listaFin=base.filter(f=>(!fTipo||f.tipo===fTipo)&&(!fSt||f.status===fSt)&&fcPassa('fin',f)&&(!busca||textoBuscaFin(f).includes(busca)));
  if(tabela&&FIN_ORDENS.length)listaFin=ordenarListaFin(listaFin);
- if($('fin-filtro-label')){let txt=listaFin.length===base.length?(base.length+' lançamento(s)'):(listaFin.length+' de '+base.length+' lançamento(s)');
+ if($('fin-filtro-label')){let txt=listaFin.length===base.length?plural(base.length,'lançamento','lançamentos'):(listaFin.length+' de '+plural(base.length,'lançamento','lançamentos'));
   if(busca&&PER_FIN.modo!=='tudo'){const todos=(fcAtivo('fin','mesclados')?DB.financeiro:visiveis).filter(f=>(!fTipo||f.tipo===fTipo)&&(!fSt||f.status===fSt)&&fcPassa('fin',f)&&textoBuscaFin(f).includes(busca)).length;
    if(todos>listaFin.length)txt+=' · +'+(todos-listaFin.length)+' fora do período';}
   $('fin-filtro-label').textContent=txt;}
@@ -15834,7 +15919,7 @@ function renderFornecedoresCards(base){const alvo=$('fornecedores-cards');if(!al
   const tel=telDiscar(f.tel),wa=linkWhatsapp(f.tel),nc=comprasDe[f.id],ocTxt=nc?'📦 '+nc+(nc>1?' ordens':' ordem')+' de compra':'';
   const links=[tel?'<a class="pc-link" href="tel:'+tel+'">📞 Ligar</a>':'',wa?'<a class="pc-link" href="'+wa+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'',
    f.email?'<a class="pc-link" href="mailto:'+esc(f.email)+'">✉️ E-mail</a>':''].filter(Boolean).join('');
-  const detalhe=[f.tel,f.cidade].filter(Boolean).map(esc).join(' · ');
+  const detalhe=[fmtTelVer(f.tel),f.cidade].filter(Boolean).map(esc).join(' · ');
   return '<div class="pedido-card">'
    /* "Ativo" é o normal e se repetia em todo cartão: o selo só aparece quando foge disso (Inativo) */
    +'<div class="pc-topo"><div class="pc-cliente">'+esc(f.nome)+'</div>'+(f.status&&f.status!=='Ativo'?'<span class="badge badge-muted">'+esc(f.status)+'</span>':'')+'</div>'
@@ -16033,7 +16118,7 @@ async function delServico(id){if(!guard())return;const lista=listaServicos();con
 /* cadastro mudou: as linhas de serviço já abertas passam a listar o que existe agora */
 function atualizarDatalistServicos(){
  document.querySelectorAll('#orc-servicos .sv-cat').forEach(sel=>{const v=sel.value;sel.innerHTML=servicoCatOptions(v);});}
-function renderFornecedores(){const listaFor=DB.fornecedores.filter(x=>fcPassa('for',x));renderFornecedoresCards(listaFor);$('tb-fornecedores').innerHTML=listaFor.map((f,i)=>'<tr><td class="mono">'+(i+1)+'</td><td><strong>'+esc(f.nome)+'</strong></td><td class="mono">'+esc(f.cnpj||'—')+'</td><td>'+esc(f.email||'—')+'</td><td>'+esc(f.tel||'—')+'</td><td>'+esc(f.cidade||'—')+'</td><td><span class="badge '+(f.status==='Ativo'?'badge-success':'badge-muted')+'">'+f.status+'</span></td><td>'+actionBtns("editFornecedor('"+f.id+"')","delFornecedor('"+f.id+"')")+'</td></tr>').join('')||emptyRow(8,fcMsgVazia('for','Nenhum fornecedor cadastrado'));fcPintar('for',listaFor);}
+function renderFornecedores(){const listaFor=DB.fornecedores.filter(x=>fcPassa('for',x));renderFornecedoresCards(listaFor);$('tb-fornecedores').innerHTML=listaFor.map((f,i)=>'<tr><td class="mono">'+(i+1)+'</td><td><strong>'+esc(f.nome)+'</strong></td><td class="mono">'+esc(f.cnpj||'—')+'</td><td>'+esc(f.email||'—')+'</td><td>'+esc(fmtTelVer(f.tel)||'—')+'</td><td>'+esc(f.cidade||'—')+'</td><td><span class="badge '+(f.status==='Ativo'?'badge-success':'badge-muted')+'">'+f.status+'</span></td><td>'+actionBtns("editFornecedor('"+f.id+"')","delFornecedor('"+f.id+"')")+'</td></tr>').join('')||emptyRow(8,fcMsgVazia('for','Nenhum fornecedor cadastrado'));fcPintar('for',listaFor);}
 function openFornecedor(){FORNECEDOR_RAPIDO_SERVICO=false;['for-id','for-nome','for-cnpj','for-tel','for-email','for-cidade'].forEach(i=>$(i).value='');pintarDicaTel($('for-tel'));$('for-status').value='Ativo';$('mfor-title').textContent='Novo Fornecedor';openModal('modal-fornecedores');}
 function editFornecedor(id){if(!guard())return;FORNECEDOR_RAPIDO_SERVICO=false;const f=DB.fornecedores.find(x=>x.id===id);if(!f)return;
  $('for-id').value=f.id;$('for-nome').value=f.nome;$('for-cnpj').value=f.cnpj||'';$('for-tel').value=f.tel||'';pintarDicaTel($('for-tel'));$('for-email').value=f.email||'';$('for-cidade').value=f.cidade||'';$('for-status').value=f.status;$('mfor-title').textContent='Editar Fornecedor';openModal('modal-fornecedores');}
@@ -18067,6 +18152,18 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria "app de ponta" (28/11/2026), itens 2, 3, 6, 7 e 8:
+  endereço de cada tela no hash (#/financeiro, #/orcamento/81, #/pedido/41;
+  rotaAtual/atualizarRota com replaceState, o último guardado em
+  erp_mabe_ultima_rota e reaberto no login — abrirRotaInicial; um link
+  com o endereço abre direto a ficha); a altura da lista de cada tela
+  volta ao voltar para ela (POS_SEC, enquanto o app está aberto); todo
+  controle responde ao toque (:active sob hover:none); falha de carga do
+  servidor vira uma faixa fixa no topo com "Tentar de novo" (aviso-carga,
+  mostrarAvisoCarga, tentarCarregarDeNovo) no lugar do aviso que sumia;
+  plural de verdade (plural()) e telefone formatado (fmtTelVer) nas telas;
+  a tela entra com um esmaecer curto e, no celular, a janela sobe de
+  baixo — tudo sem animação com "reduzir movimento".
 - Voltar do sistema (desde 28/11/2026; auditoria R09 / "app de ponta" item
   1): o voltar do Android fecha um passo por toque — janela aberta (pelo
   botão de fechar dela), filtro de coluna, busca, menu lateral, tela
@@ -19636,13 +19733,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.11';
+const APP_VERSAO='2026-11-28.12';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=381;
+const APP_ATUALIZACAO=382;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
