@@ -678,6 +678,11 @@ e não numera nada.
   abre embaixo do número a conta por extenso com os números do período
   (pintarComoCalcula, nos .kpi-como); o botão "Ver as contas" abre todas
   (body.dash-contas, guardado em localStorage mabe_dash_contas).
+  Ordem dos cartões (pedido do dono, 28/11/2026): em cima Orçamentos do
+  Período, Faturamento, Despesas Fixas e Lucro; a Meta; embaixo Caixa (o
+  saldo do banco hoje, saldoCardFin — o mesmo Saldo Atual do Financeiro),
+  A Receber, Recebido, Pago, Ticket Médio e Margem (seis colunas). O
+  texto abaixo descreve as contas; as posições citadas nele são de antes.
   Período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
   período, não o caixa), Lucro (desde 28/11/2026: faturamento − custos
