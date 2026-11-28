@@ -675,7 +675,13 @@ e não numera nada.
 
 - Dashboard — período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
-  período, não o caixa), Lucro (faturamento − despesas fixas), Margem
+  período, não o caixa), Lucro (desde 28/11/2026: faturamento − custos
+  dos pedidos − despesas fixas; custosDosPedidos: materiais e serviços —
+  o gasto real no entregue com gasto lançado, senão o maior entre o
+  orçado na ficha e o lançado —, frete, comissão e maquininha da ficha,
+  imposto das Configurações; pedido sem ficha e sem gasto é estimado
+  pela margem de contribuição; mão de obra fica de fora, está na folha),
+  Margem
   (lucro ÷ faturamento) e A Receber (desde 09/11/2026: o que falta dos
   pedidos não cancelados, total menos pagamentos Pago, de qualquer data e
   mesmo que a parcela não esteja no Financeiro; o cartão abre os pedidos

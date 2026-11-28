@@ -1541,7 +1541,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
       <div id="dash-valores">
       <div class="kpi-hero">
         <div class="kpi-card" style="--card-accent:var(--primary)"><div class="kpi-label">Faturamento</div><div class="kpi-value" id="kpi-resultado">R$0</div><div class="kpi-delta" id="kpi-resultado-d"></div><div class="kpi-sub" id="kpi-rsub">soma dos pedidos</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Lucro</div><div class="kpi-value" id="kpi-lucro">R$0</div><div class="kpi-delta" id="kpi-lucro-d"></div><div class="kpi-sub" id="kpi-lucrosub">faturamento − despesas fixas</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Lucro</div><div class="kpi-value" id="kpi-lucro">R$0</div><div class="kpi-delta" id="kpi-lucro-d"></div><div class="kpi-sub" id="kpi-lucrosub">faturamento − custos dos pedidos − despesas fixas</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
         <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Margem</div><div class="kpi-value" id="kpi-margem">0%</div><div class="kpi-delta" id="kpi-margem-d"></div><div class="kpi-sub" id="kpi-margemsub">lucro ÷ faturamento</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div></div>
         <div class="kpi-card num-atalho" style="--card-accent:var(--warning)" role="button" tabindex="0" title="Ver os pedidos em andamento" onclick="atalhoAReceber()"><div class="kpi-label">A Receber</div><div class="kpi-value" id="kpi-areceber">R$0</div><div class="kpi-sub" id="kpi-arsub">pedidos com valor a receber</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div></div>
       </div>
@@ -3497,6 +3497,36 @@ function onOrcChange(){PER_ORC.mes=+$('orc-per-mes-sel').value;PER_ORC.ano=+$('o
    As mesmas contas que o dashboard já fazia, só que recebendo o período como
    argumento — é isso que permite rodá-las de novo no período anterior e
    mostrar a variação. */
+/* ================= CUSTOS DOS PEDIDOS =================
+   O que os pedidos do período custam para ser feitos, para o Lucro do painel descontar mais que as despesas fixas:
+   - materiais e serviços: no pedido entregue com gasto lançado, o que saiu de verdade (as saídas do Financeiro ligadas
+     a ele); nos outros, o maior entre o orçado na ficha dos itens e o que já foi lançado. O pedido em produção ainda
+     não comprou tudo (em nov/2026 havia R$ 980 lançados contra R$ 6,3 mil orçados): contar só o lançado deixaria o mês
+     corrente com cara de mais lucro do que tem;
+   - frete, comissão e taxa da maquininha: da ficha dos itens aprovados (não são lançados ligados ao pedido);
+   - imposto: o % das Configurações sobre o valor do pedido.
+   Pedido sem materiais na ficha e sem gasto lançado não tem base: entra pela margem de contribuição média dos itens
+   aprovados (custo = valor × (1 − margem)), e o cartão diz quantos foram estimados assim. A mão de obra fica de fora:
+   as horas são do pessoal da folha, que já está nas despesas fixas — contar as duas pagaria o salário duas vezes. */
+function custosDosPedidos(vendas){
+ const imp=Number(DB.config.cf.imposto)||0;let mc;
+ const r={total:0,mat:0,outros:0,imp:0,est:0,estimados:0,semBase:0};
+ vendas.forEach(v=>{const total=Number(v.total)||0;
+  const go=gastoOrcadoDoPedido(v),gs=gastosDoPedido(v),real=gs.reduce((s,x)=>s+(Number(x.val)||0),0),orcMat=go?go.total:0;
+  if(!orcMat&&!gs.length){if(mc===undefined)mc=margemContribuicao();
+   if(mc){const c=total*(1-mc.pct);r.est+=c;r.total+=c;r.estimados++;}else r.semBase++;
+   return;}
+  let fr=0,com=0,maq=0;
+  if(go)itensOrc(go.orc).forEach(it=>{const q=Number(it.qty)||1;fr+=(Number(it.frete)||0)*q;com+=Number(it.comissaoVal)||0;maq+=Number(it.maquinaVal)||0;});
+  const mat=v.status==='Entregue'&&gs.length?real:Math.max(orcMat,real),impV=total*imp/100;
+  r.mat+=mat;r.outros+=fr+com+maq;r.imp+=impV;r.total+=mat+fr+com+maq+impV;});
+ return r;}
+/* "Faturamento R$ x − custos dos pedidos R$ y (...) − despesas fixas R$ z = R$ lucro" (dica do cartão e o PDF) */
+function contaLucroPainel(M){const c=M.custosPedidos;
+ const partes=['materiais e serviços '+fmt(c.mat),'frete, comissão e maquininha '+fmt(c.outros),'imposto '+fmt(c.imp)];
+ if(c.estimados)partes.push((c.estimados===1?'1 pedido sem ficha estimado':c.estimados+' pedidos sem ficha estimados')+' pela margem de contribuição '+fmt(c.est));
+ if(c.semBase)partes.push(c.semBase+(c.semBase===1?' pedido sem custo (sem ficha, sem gasto e sem margem para estimar)':' pedidos sem custo (sem ficha, sem gasto e sem margem para estimar)'));
+ return 'Faturamento '+fmt(M.faturamento)+' − custos dos pedidos '+fmt(c.total)+' ('+partes.join('; ')+') − despesas fixas '+fmt(M.despesas)+' = '+fmt(M.lucro);}
 function metricasDoPeriodo(p){
  const oPer=DB.orcamentos.filter(o=>matchPer(o.data,p)&&o.status!=='Reprovado');
  const oFeitos=oPer.filter(o=>o.status!=='Rascunho');
@@ -3512,8 +3542,9 @@ function metricasDoPeriodo(p){
   +(DB.config.custosFixosExtras||[]).reduce((s2,c)=>s2+(Number(c.valor)||0),0);
  const corrido=periodoCorrido(p);
  const custoFixo=custoFixoMensal*corrido.fracao,folha=folhaDoPeriodo(p,corrido);
- const lucro=faturamento-(custoFixo+folha);
- return {oFeitos,oRasc,vPer,entradas,saidas,faturamento,corrido,custoFixo,folha,
+ const custosPedidos=custosDosPedidos(vPer);
+ const lucro=faturamento-custosPedidos.total-(custoFixo+folha);
+ return {oFeitos,oRasc,vPer,entradas,saidas,faturamento,corrido,custoFixo,folha,custosPedidos,
   despesas:custoFixo+folha,lucro,
   ticket:vPer.length?faturamento/vPer.length:0,
   margem:faturamento>0?lucro/faturamento*100:0,
@@ -3674,8 +3705,10 @@ function renderDashboard(){
  $('kpi-lucro').textContent=fmtSinal(lucro);
  $('kpi-lucro').style.color=corSinal(lucro);
  $('kpi-lucro').classList.toggle('kpi-negativo',valorNegativo(lucro));
- $('kpi-lucrosub').textContent=(lucro>=0?'faturamento - despesas fixas':'prejuízo no período')
-  +(corrido.parcial?' (até hoje)':'');
+ const cp=M.custosPedidos;
+ $('kpi-lucrosub').textContent=(lucro<0?'prejuízo · ':'')+'custos dos pedidos '+fmtK(cp.total)+' + despesas fixas '+fmtK(M.despesas)
+  +(cp.estimados?' · '+cp.estimados+' estimado'+(cp.estimados>1?'s':''):'')+(corrido.parcial?' (até hoje)':'');
+ $('kpi-lucrosub').title=contaLucroPainel(M);
  const aRec=aReceberDosPedidos();
  $('kpi-areceber').textContent=fmtK(aRec.total);
  $('kpi-arsub').textContent=aRec.lista.length?textoAReceber(aRec.lista.length)+' · todos os períodos':'nenhum pedido com valor a receber';
@@ -3828,10 +3861,12 @@ async function gerarPdfDashboard(){if(!guardValores())return;
    ['Entradas',fmt(entradas)],
    ['Saídas',fmt(saidas)],
    ['Faturamento',fmt(faturamento)+'  (soma dos pedidos)'],
+   ['Custos dos Pedidos',fmt(MDash.custosPedidos.total)+'  (materiais e serviços '+fmt(MDash.custosPedidos.mat)+'; frete, comissão e maquininha '+fmt(MDash.custosPedidos.outros)+'; imposto '+fmt(MDash.custosPedidos.imp)
+    +(MDash.custosPedidos.estimados?'; '+MDash.custosPedidos.estimados+' estimado(s) pela margem '+fmt(MDash.custosPedidos.est):'')+')'],
    ['Despesas Fixas',fmt(custoFixoMensalDash+folhaPagamentoDash)+'  (custo fixo '+fmt(custoFixoMensalDash)+' + folha '+fmt(folhaPagamentoDash)+(MDash.corrido.parcial?'; até hoje':'')+')'],
-   ['Lucro',((faturamento-(custoFixoMensalDash+folhaPagamentoDash))<0?'- ':'')+fmt(Math.abs(faturamento-(custoFixoMensalDash+folhaPagamentoDash)))],
+   ['Lucro',(MDash.lucro<0?'- ':'')+fmt(Math.abs(MDash.lucro))+'  (faturamento − custos dos pedidos − despesas fixas)'],
    ['A Receber',fmt(aReceberDash.total)+'  ('+textoAReceber(aReceberDash.lista.length)+')'],
-   ['Margem',(faturamento>0?fmtN((faturamento-(custoFixoMensalDash+folhaPagamentoDash))/faturamento*100,1):'0,0')+'%  (lucro / faturamento)']
+   ['Margem',fmtN(MDash.margem,1)+'%  (lucro / faturamento)']
   ],theme:'plain',
   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:8,fontStyle:'bold',cellPadding:{top:3,bottom:3,left:3,right:3}},
   bodyStyles:{fontSize:9,textColor:DARK,cellPadding:{top:3,bottom:3,left:3,right:3}},
@@ -17656,7 +17691,13 @@ e não numera nada.
 
 - Dashboard — período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
-  período, não o caixa), Lucro (faturamento − despesas fixas), Margem
+  período, não o caixa), Lucro (desde 28/11/2026: faturamento − custos
+  dos pedidos − despesas fixas; custosDosPedidos: materiais e serviços —
+  o gasto real no entregue com gasto lançado, senão o maior entre o
+  orçado na ficha e o lançado —, frete, comissão e maquininha da ficha,
+  imposto das Configurações; pedido sem ficha e sem gasto é estimado
+  pela margem de contribuição; mão de obra fica de fora, está na folha),
+  Margem
   (lucro ÷ faturamento) e A Receber (desde 09/11/2026: o que falta dos
   pedidos não cancelados, total menos pagamentos Pago, de qualquer data e
   mesmo que a parcela não esteja no Financeiro; o cartão abre os pedidos
@@ -19191,13 +19232,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.1';
+const APP_VERSAO='2026-11-28.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=371;
+const APP_ATUALIZACAO=372;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
