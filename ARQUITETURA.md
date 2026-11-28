@@ -93,8 +93,8 @@ e não em CDN externo: no celular a página ficava em branco esperando
 
 - Paleta de interface: fundo bege claro (#f5f0e8), superfícies claras
   (#faf7f2 / #ede8df / #e0d9ce), texto quase preto (#1a1714), dourado como
-  cor de destaque (#c8a96e), verde para sucesso (#3d6b4f), vermelho para
-  erro (#b54040), laranja para alerta (#a07830).
+  cor de destaque (#c8a96e), verde para sucesso (#335c43), vermelho para
+  erro (#a33838), laranja para alerta (#7d5c1c).
 - Paleta usada nos PDFs (RGB): escuro (26,23,20), dourado (200,169,110),
   cinza-texto (122,111,98), branco (255,255,255), creme de fundo
   (245,240,232).
@@ -701,6 +701,16 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria "app de ponta", item 5 (28/11/2026): escala de letras com
+  nome (--t-micro 10 · --t-mini 11 · --t-rotulo 12 · --t-apoio 13 ·
+  --t-corpo 14 · --t-texto 15 · --t-campo 16 · --t-titulo 18; no celular
+  --t-micro sobe para 11) usada como var(--t-x,Npx) — tamanho novo sai
+  daí; 20px para cima são tamanhos de destaque. Cores de texto que
+  reprovaram no contraste medido (mínimo 4,5:1) foram escurecidas:
+  --text-muted #665c50, --warning #7d5c1c, --danger #a33838, --success
+  #335c43, "Em ajuste" #7c560e, "Follow-up 1x" #285a80; no menu lateral os
+  títulos de grupo, o subtítulo da marca e o nível do usuário a 55% de
+  branco.
 - Auditoria "app de ponta" (28/11/2026), itens 2, 3, 6, 7 e 8:
   endereço de cada tela no hash (#/financeiro, #/orcamento/81, #/pedido/41;
   rotaAtual/atualizarRota com replaceState, o último guardado em
