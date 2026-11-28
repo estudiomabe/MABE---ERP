@@ -1114,6 +1114,7 @@ body.sem-fin-obs .fin-obs { display:none; }
 .fd-cab, .fd-l { display:grid;gap:10px;align-items:center; }
 .fd-l-cf { grid-template-columns:minmax(0,1.2fr) 98px 64px 64px minmax(0,1.2fr) minmax(0,1.5fr); }
 .fd-busca { padding:6px 9px;font-size:12.5px; }
+.fd-rec { display:block;font-size:10.5px;font-weight:400;color:var(--text-muted);margin-top:2px;line-height:1.35; }
 .fd-sit small { display:block;font-weight:500;color:var(--text-muted);margin-top:1px; }
 .fd-l-fp { grid-template-columns:minmax(0,1fr) 110px; }
 .fd-cab { font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-muted);padding:8px 0 6px;border-bottom:1px solid var(--border); }
@@ -14827,8 +14828,8 @@ function depoisDestravarFin(fazer){const travado=ajusteTravadoFin(),p=fazer();
 /* ================= DATAS DE PAGAMENTOS E VENCIMENTOS =================
    Aba do Financeiro (pedido do dono, 28/11/2026). Custos Fixos: cada conta das Configurações (aluguel, IPTU, água,
    energia, contador, outros e os extras), com o dia em que a conta chega, o dia do vencimento e a situação no mês
-   escolhido. O "paga" vem do Financeiro (pedido do dono): uma saída do mês cujo texto (o do lançamento ou o do banco)
-   tem o "como aparece no extrato" da conta — ex.: LIGHT para a Energia —, ou o nome da conta quando ele está vazio.
+   escolhido. O "paga" vem do Financeiro (pedido do dono): uma saída do mês cuja descrição, texto do banco ou observação
+   tem uma das palavras da conta — as que o ERP já reconhece (CF_RECONHECE; nos extras, o nome) e o "outro nome".
    Paga = lançamento Pago; lançada = Pendente. Folha de Pagamento: o dia de pagamento de cada pessoa da folha das
    Configurações. Guardado num campo só da tabela config, 'agendaContas': {contas:{chave:{chega,vence,busca}},
    folha:{id:{dia}}}. As contas, os valores e as pessoas continuam nas Configurações. */
@@ -14845,11 +14846,21 @@ function contasFixasAgenda(){const cf=DB.config.cf||{},ag=agendaContas();
 const diaDoMesFin=(ym,dia)=>{const [a,m]=ym.split('-').map(Number),ult=new Date(a,m,0).getDate();return ym+'-'+String(Math.min(Math.max(1,dia),ult)).padStart(2,'0');};
 /* as saídas do mês que são desta conta: o texto do lançamento ou o do banco tem um dos termos (separados por vírgula)
    do "como aparece no extrato"; vazio, procura pelo nome da conta. Sem acento e sem diferença de maiúscula. */
-function termosContaFin(c,ag){const b=String((ag.contas[c.k]||{}).busca||'').trim()||c.nome;
- return b.split(',').map(t=>semAcento(t).trim()).filter(t=>t.length>=3);}
+/* palavras que o ERP já reconhece em cada conta fixa, sem ninguém escrever nada. A água só pela frase: "agua"
+   sozinha pegaria "2 galões de água pro estúdio", que é compra, não a conta. */
+const CF_RECONHECE={aluguel:['aluguel'],iptu:['iptu'],agua:['conta de agua','cedae','aguas do rio','agua e esgoto'],
+ energia:['conta de luz','conta de energia','energia eletrica','light','enel'],contador:['contador','contabilidade','contabil'],outros:[]};
+/* os termos de uma conta: os de sempre (acima; nos extras, o nome) + o que foi escrito em "outro nome", separado por vírgula */
+function termosContaFin(c,ag){const extra=String((ag.contas[c.k]||{}).busca||'').split(',');
+ const base=CF_RECONHECE[c.k]||[c.nome];
+ return [...new Set(base.concat(extra).map(t=>semAcento(t).replace(/\s+/g,' ').trim()).filter(t=>t.length>=3))];}
+/* o termo tem de começar no início de uma palavra ("contabil" acha "contabilidade"; "luz" não acharia "deslize") */
+const termoNoTextoFin=(txt,t)=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(txt);
+/* as saídas do mês que são desta conta: o texto do lançamento, o do banco e a observação */
 function lancamentosContaFin(ym,c,ag){const termos=termosContaFin(c,ag);if(!termos.length)return [];
- return finVisiveis().filter(f=>f.tipo==='Saída'&&f.status!=='Cancelado'&&String(f.data||'').slice(0,7)===ym
-  &&termos.some(t=>semAcento((f.desc||'')+' '+(f.descBanco||'')).includes(t)));}
+ return finVisiveis().filter(f=>{if(f.tipo!=='Saída'||f.status==='Cancelado'||String(f.data||'').slice(0,7)!==ym)return false;
+  const txt=semAcento((f.desc||'')+' '+(f.descBanco||'')+' '+(f.obs||'')).replace(/\s+/g,' ');
+  return termos.some(t=>termoNoTextoFin(txt,t));});}
 function situacaoContaFin(ym,c,ag){const ls=lancamentosContaFin(ym,c,ag);
  const pagos=ls.filter(f=>f.status==='Pago'),pend=ls.filter(f=>f.status!=='Pago');
  const soma=l=>l.reduce((s,f)=>s+(Number(f.val)||0),0),datas=l=>l.map(f=>fmtD(f.data).slice(0,5)).join(', ');
@@ -14874,14 +14885,15 @@ function renderDatasFin(){const el=$('fin-datas-view');if(!el)return;
   +(ym!==today().slice(0,7)?'<button type="button" class="btn btn-ghost btn-sm" onclick="mudarMesDatasFin(0)">Mês atual</button>':'')+'</div><div class="fd-grid">';
  /* Custos Fixos */
  h+='<div class="fd-card"><div class="fd-tit">Custos Fixos<span class="fd-resumo">'+pagas.length+' de '+contas.length+(contas.length===1?' conta paga':' contas pagas')+' em '+nomeMes.toLowerCase()+' · '+fmt(totalPago)+' de '+fmt(total)+'</span></div>'
-  +'<div class="fd-nota">Os dias valem para todo mês. Se a conta foi paga vem do <strong>Financeiro</strong>: uma saída do mês escolhido acima com o texto de “Como aparece no extrato” (ex.: LIGHT, Contabilidade; mais de um, separe por vírgula). Vazio, procura pelo nome da conta. As contas e os valores vêm das Configurações (Custo Fixo).</div>';
+  +'<div class="fd-nota">Os dias valem para todo mês. Se a conta foi paga vem do <strong>Financeiro</strong>: uma saída do mês escolhido acima em que a <strong>descrição, o texto do banco ou a observação</strong> tem uma das palavras que o ERP reconhece (embaixo do nome de cada conta — ex.: “conta de luz”, “conta de agua”, “contador”). Se você usa outro nome, escreva em “Outro nome” (mais de um, separe por vírgula). As contas e os valores vêm das Configurações (Custo Fixo).</div>';
  if(!contas.length)h+='<div class="fd-vazio">Nenhum custo fixo nas Configurações. Cadastre em Configurações → Custo Fixo.</div>';
- else{h+='<div class="fd-cab fd-l-cf"><span>Conta</span><span style="text-align:right">Valor/mês</span><span>Chega dia</span><span>Vence dia</span><span>Como aparece no extrato</span><span>Situação no mês</span></div>';
+ else{h+='<div class="fd-cab fd-l-cf"><span>Conta</span><span style="text-align:right">Valor/mês</span><span>Chega dia</span><span>Vence dia</span><span>Outro nome (opcional)</span><span>Situação no mês</span></div>';
   contas.forEach(c=>{const d=ag.contas[c.k]||{},s=sits.get(c.k);
-   h+='<div class="fd-l fd-l-cf" data-k="'+esc(c.k)+'"><span class="fd-nome">'+esc(c.nome)+'</span><span class="fd-val mono">'+fmt(c.valor)+'</span>'
+   const rec=(CF_RECONHECE[c.k]||[c.nome]).filter(Boolean);
+   h+='<div class="fd-l fd-l-cf" data-k="'+esc(c.k)+'"><span class="fd-nome">'+esc(c.nome)+(rec.length?'<small class="fd-rec">reconhece: '+rec.map(esc).join(' · ')+'</small>':'')+'</span><span class="fd-val mono">'+fmt(c.valor)+'</span>'
     +'<label class="fd-campo fd-c-chega"><small>Chega dia</small>'+dia(d.chega,"mudarDiaContaFin(this,'chega')",'Dia em que a conta de '+c.nome+' chega')+'</label>'
     +'<label class="fd-campo fd-c-vence"><small>Vence dia</small>'+dia(d.vence,"mudarDiaContaFin(this,'vence')",'Dia do vencimento de '+c.nome)+'</label>'
-    +'<label class="fd-campo fd-c-busca"><small>Como aparece no extrato</small><input type="text" class="form-control fd-busca" maxlength="120" placeholder="'+esc(c.nome)+'" aria-label="Como '+esc(c.nome)+' aparece no extrato" value="'+esc(d.busca||'')+'" onchange="mudarBuscaContaFin(this)"'+dis+'></label>'
+    +'<label class="fd-campo fd-c-busca"><small>Outro nome (opcional)</small><input type="text" class="form-control fd-busca" maxlength="120" placeholder="opcional" aria-label="Como '+esc(c.nome)+' aparece no extrato" value="'+esc(d.busca||'')+'" onchange="mudarBuscaContaFin(this)"'+dis+'></label>'
     +'<span class="fd-sit '+s.cls+'">'+s.txt+(s.sub?'<small>'+s.sub+'</small>':'')+'</span></div>';});}
  h+='</div>';
  /* Folha de Pagamento: por enquanto, só o dia de cada pessoa */
@@ -14916,7 +14928,7 @@ function mudarBuscaContaFin(inp){if(!guard()){renderDatasFin();return;}
  const c=Object.assign({},ag.contas[k]);if(v)c.busca=v;else delete c.busca;
  if(c.chega||c.vence||c.busca)ag.contas[k]=c;else delete ag.contas[k];
  const nome=(contasFixasAgenda().find(x=>x.k===k)||{nome:k}).nome;
- salvarAgendaFin(nome+': aparece no extrato como "'+(v||nome)+'"');renderDatasFin();}
+ salvarAgendaFin(nome+': outro nome '+(v?'"'+v+'"':'apagado'));renderDatasFin();}
 function mudarDiaFolhaFin(inp){if(!guard()){renderDatasFin();return;}
  const id=inp.closest('[data-id]').dataset.id,v=lerDiaFin(inp);if(v===null){renderDatasFin();return;}
  const ag=agendaContas();if(v)ag.folha[id]={dia:v};else delete ag.folha[id];
@@ -17934,8 +17946,13 @@ e não numera nada.
   no mês escolhido) e Folha de Pagamento (o dia de pagamento de cada
   pessoa). Os dias valem para todo mês. Se a conta foi paga vem do
   Financeiro, não de marcação à mão (pedido do dono): uma saída do mês
-  cujo texto (desc ou descBanco, sem acento) tem um dos termos do "como
-  aparece no extrato" (separados por vírgula; vazio = o nome da conta) —
+  cuja descrição, texto do banco ou observação (sem acento) tem uma das
+  palavras da conta — as que o ERP já reconhece (CF_RECONHECE: "conta de
+  luz", light, enel para a energia; "conta de agua", cedae para a água,
+  nunca "agua" sozinha, que pegaria compra de galão; contador,
+  contabilidade; aluguel; iptu; nos extras, o nome) e o "outro nome"
+  escrito na linha (vírgula separa); a palavra começa no início de uma
+  palavra do texto —
   Pago = paga, Pendente = lançada e não paga (lancamentosContaFin,
   situacaoContaFin). Guardado na tabela config, campo agendaContas
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
@@ -19497,13 +19514,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.7';
+const APP_VERSAO='2026-11-28.8';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=377;
+const APP_ATUALIZACAO=378;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

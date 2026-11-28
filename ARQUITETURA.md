@@ -681,8 +681,13 @@ e não numera nada.
   no mês escolhido) e Folha de Pagamento (o dia de pagamento de cada
   pessoa). Os dias valem para todo mês. Se a conta foi paga vem do
   Financeiro, não de marcação à mão (pedido do dono): uma saída do mês
-  cujo texto (desc ou descBanco, sem acento) tem um dos termos do "como
-  aparece no extrato" (separados por vírgula; vazio = o nome da conta) —
+  cuja descrição, texto do banco ou observação (sem acento) tem uma das
+  palavras da conta — as que o ERP já reconhece (CF_RECONHECE: "conta de
+  luz", light, enel para a energia; "conta de agua", cedae para a água,
+  nunca "agua" sozinha, que pegaria compra de galão; contador,
+  contabilidade; aluguel; iptu; nos extras, o nome) e o "outro nome"
+  escrito na linha (vírgula separa); a palavra começa no início de uma
+  palavra do texto —
   Pago = paga, Pendente = lançada e não paga (lancamentosContaFin,
   situacaoContaFin). Guardado na tabela config, campo agendaContas
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
