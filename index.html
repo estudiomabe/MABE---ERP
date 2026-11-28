@@ -130,6 +130,17 @@ button.salvando { opacity:0.6;cursor:progress; }
 .kpi-hero .kpi-value { font-size:30px; }
 .kpi-hero .kpi-card { padding:20px 18px 16px; }
 .kpi-mini { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px; }
+/* "como é calculado": o "i" ao lado do nome e a conta que abre embaixo do número */
+.como-btn { display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;padding:0;border-radius:50%;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);font:700 9.5px/1 Georgia,serif;font-style:italic;
+  letter-spacing:0;text-transform:none;vertical-align:1px;cursor:pointer; }
+.como-btn:hover, .como-aberto .como-btn, body.dash-contas .como-btn { background:var(--accent);border-color:var(--accent);color:#fff; }
+.kpi-como { display:none;font-size:11px;line-height:1.5;color:var(--text-muted);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);text-align:left; }
+.kpi-como strong { color:var(--text);font-weight:600; }
+.como-aberto .kpi-como, body.dash-contas .kpi-como { display:block; }
+.kpi-mini .kpi-como { font-size:10.5px; }
+.chart-card .kpi-como { margin:-6px 0 12px;padding:0 0 10px;border-top:0;border-bottom:1px dashed var(--border); }
+@media (max-width:860px) { .como-btn { width:18px;height:18px;font-size:11px; } .kpi-como { font-size:12px; } .kpi-mini .kpi-como { font-size:11.5px; } }
 .meta-card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);position:relative;overflow:hidden; }
 .meta-card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent); }
 .meta-topo { display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px; }
@@ -1536,28 +1547,29 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <select class="form-control" id="per-mes-sel" style="width:auto;min-width:130px" onchange="onPerChange()"></select>
         <select class="form-control" id="per-ano-sel" style="width:auto;min-width:90px" onchange="onPerChange()"></select>
         <span id="per-label" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--text-muted)"></span>
+        <button class="btn btn-ghost btn-sm" id="dash-btn-contas" onclick="alternarContasPainel()">📐 Ver as contas</button>
         <button class="btn btn-primary btn-sm" id="dash-btn-pdf" onclick="gerarPdfDashboard()">📄 Gerar Relatório Dashboard em PDF</button>
       </div>
       <div id="dash-valores">
       <div class="kpi-hero">
-        <div class="kpi-card" style="--card-accent:var(--primary)"><div class="kpi-label">Faturamento</div><div class="kpi-value" id="kpi-resultado">R$0</div><div class="kpi-delta" id="kpi-resultado-d"></div><div class="kpi-sub" id="kpi-rsub">soma dos pedidos</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Lucro</div><div class="kpi-value" id="kpi-lucro">R$0</div><div class="kpi-delta" id="kpi-lucro-d"></div><div class="kpi-sub" id="kpi-lucrosub">faturamento − custos dos pedidos − despesas fixas</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Margem</div><div class="kpi-value" id="kpi-margem">0%</div><div class="kpi-delta" id="kpi-margem-d"></div><div class="kpi-sub" id="kpi-margemsub">lucro ÷ faturamento</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div></div>
-        <div class="kpi-card num-atalho" style="--card-accent:var(--warning)" role="button" tabindex="0" title="Ver os pedidos em andamento" onclick="atalhoAReceber()"><div class="kpi-label">A Receber</div><div class="kpi-value" id="kpi-areceber">R$0</div><div class="kpi-sub" id="kpi-arsub">pedidos com valor a receber</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--primary)"><div class="kpi-label">Faturamento<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-resultado">R$0</div><div class="kpi-delta" id="kpi-resultado-d"></div><div class="kpi-sub" id="kpi-rsub">soma dos pedidos</div><div class="kpi-como" id="como-fat"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Lucro<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-lucro">R$0</div><div class="kpi-delta" id="kpi-lucro-d"></div><div class="kpi-sub" id="kpi-lucrosub">faturamento − custos dos pedidos − despesas fixas</div><div class="kpi-como" id="como-lucro"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Margem<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-margem">0%</div><div class="kpi-delta" id="kpi-margem-d"></div><div class="kpi-sub" id="kpi-margemsub">lucro ÷ faturamento</div><div class="kpi-como" id="como-margem"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div></div>
+        <div class="kpi-card num-atalho" style="--card-accent:var(--warning)" role="button" tabindex="0" title="Ver os pedidos em andamento" onclick="atalhoAReceber()"><div class="kpi-label">A Receber<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-areceber">R$0</div><div class="kpi-sub" id="kpi-arsub">pedidos com valor a receber</div><div class="kpi-como" id="como-arec"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div></div>
       </div>
       <div class="meta-card" id="dash-meta" style="display:none"></div>
       <div class="kpi-mini">
-        <div class="kpi-card" style="--card-accent:var(--text-muted)"><div class="kpi-label">Orçamentos do Período</div><div class="kpi-value" id="kpi-orcamentos">R$0</div><div class="kpi-sub" id="kpi-osub">orçamentos</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Ticket Médio</div><div class="kpi-value" id="kpi-ticket">R$0</div><div class="kpi-sub" id="kpi-ticketsub">por pedido</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4a1.2 1.2 0 0 1 1.2-1.2h8a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Recebido</div><div class="kpi-value" id="kpi-entradas">R$0</div><div class="kpi-sub">o que já entrou no período</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--warning)"><div class="kpi-label">Pago</div><div class="kpi-value" id="kpi-saidas">R$0</div><div class="kpi-sub">o que já saiu no período</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div></div>
-        <div class="kpi-card" style="--card-accent:var(--danger)"><div class="kpi-label">Despesas Fixas</div><div class="kpi-value" id="kpi-despfixas">R$0</div><div class="kpi-sub" id="kpi-dfsub">custo fixo + folha</div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="13" y2="15"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--text-muted)"><div class="kpi-label">Orçamentos do Período<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-orcamentos">R$0</div><div class="kpi-sub" id="kpi-osub">orçamentos</div><div class="kpi-como" id="como-orc"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--accent)"><div class="kpi-label">Ticket Médio<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-ticket">R$0</div><div class="kpi-sub" id="kpi-ticketsub">por pedido</div><div class="kpi-como" id="como-ticket"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4a1.2 1.2 0 0 1 1.2-1.2h8a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--success)"><div class="kpi-label">Recebido<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-entradas">R$0</div><div class="kpi-sub">o que já entrou no período</div><div class="kpi-como" id="como-receb"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--warning)"><div class="kpi-label">Pago<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-saidas">R$0</div><div class="kpi-sub">o que já saiu no período</div><div class="kpi-como" id="como-pago"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div></div>
+        <div class="kpi-card" style="--card-accent:var(--danger)"><div class="kpi-label">Despesas Fixas<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></div><div class="kpi-value" id="kpi-despfixas">R$0</div><div class="kpi-sub" id="kpi-dfsub">custo fixo + folha</div><div class="kpi-como" id="como-desp"></div><div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="13" y2="15"/></svg></div></div>
       </div>
       </div>
       <div class="charts-grid">
-        <div class="chart-card" id="dash-chart-vendas"><div class="chart-title">Faturamento e Lucro <span id="chart-vendas-sub" style="font-size:10px;color:var(--text-muted);font-weight:400">últimos 6 meses</span></div><div class="grafico-moldura"><canvas id="chart-vendas"></canvas></div></div>
-        <div class="chart-card" id="dash-chart-orcped"><div class="chart-title">Orçamentos e Pedidos <span id="chart-orcped-sub" style="font-size:10px;color:var(--text-muted);font-weight:400">quantidade</span></div><div class="op-funil" id="dash-funil"></div><div class="grafico-moldura"><canvas id="chart-orcped"></canvas></div></div>
-        <div class="chart-card" id="dash-chart-status"><div class="chart-title">Pedidos em Andamento <span id="dash-and-sub" style="font-size:10px;color:var(--text-muted);font-weight:400"></span></div><div class="pa-lista" id="dash-andamento"></div></div>
+        <div class="chart-card" id="dash-chart-vendas"><div class="chart-title"><span>Faturamento e Lucro<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></span> <span id="chart-vendas-sub" style="font-size:10px;color:var(--text-muted);font-weight:400">últimos 6 meses</span></div><div class="kpi-como" id="como-graf-fat"></div><div class="grafico-moldura"><canvas id="chart-vendas"></canvas></div></div>
+        <div class="chart-card" id="dash-chart-orcped"><div class="chart-title"><span>Orçamentos e Pedidos<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></span> <span id="chart-orcped-sub" style="font-size:10px;color:var(--text-muted);font-weight:400">quantidade</span></div><div class="kpi-como" id="como-graf-orc"></div><div class="op-funil" id="dash-funil"></div><div class="grafico-moldura"><canvas id="chart-orcped"></canvas></div></div>
+        <div class="chart-card" id="dash-chart-status"><div class="chart-title"><span>Pedidos em Andamento<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></span> <span id="dash-and-sub" style="font-size:10px;color:var(--text-muted);font-weight:400"></span></div><div class="kpi-como" id="como-andamento"></div><div class="pa-lista" id="dash-andamento"></div></div>
       </div>
       <div>
         <div class="table-wrapper" id="dash-analise-box"><div class="table-toolbar"><div class="table-toolbar-title">Análise dos Últimos Pedidos Entregues <span id="dash-analise-sub" style="font-size:10px;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0"></span></div></div>
@@ -3668,7 +3680,49 @@ function pintarDelta(id,atual,anterior,bom,emPontos){
  const classe=bom==='neutro'?'':((sobe&&bom==='cima')||(!sobe&&bom==='baixo')?'sobe':'desce');
  el.className='kpi-delta'+(classe?' '+classe:'');
  el.innerHTML=(sobe?'↑':'↓')+' '+texto+' <span class="kd-nota">'+rotulo+'</span>';}
+/* ================= COMO É CALCULADO =================
+   O texto de cada "i" do painel, com os números do período. Um cartão abre sozinho (alternarComo); o "Ver as contas"
+   abre todos (body.dash-contas, lembrado neste aparelho). */
+function alternarComo(b){const c=b&&b.closest('.kpi-card,.chart-card');if(c)c.classList.toggle('como-aberto');}
+function alternarContasPainel(liga){const on=liga===undefined?!document.body.classList.contains('dash-contas'):!!liga;
+ document.body.classList.toggle('dash-contas',on);
+ const b=$('dash-btn-contas');if(b)b.textContent=on?'📐 Esconder as contas':'📐 Ver as contas';
+ if(liga===undefined)try{localStorage.setItem('mabe_dash_contas',on?'1':'');}catch(e){}}
+function pintarComoCalcula(M,aRec){
+ const per=PER.modo==='tudo'?'em todo o período':PER.modo==='ano'?'em '+PER.ano:'em '+MESES[PER.mes].toLowerCase()+'/'+PER.ano;
+ const ant=PER.modo==='ano'?'do ano anterior':'do mês anterior';
+ const b=v=>'<strong>'+fmt(v)+'</strong>',n=(x,um,varios)=>x+' '+(x===1?um:varios);
+ const put=(id,html)=>{const e=$('como-'+id);if(e)e.innerHTML=html;};
+ const c=M.custosPedidos,fat=M.faturamento,imp=Number(DB.config.cf.imposto)||0;
+ const lista=M.vPer.slice(0,4).map(v=>'V-'+pad(v.num)+' '+fmt(v.total)).join(' + ')+(M.vPer.length>4?' + mais '+(M.vPer.length-4):'');
+ put('fat','Soma de '+n(M.vPer.length,'pedido','pedidos')+' com data '+per+', sem os cancelados'+(M.vPer.length?': '+lista:'')+'. É o que foi <strong>vendido</strong> — o pedido conta inteiro na data dele, mesmo pago em parcelas.'
+  +(PER.modo!=='tudo'?' A seta compara com o faturamento '+ant+'.':''));
+ put('lucro','Faturamento '+b(fat)+' − custos dos pedidos '+b(c.total)+' − despesas fixas '+b(M.despesas)+' = '+b(M.lucro)+'.<br>'
+  +'<strong>Custos dos pedidos</strong>: materiais e serviços '+fmt(c.mat)+' (no pedido entregue com gasto lançado, o que saiu de verdade; nos outros, o maior entre o orçado na ficha e o já lançado)'
+  +' + frete, comissão e maquininha '+fmt(c.outros)+' (da ficha) + imposto '+fmt(c.imp)+' ('+fmtN(imp,imp%1?2:0)+'% das Configurações)'
+  +(c.estimados?' + '+fmt(c.est)+' de '+n(c.estimados,'pedido','pedidos')+' sem ficha nem gasto, estimado pela margem média dos orçamentos aprovados':'')+'.'
+  +' A mão de obra das fichas não entra: ela é paga pela folha, que está nas despesas fixas.');
+ put('margem',fat>0?'Lucro '+b(M.lucro)+' ÷ Faturamento '+b(fat)+' = <strong>'+fmtN(M.margem,1)+'%</strong>: de cada R$ 100 vendidos, sobraram R$ '+fmtN(M.margem,0)+'.'+(PER.modo!=='tudo'?' A seta compara em pontos percentuais com a margem '+ant+'.':''):'Sem faturamento '+per+', não há margem para calcular.');
+ const totalPed=aRec.lista.reduce((s,x)=>s+(Number(x.v.total)||0),0);
+ put('arec','Nos '+n(aRec.lista.length,'pedido','pedidos')+' que ainda têm saldo: total '+b(totalPed)+' − já pago '+b(totalPed-aRec.total)+' = '+b(aRec.total)+'. Pedidos de <strong>qualquer data</strong> (não segue o período), sem os cancelados, inclusive os entregues. Toque no cartão para ver os pedidos.');
+ put('orc','Soma de '+n(M.oFeitos.length,'orçamento','orçamentos')+' com data '+per+', <strong>sem os reprovados e sem os rascunhos</strong>'
+  +(M.oRasc.length?'. Os '+n(M.oRasc.length,'rascunho','rascunhos')+' ('+fmt(M.orcRasc)+') aparecem à parte, na linha de baixo':'')+'.');
+ put('ticket',M.vPer.length?'Faturamento '+b(fat)+' ÷ '+n(M.vPer.length,'pedido','pedidos')+' = '+b(M.ticket)+'.':'Sem pedidos '+per+'.');
+ const pagos=finVisiveis().filter(x=>x.status==='Pago'&&matchPer(x.data,PER));
+ const nE=pagos.filter(x=>x.tipo==='Entrada').length,nS=pagos.filter(x=>x.tipo==='Saída').length;
+ put('receb','Soma de '+n(nE,'entrada','entradas')+' do Financeiro marcadas como <strong>Pago</strong>, com data '+per+'. É o dinheiro que de fato entrou.');
+ put('pago','Soma de '+n(nS,'saída','saídas')+' do Financeiro marcadas como <strong>Pago</strong>, com data '+per+': materiais, contas, folha, tudo o que de fato saiu.');
+ const co=M.corrido;
+ put('desp','Custo fixo '+b(M.custoFixo)+' + folha '+b(M.folha)+' = '+b(M.despesas)+'.<br><strong>Custo fixo</strong>: '+fmt(custoFixoConfigMensal())+' por mês (aluguel, IPTU, água, energia, contador, outros e extras das Configurações)'
+  +(co.parcial?', só pelos '+co.dias+' de '+co.total+(co.unidade==='mês'?' meses':' dias')+' já passados':PER.modo==='ano'?' × 12 meses':PER.modo==='tudo'?' × '+n(Math.round(co.fracao),'mês','meses')+' com movimento':'')+'. '
+  +'<strong>Folha</strong>: a lançada no Financeiro no centro de custo Folha de Pagamento (no mês que ainda corre, o maior entre o já pago e a média dos 3 últimos meses; mês sem nada lançado usa a lista das Configurações).');
+ put('graf-fat','Cada ponto é a mesma conta dos cartões Faturamento e Lucro, mês a mês'+(PER.modo==='tudo'?' (em Tudo, ano a ano)':'')+'. Abaixo do zero é prejuízo; mês que ainda não começou fica sem ponto.');
+ put('graf-orc','Por mês: quantos orçamentos foram enviados (data do orçamento, sem rascunho — aqui <strong>os reprovados entram</strong>, ao contrário do cartão Orçamentos do Período) e quantos deles viraram pedido (Aprovado, Concluído ou com pedido ligado). Os números de cima somam os meses do gráfico; Conversão = viraram pedido ÷ enviados.');
+ put('andamento','Os pedidos ainda não finalizados, de qualquer data, com o prazo mais perto primeiro. A barra é o que o cliente já pagou: pagamentos marcados como Pago ÷ total do pedido.');}
+/* "Ver as contas" lembrado neste aparelho: liga na primeira vez que o painel abre */
+let DASH_CONTAS_LIDO=false;
 function renderDashboard(){
+ if(!DASH_CONTAS_LIDO){DASH_CONTAS_LIDO=true;let on=false;try{on=localStorage.getItem('mabe_dash_contas')==='1';}catch(e){}if(on)alternarContasPainel(true);}
  if(!window.Chart){carregarLib('chart').then(ok=>{if(ok&&CUR==='dashboard')renderDashboard();});}
  $('per-mes-sel').innerHTML=MESES.map((m,i)=>'<option value="'+i+'"'+(i===PER.mes?' selected':'')+'>'+m+'</option>').join('');
  $('per-ano-sel').innerHTML=perYears().map(y=>'<option value="'+y+'"'+(y===PER.ano?' selected':'')+'>'+y+'</option>').join('');
@@ -3721,6 +3775,7 @@ function renderDashboard(){
  pintarDelta('kpi-resultado-d',faturamento,A?A.faturamento:null,'cima');
  pintarDelta('kpi-lucro-d',lucro,A?A.lucro:null,'cima');
  pintarDelta('kpi-margem-d',margem,A?A.margem:null,'cima',true);
+ pintarComoCalcula(M,aRec);
 
  renderAnaliseEntregues();renderPedidosAndamento();pintarMeta(M);
 
@@ -17689,7 +17744,12 @@ e não numera nada.
 
 ## 7. Módulos / telas do sistema
 
-- Dashboard — período escolhido em Mês, Ano ou Tudo. Em cima, quatro
+- Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
+  Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
+  abre embaixo do número a conta por extenso com os números do período
+  (pintarComoCalcula, nos .kpi-como); o botão "Ver as contas" abre todas
+  (body.dash-contas, guardado em localStorage mabe_dash_contas).
+  Período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
   período, não o caixa), Lucro (desde 28/11/2026: faturamento − custos
   dos pedidos − despesas fixas; custosDosPedidos: materiais e serviços —
@@ -19232,13 +19292,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.2';
+const APP_VERSAO='2026-11-28.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=372;
+const APP_ATUALIZACAO=373;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

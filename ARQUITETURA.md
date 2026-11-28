@@ -673,7 +673,12 @@ e não numera nada.
 
 ## 7. Módulos / telas do sistema
 
-- Dashboard — período escolhido em Mês, Ano ou Tudo. Em cima, quatro
+- Dashboard — desde 28/11/2026 cada cartão e quadro (menos a Meta e a
+  Análise dos entregues, que já mostram a conta) tem um "i" (como-btn) que
+  abre embaixo do número a conta por extenso com os números do período
+  (pintarComoCalcula, nos .kpi-como); o botão "Ver as contas" abre todas
+  (body.dash-contas, guardado em localStorage mabe_dash_contas).
+  Período escolhido em Mês, Ano ou Tudo. Em cima, quatro
   números maiores: Faturamento (soma dos pedidos não cancelados do
   período, não o caixa), Lucro (desde 28/11/2026: faturamento − custos
   dos pedidos − despesas fixas; custosDosPedidos: materiais e serviços —
