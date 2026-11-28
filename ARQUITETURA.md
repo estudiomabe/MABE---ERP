@@ -1504,7 +1504,10 @@ enviar, em azul e roxo; contam como enviados), Em ajuste, Aprovado,
 Reprovado e Concluído. Quem pode editar troca o status direto
 na caixa da lista (statusOrcHtml / mudarStatusOrc). Aprovado e Reprovado
 não são só etiqueta: escolhidos na caixa, ela volta ao valor antigo e
-abre o fluxo próprio (a caixa de aprovação, ou a caixa de reprovar,
+abre o fluxo próprio (desde 28/11/2026 também o Status da ficha do
+cabeçalho, salvarHeaderOrc: salva o resto com o status de antes e abre o
+fluxo; orçamento novo nem oferece Aprovado/Reprovado — statusNovoOrc) (a
+caixa de aprovação, ou a caixa de reprovar,
 que pergunta o motivo numa lista — MOTIVOS_REPROVACAO — com um campo de
 comentário embaixo (opcional; obrigatório com "Outro") e grava "Motivo —
 comentário" na coluna motivo_reprovacao; o motivo aparece embaixo

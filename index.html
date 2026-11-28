@@ -7026,7 +7026,7 @@ function embutirCabecalhoOrc(destino){
  if(card.parentElement!==alvo)alvo.appendChild(card);
  alvo.style.display='block';}
 function prepararCabecalhoNovo(){ORC_ATUAL_ID=null;$('orch-id').value='';$('orch-cli').innerHTML='';fillSel('orch-cli',DB.clientes,c=>c.nome,'','— Sem cliente —');
- $('orch-data').value=today();$('orch-validade').value=addDays(today(),prazoPadraoOrc());encherSelectLista('orch-status',ORC_STATUS,'Rascunho');$('orch-obs').value='';$('orch-origem').value='';aoMudarDatasOrc();}
+ $('orch-data').value=today();$('orch-validade').value=addDays(today(),prazoPadraoOrc());encherSelectLista('orch-status',ORC_STATUS.filter(s=>s!=='Aprovado'&&s!=='Reprovado'),'Rascunho');$('orch-obs').value='';$('orch-origem').value='';aoMudarDatasOrc();}
 function novoOrcamento(){if(!guard())return;
  prepararCabecalhoNovo();
  ORC_NOVO_INLINE=true;ORC_ITEM_EDITANDO=null;ORC_VOLTAR='lista';
@@ -7048,7 +7048,7 @@ async function garantirOrcamentoDoCabecalho(){
  if(ORC_ATUAL_ID||!ORC_NOVO_INLINE)return true;
  if(!await exigeConexao('criar o orçamento'))return false;
  const novo={id:uid(),cliId:$('orch-cli').value,data:$('orch-data').value||today(),validade:$('orch-validade').value,
-  status:$('orch-status').value,obs:$('orch-obs').value.trim(),origem:$('orch-origem').value,itens:[],preco:0,custo:0,lucro:0,anexos:[]};
+  status:statusNovoOrc(),obs:$('orch-obs').value.trim(),origem:$('orch-origem').value,itens:[],preco:0,custo:0,lucro:0,anexos:[]};
  const {data,error}=await supa.from('orcamentos').insert(orcParaSupabase(novo)).select().single();
  if(error){toast('Erro ao criar o orçamento: '+error.message,'error');return false;}
  novo.num=data.num;DB.orcamentos.unshift(novo);ORC_ATUAL_ID=novo.id;$('orch-id').value=novo.id;
@@ -7082,9 +7082,21 @@ function atualizarHintPrazoOrc(dias){
  const semanas=dias/7;
  el.textContent=dias===0?'Entrega no mesmo dia'
   :(dias+(dias===1?' dia':' dias')+(dias>=7&&dias%7===0?'  ·  '+semanas+(semanas===1?' semana':' semanas'):''));}
+/* orçamento novo começa sem ser aprovado nem reprovado: isso só pelos botões, com os itens já lá */
+function statusNovoOrc(){const s=$('orch-status').value;
+ if(s==='Aprovado'||s==='Reprovado'){toast('Um orçamento novo começa como Rascunho: aprove ou reprove depois de colocar os itens.','info',7000);return 'Rascunho';}
+ return s;}
+/* Aprovar e Reprovar não são só etiqueta (pedido, contas e OP; o motivo da reprovação): o cabeçalho salva o resto com
+   o status de antes e abre o fluxo próprio, do mesmo jeito da caixa de status da lista (mudarStatusOrc) */
 async function salvarHeaderOrc(irParaItem){if(!guard())return;
  const id=$('orch-id').value;
  const o={cliId:$('orch-cli').value,data:$('orch-data').value||today(),validade:$('orch-validade').value,status:$('orch-status').value,obs:$('orch-obs').value.trim(),origem:$('orch-origem').value};
+ let desvio='';
+ if(id){const ant=(DB.orcamentos.find(x=>x.id===id)||{}).status;
+  if(o.status!==ant&&(o.status==='Aprovado'||o.status==='Reprovado')){desvio=o.status;o.status=ant;}
+  else if(ant==='Aprovado'&&o.status!==ant&&!confirm('Este orçamento já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+o.status+'".\n\nTrocar assim mesmo?')){
+   o.status=ant;toast('O status continua Aprovado — a troca não foi confirmada. O resto do cabeçalho foi salvo.','info',7000);}}
+ else o.status=statusNovoOrc();
  if(id){
   const existente=DB.orcamentos.find(x=>x.id===id);
   const o2=Object.assign(existente,o);
@@ -7092,6 +7104,12 @@ async function salvarHeaderOrc(irParaItem){if(!guard())return;
   if(error){toast('Erro ao salvar no Supabase: '+error.message,'error');return;}
   commit('editar','Orçamentos','Cabeçalho ORC-'+pad(o2.num)+' atualizado');
   ORC_ATUAL_ID=id;
+  if(desvio){abrirDetalheOrc(id);
+   if(desvio==='Aprovado'){
+    if(!itensOrc(o2).length){toast('Cabeçalho salvo. Para aprovar, adicione ao menos um item.','error',7000);return;}
+    toast('Cabeçalho salvo. A aprovação é feita nesta caixa: é ela que gera o pedido, as contas a receber e a OP.','info',8000);abrirAprovarOrc(id);}
+   else{toast('Cabeçalho salvo. Agora diga o motivo da reprovação.','info',6000);rejeitarOrcamento(id);}
+   return;}
  } else {
   const novo=Object.assign({id:uid(),itens:[],preco:0,custo:0,lucro:0},o);
   const {data,error}=await supa.from('orcamentos').insert(orcParaSupabase(novo)).select().single();
@@ -18808,7 +18826,10 @@ enviar, em azul e roxo; contam como enviados), Em ajuste, Aprovado,
 Reprovado e Concluído. Quem pode editar troca o status direto
 na caixa da lista (statusOrcHtml / mudarStatusOrc). Aprovado e Reprovado
 não são só etiqueta: escolhidos na caixa, ela volta ao valor antigo e
-abre o fluxo próprio (a caixa de aprovação, ou a caixa de reprovar,
+abre o fluxo próprio (desde 28/11/2026 também o Status da ficha do
+cabeçalho, salvarHeaderOrc: salva o resto com o status de antes e abre o
+fluxo; orçamento novo nem oferece Aprovado/Reprovado — statusNovoOrc) (a
+caixa de aprovação, ou a caixa de reprovar,
 que pergunta o motivo numa lista — MOTIVOS_REPROVACAO — com um campo de
 comentário embaixo (opcional; obrigatório com "Outro") e grava "Motivo —
 comentário" na coluna motivo_reprovacao; o motivo aparece embaixo
@@ -19561,13 +19582,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.9';
+const APP_VERSAO='2026-11-28.10';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=379;
+const APP_ATUALIZACAO=380;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
