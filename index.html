@@ -10619,7 +10619,10 @@ function coberturaDaLinha(v,L,cls,info){
     :f.status!=='Pago'&&L.status==='Pago'?'⚠ No Financeiro está a receber'
     :String(f.data).slice(0,10)!==L.data?'⚠ No Financeiro: vence '+fmtD(f.data)+' — Linha: '+fmtD(L.data):'';
    if(dif){out.texto2=dif;out.botoes.push({acao:'ajustarFin',rotulo:'Ajustar a linha ao Financeiro'});}
-   const s=info.sug,par=s?s.semDuvida.concat(s.confira).find(x=>x.l.id===f.id):null;
+   /* só o par que ficou com a linha do banco: o que a perdeu para outro lançamento mais parecido (conflito, como a
+      outra parcela igual do mesmo pedido) não ganha o botão, senão o mesmo PIX era oferecido às duas parcelas. Ele
+      continua em Conferir com o banco, no Financeiro, para decidir lá */
+   const s=info.sug,par=s?s.semDuvida.concat(s.confira).find(x=>x.l.id===f.id&&!x.conflito):null;
    if(par&&formaPodeBanco(Object.assign({},L,{status:'Pago'}))){out.botoes.push({acao:'juntar',rotulo:'Juntar com o banco',w:par.w.id,l:f.id,ls:f.status});
     out.texto3='Parece já estar no banco: '+fmtD(par.w.data)+' · '+fmt(par.w.val);}}}
  else if(info.cancelado)out.texto='Pedido cancelado: não entra no Financeiro';
@@ -11051,7 +11054,7 @@ function montarAssistente(estado,ctx){
  /* (a linha do banco que o assistente já sugere para outro pagamento não entra na nota) */
  const bancosSug=new Set(A.linhas.filter(l=>l.sug>=0&&l.ops[l.sug].tipo==='banco').map(l=>l.ops[l.sug].id));
  if(sug)A.linhas.forEach(l=>{const o=l.sug>=0?l.ops[l.sug]:null;if(!o||o.tipo!=='lanc')return;const f=fin(o.ids[0]);if(!f||f.status!=='Pendente')return;
-  const par=sug.semDuvida.concat(sug.confira).find(x=>x.l.id===f.id&&!bancosSug.has(x.w.id));
+  const par=sug.semDuvida.concat(sug.confira).find(x=>x.l.id===f.id&&!x.conflito&&!bancosSug.has(x.w.id));
   if(par)l.notas.push('Em Conferir com o banco há uma linha do banco que pode ser este pagamento ('+fmtD(par.w.data)+' · '+fmt(par.w.val)+').');});
  A.fins=ped;
  /* as vendas do pedido dentro de um repasse da maquininha: contam no resumo "No Financeiro" (são a conta da parcela) */
@@ -13430,12 +13433,7 @@ function lembreteEstoqueCfg(){const c=DB.config&&DB.config.lembreteEstoque;
 function lembreteEstoqueDevido(agora){agora=agora||new Date();let a=agora.getFullYear(),m=agora.getMonth();
  if(agora<new Date(a,m,diaLembreteEstoque(a,m),LEMB_HORA,0,0)){m--;if(m<0){m=11;a--;}}
  return {ym:a+'-'+String(m+1).padStart(2,'0'),ano:a,mes:m,iso:isoLembrete(a,m)};}
-/* TESTE pedido pelo dono em 29/11/2026: um aviso extra nesse dia às 17h, para ver a janela funcionando. Só vale nesse
-   dia; a marcação fica em "teste-2026-11-29" e não conta como o mês. Pode sair na próxima publicação. */
-const LEMB_TESTE='2026-11-29';
 function lembreteEstoquePendente(agora){if(!USER||!isAdmin())return null;
- {const tt=agora||new Date(),iso=tt.getFullYear()+'-'+String(tt.getMonth()+1).padStart(2,'0')+'-'+String(tt.getDate()).padStart(2,'0');
-  if(iso===LEMB_TESTE&&tt.getHours()>=LEMB_HORA&&!lembreteEstoqueCfg().feitos['teste-'+LEMB_TESTE])return {ym:'teste-'+LEMB_TESTE,iso:LEMB_TESTE};}
  const d=lembreteEstoqueDevido(agora);
  if(d.ym<LEMB_INICIO||lembreteEstoqueCfg().feitos[d.ym])return null;
  return d;}
@@ -13450,11 +13448,6 @@ function conferirLembreteEstoque(agora){
  LEMB_SESSAO=d.ym;abrirLembreteEstoque(d.ym,agora);}
 setInterval(()=>conferirLembreteEstoque(),60000);
 function abrirLembreteEstoque(ym,agora){
- if(String(ym).indexOf('teste-')===0){const feito=lembreteEstoqueCfg().feitos[ym];LEMB_YM=ym;
-  $('lemb-texto').innerHTML=feito?'Teste conferido por <b>'+esc(feito.por||'—')+'</b>. A partir de amanhã, o aviso de verdade vem todo dia 30 às 17h.'
-   :'<b>Teste do lembrete</b> (só hoje, às 17h): é assim que o aviso vai aparecer todo dia 30. Toque em "Já verifiquei" para testar a marcação.';
-  $('lemb-feito').style.display=feito?'none':'';$('lemb-depois').style.display=feito?'none':'';
-  openModal('modal-lembrete-estoque');return;}
  const [a,m]=String(ym).split('-').map(Number);if(!a||!m)return;
  const iso=isoLembrete(a,m-1),feito=lembreteEstoqueCfg().feitos[ym];
  const hj=agora?agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0')+'-'+String(agora.getDate()).padStart(2,'0'):today();
@@ -13482,7 +13475,7 @@ async function marcarEstoqueVerificado(){if(!isAdmin()){toast('Só administrador
   try{localStorage.removeItem(LEMB_ADIA);}catch(e){}
   closeModal('modal-lembrete-estoque');
   const [a,m]=ym.split('-').map(Number);
-  commit('editar','Estoque',ym.indexOf('teste-')===0?'Teste do lembrete de estoque conferido':'Estoque verificado ('+MESES[m-1].toLowerCase()+'/'+a+')');
+  commit('editar','Estoque','Estoque verificado ('+MESES[m-1].toLowerCase()+'/'+a+')');
   toast('Anotado: estoque verificado.','success');}
  catch(e){toast('Não consegui gravar: '+semJargaoDeRede(String(e&&e.message||e))+'. Tente de novo.','error',8000);}
  finally{btn.disabled=false;}}
@@ -21088,13 +21081,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.12';
+const APP_VERSAO='2026-11-29.13';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=395;
+const APP_ATUALIZACAO=396;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
