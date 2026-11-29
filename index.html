@@ -11869,11 +11869,10 @@ function montarPdfOrcamento(o,itens,refs){
  capaOrcamento(doc,o,{DARK,ACCENT,MUTED},F);
  novaPagina();
 
- // Marca: quadrado da altura das duas linhas, "estúdio" no topo e "mabe." rente à base (a marca fica em Helvetica)
- const logoY=18,ico=11;
- doc.setFillColor(...DARK);doc.rect(M,logoY,ico,ico,'F');
- doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...DARK);doc.text('estúdio',M+ico+2.6,logoY+3.4);
- doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('mabe.',M+ico+2.2,logoY+ico);
+ // Marca: a mesma imagem da capa, do contrato e dos outros documentos, na proporção certa (antes era montada com
+ // texto — quadrado, "estúdio" e "mabe." — e saía desproporcional). "ico" é a altura dela, usada no resto do cabeçalho.
+ const logoY=17,larguraMarca=46,ico=larguraMarca/MARCA_PROP;
+ doc.addImage(MARCA_PNG,'PNG',M,logoY,larguraMarca,ico,'marca','SLOW');
  sans('bold',6,MUTED);esp('MARCENARIA  ·  MADEIRA MACIÇA',M,logoY+ico+5.5,'',0.5);
 
  // Contato do estúdio no canto direito do cabeçalho
@@ -20889,13 +20888,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.8';
+const APP_VERSAO='2026-11-29.9';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=391;
+const APP_ATUALIZACAO=392;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
