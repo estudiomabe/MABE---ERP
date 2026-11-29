@@ -1690,6 +1690,42 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 #btn-voltar-topo, #titulo-interno, #barra-salvar, .fc-btn-cel.filtro-junto { display:none; }
 /* R20: a busca de clientes com a mesma lupa desenhada das outras listas (no lugar do emoji) */
 #cli-busca { background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665c50' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center / 15px 15px;padding-left:34px; }
+/* R26: ficha do pedido em partes. No computador o invólucro é transparente: a mesma grade e o mesmo espaçamento de
+   antes, sem o título. No celular cada parte é um cartão que abre e fecha */
+.r26-sec, .r26-corpo { display:grid;gap:14px;grid-template-columns:minmax(0,1fr);min-width:0; }
+.r26-sec[hidden] { display:none !important; }
+.r26-cab { display:none; }
+@media (max-width:860px) {
+  #vendas-form-view .r26-card { background:none;border:0;box-shadow:none;padding:0; }
+  #vendas-form-view .r26-card > .form-grid { gap:10px; }
+  /* no celular, itens antes do pagamento (no computador continua a ordem de sempre) */
+  #vendas-form-view .r26-sec[data-sec="itens"] { order:1; } #vendas-form-view .r26-sec[data-sec="pag"] { order:2; }
+  #vendas-form-view .r26-sec[data-sec="obs"] { order:3; } #vendas-form-view .r26-sec[data-sec="datas"] { order:4; }
+  #vendas-form-view .r26-sec[data-sec="gastos"] { order:5; } #vendas-form-view .r26-sec[data-sec="horas"] { order:6; }
+  #vendas-form-view .r26-sec[data-sec="res"] { order:7; }
+  #vendas-form-view .r26-sec { gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden; }
+  .r26-cab { display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:12px 14px;background:none;border:0;
+    font-family:var(--font);color:var(--text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent; }
+  .r26-tit { flex:none;font-weight:700;font-size:var(--t-texto,15px); }
+  .r26-res { flex:1;min-width:0;text-align:right;color:var(--text-muted);font-size:var(--t-apoio,13px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .r26-res.alerta { color:var(--danger);font-weight:600; }
+  .r26-seta { flex:none;width:10px;height:10px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);
+    transform:rotate(45deg);margin:-5px 2px 0 2px;transition:transform .15s; }
+  .r26-sec.aberta > .r26-cab .r26-seta { transform:rotate(-135deg);margin-top:5px; }
+  .r26-sec.aberta > .r26-cab { border-bottom:1px solid var(--border); }
+  .r26-sec:not(.aberta) > .r26-corpo { display:none; }
+  .r26-sec.aberta > .r26-corpo { padding:14px; }
+  /* as caixas de dentro já têm o título na barra da parte: sem o fundo e sem o título repetido */
+  .r26-corpo > #vnd-gastos, .r26-corpo > #vnd-horas, .r26-corpo > #vnd-visao-geral, .r26-corpo > #vnd-resultado { background:none !important;padding:0 !important;margin-top:0 !important;border:0 !important; }
+  .r26-corpo > #vnd-gastos > div:first-child, .r26-corpo > #vnd-visao-geral > div:first-child, .r26-corpo > #vnd-resultado .vr-tit { display:none; }
+  .r26-sec[data-sec="itens"] > .r26-corpo > div > div:first-child > .form-label { display:none; }
+  .r26-sec[data-sec="itens"] > .r26-corpo > div > div:first-child > div { justify-content:flex-start !important;width:100%; }
+  .r26-corpo > #vnd-horas > div:first-child > div:first-child { display:none; }
+  .r26-corpo > #vnd-horas > div:first-child { justify-content:flex-start !important; }
+  .r26-sec[data-sec="pag"] > .r26-corpo > .form-group > .form-label:first-child,
+  .r26-sec[data-sec="obs"] > .r26-corpo > .form-group > .form-label:first-child { display:none; }
+}
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -3211,6 +3247,81 @@ function abrirMenuMais(){const g=$('mais-grade');if(!g)return;
  g.querySelectorAll('.mais-tile').forEach(b=>b.onclick=()=>{closeModal('modal-mais');const el=todos[+b.dataset.k];if(el)el.click();});
  const u=$('mais-usuario');if(u)u.textContent=USER?(USER.nome||'')+' · '+nivelDe(USER):'';
  openModal('modal-mais');}
+
+/* ================= R26. FICHA DO PEDIDO EM PARTES (CELULAR) =================
+   No celular a ficha do pedido tinha umas 7 telas seguidas. Agora cada parte (cliente, itens, pagamento,
+   observações, datas, gastos, horas, resultado) é um cartão que abre e fecha, com o resumo no título ("2 itens ·
+   R$ 12.500,00", "Recebido R$ 6.250,00 de R$ 12.500,00"): fechada, a ficha cabe numa tela e serve de índice.
+   Os blocos de sempre são só mudados de lugar (os ids e o que cada função desenha continuam iguais); no computador o
+   invólucro é transparente. Pedido novo abre cliente, itens e pagamento; pedido salvo abre tudo fechado. Voltar de
+   "+ Adicionar Item" mantém o que estava aberto e abre os itens. Um aviso do Salvar abre a parte do problema. */
+const SECOES_PEDIDO=[
+ {k:'dados',tit:'Cliente e status',els:()=>[$('vnd-cli').closest('.form-2'),$('vnd-status').closest('.form-group')]},
+ {k:'itens',tit:'Itens',els:()=>[$('vnd-itens').parentElement]},
+ {k:'pag',tit:'Pagamento',els:()=>[$('vnd-pags').closest('.form-group')]},
+ {k:'obs',tit:'Observações',els:()=>[$('vnd-obs').closest('.form-group'),$('vnd-do-orc')]},
+ {k:'datas',tit:'Datas',els:()=>[$('vnd-visao-geral')]},
+ {k:'gastos',tit:'Gastos',els:()=>[$('vnd-gastos')]},
+ {k:'horas',tit:'Horas e turnos',els:()=>[$('vnd-horas')]},
+ {k:'res',tit:'Resultado',els:()=>[$('vnd-resultado')]}];
+let SEC_PED_PRONTO=false,SEC_PED_MANTER=false,SEC_PED_ABRIR='',SEC_PED_TIMER=null;
+function montarSecoesPedido(){if(SEC_PED_PRONTO)return;
+ SECOES_PEDIDO.forEach(s=>{const els=s.els().filter(Boolean);if(!els.length)return;
+  const sec=document.createElement('div');sec.className='r26-sec';sec.dataset.sec=s.k;
+  sec.innerHTML='<button type="button" class="r26-cab" aria-expanded="false" onclick="alternarSecPedido(\''+s.k+'\')"><span class="r26-tit">'+s.tit+'</span><span class="r26-res"></span><span class="r26-seta" aria-hidden="true"></span></button><div class="r26-corpo"></div>';
+  els[0].parentNode.insertBefore(sec,els[0]);const corpo=sec.lastElementChild;els.forEach(e=>corpo.appendChild(e));});
+ const card=$('vnd-id').closest('.config-card');if(card)card.classList.add('r26-card');
+ const fv=$('vendas-form-view');
+ /* os resumos acompanham o que muda: o que as funções redesenham (mutações) e o que se digita (input/change). A
+    própria troca de resumo não conta (senão ficaria redesenhando) */
+ new MutationObserver(ms=>{if(ms.some(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;return !(t&&t.closest('.r26-cab'));}))agendarResumosPedido();})
+  .observe(fv,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+ fv.addEventListener('input',agendarResumosPedido);fv.addEventListener('change',agendarResumosPedido);
+ SEC_PED_PRONTO=true;}
+function alternarSecPedido(k,abrir){const sec=document.querySelector('.r26-sec[data-sec="'+k+'"]');if(!sec)return;
+ const on=abrir===undefined?!sec.classList.contains('aberta'):!!abrir;
+ sec.classList.toggle('aberta',on);sec.querySelector('.r26-cab').setAttribute('aria-expanded',on?'true':'false');
+ /* aberta com o dedo: se o título ficou sob a barra de cima, traz o começo da parte para a tela */
+ if(on&&abrir===undefined)setTimeout(()=>{if(sec.getBoundingClientRect().top<70)sec.scrollIntoView({block:'start'});},0);}
+function prepararSecoesPedido(){montarSecoesPedido();
+ /* "Origem do cliente": no celular entra em "Cliente e status"; no computador fica onde sempre esteve, depois do
+    pagamento */
+ const org=document.querySelector('#vendas-form-view .campo-origem'),dc=document.querySelector('.r26-sec[data-sec="dados"] > .r26-corpo'),pg=document.querySelector('.r26-sec[data-sec="pag"]');
+ if(org&&dc&&pg){if(matchMedia('(max-width:860px)').matches){if(org.parentElement!==dc)dc.appendChild(org);}else if(org.parentElement===dc)pg.after(org);}
+ if(SEC_PED_MANTER)SEC_PED_MANTER=false;
+ else{const novo=!$('vnd-id').value;SECOES_PEDIDO.forEach(s=>alternarSecPedido(s.k,novo&&(s.k==='dados'||s.k==='itens'||s.k==='pag')));}
+ if(SEC_PED_ABRIR){alternarSecPedido(SEC_PED_ABRIR,true);SEC_PED_ABRIR='';}
+ atualizarResumosPedido();}
+function agendarResumosPedido(){clearTimeout(SEC_PED_TIMER);SEC_PED_TIMER=setTimeout(atualizarResumosPedido,120);}
+/* o resumo de cada parte: {t, alerta}. Sem permissão de ver valores, sem R$ */
+function resumoSecPedido(k){
+ const vid=$('vnd-id').value,v=vid?DB.vendas.find(x=>x.id===vid):null,vv=verValores(),R=(t,alerta)=>({t:t,alerta:!!alerta});
+ if(k==='dados'){const c=$('vnd-cli').value;return c?R(cliName(c)+' · '+($('vnd-status').value||'—')):R('Escolha o cliente',true);}
+ if(k==='itens'){const n=$('vnd-itens').children.length;return n?R(n+(n===1?' item':' itens')+(vv?' · '+fmt(calcVendaTotal()):'')):R('Nenhum item',true);}
+ if(k==='pag'){const fs=formasPagamentoDe('vnd-pags'),tot=calcVendaTotal(),val=x=>Number(x.valor)||0;
+  const soma=fs.reduce((s,x)=>s+val(x),0),rec=fs.filter(x=>x.status==='Pago').reduce((s,x)=>s+val(x),0);
+  if(!fs.length)return R('Nenhuma forma',true);
+  /* curto, para caber ao lado do título: o que falta ou sobra para fechar com o total, ou quanto já entrou */
+  if(tot>0&&Math.abs(soma-tot)>0.005)return R(vv?(soma<tot?'Faltam '+fmt(tot-soma):'Sobram '+fmt(soma-tot))+' nas formas':'Não fecha com o total',true);
+  const tudo=tot>0&&rec>=tot-0.005;
+  return R(tudo?'Tudo recebido'+(vv?' · '+fmt(rec):''):rec>0?'Recebido '+fmtN(tot>0?rec/tot*100:0,0)+'%'+(vv?' · '+fmt(rec):''):'Nada recebido');}
+ if(k==='obs'){const t=String($('vnd-obs').value||'').replace(/\s+/g,' ').trim();return R(t||'Nenhuma');}
+ if(k==='datas'){const p=$('vg-entrega-prevista'),e=$('vnd-entregue-em');
+  return R(e&&e.value?'Entregue em '+fmtD(e.value):p&&p.value?'Entrega prevista '+fmtD(p.value):'—');}
+ if(k==='gastos'){if(!v)return R('—');const g=gastosDoPedido(v),s=g.reduce((a,x)=>a+(Number(x.val)||0),0);
+  return R(!g.length?'Nada lançado':(g.length===1?'1 lançamento':g.length+' lançamentos')+(vv?' · '+fmt(s):''));}
+ if(k==='horas'){const hs=horasDoPedidoForm().concat(v?linhasDosTurnos(v):[]),h=hs.reduce((s,l)=>s+(Number(l.horas)||0),0),val=hs.reduce((s,l)=>s+(Number(l.valor)||0),0);
+  return R(!hs.length?'Nada lançado':fmtN(h,h%1?1:0)+' h'+(vv?' · '+fmt(val):''));}
+ if(k==='res'){const el=$('vnd-resultado');if(!vv||!el||el.dataset.lucroReal===undefined)return R('—');
+  const l=Number(el.dataset.lucroReal),tot=calcVendaTotal();return R('Lucro real '+fmt(l)+(tot>0?' · '+fmtN(l/tot*100,0)+'%':''),l<0);}
+ return R('');}
+function atualizarResumosPedido(){if(!SEC_PED_PRONTO)return;
+ SECOES_PEDIDO.forEach(s=>{const sec=document.querySelector('.r26-sec[data-sec="'+s.k+'"]');if(!sec)return;
+  /* a parte some quando o que ela guarda está escondido (as datas e o resultado do pedido novo, por exemplo) */
+  const vis=s.els().some(e=>e&&getComputedStyle(e).display!=='none');if(sec.hidden===vis)sec.hidden=!vis;
+  let r;try{r=resumoSecPedido(s.k);}catch(e){r={t:'',alerta:false};}
+  const el=sec.querySelector('.r26-res');if(el.textContent!==r.t)el.textContent=r.t;
+  if(el.classList.contains('alerta')!==r.alerta)el.classList.toggle('alerta',r.alerta);});}
 
 /* ================= R21. TABELAS VIRAM LISTAS NO CELULAR =================
    Relatórios, Centro de Custos, Usuários, Histórico, o painel e os itens do orçamento aberto ainda eram tabelas
@@ -6254,7 +6365,7 @@ function comparativoCustoFixo(totH,cfo){
 function pintarResultadoPedido(){
  const el=$('vnd-resultado');if(!el)return;
  const v=DB.vendas.find(x=>x.id===($('vnd-id')||{}).value);
- if(!v){el.style.display='none';el.innerHTML='';return;}
+ if(!v){el.style.display='none';el.innerHTML='';delete el.dataset.lucroReal;return;}
  const total=calcVendaTotal(),impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0,imp=total*impPct/100;
  const gs=gastosDoPedido(v),go=gastoOrcadoDoPedido(v),ho=horasOrcadasDoPedido(v),co=custoFixoOrcadoDoPedido(v);
  const hs=horasDoPedidoForm().concat(linhasDosTurnos(v));
@@ -6265,7 +6376,7 @@ function pintarResultadoPedido(){
   {rot:'Mão de obra',orc:ho?ho.valor:0,real:totV},
   {rot:'Custo fixo da oficina',orc:co?co.valor:0,real:totH*custoFixoHoraAtual()}];
  const cO=L.reduce((s,x)=>s+x.orc,0),cR=L.reduce((s,x)=>s+x.real,0);
- const lP=total-cO-imp,lR=total-cR-imp;
+ const lP=total-cO-imp,lR=total-cR-imp;el.dataset.lucroReal=String(lR);
  const sinal=n=>n>0.005?'+':(n<-0.005?'−':'');
  /* custo acima do orçado é ruim; lucro acima do previsto é bom */
  const dif=(d,custo,cls)=>'<div class="vr-n'+(cls?' '+cls:'')+(Math.abs(d)<0.005?'':(d>0)===custo?' vr-ruim':' vr-bom')+'">'+(Math.abs(d)<0.005?'—':sinal(d)+fmt(Math.abs(d)))+'</div>';
@@ -7460,7 +7571,8 @@ function calcVendaTotal(){let t=0;document.querySelectorAll('#vnd-itens > div').
  t+=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);});return t;}
 function calcVenda(){let t=0;document.querySelectorAll('#vnd-itens > div').forEach(r=>{const s=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);r.querySelector('.vi-sub').textContent=fmt(s);t+=s;});$('vnd-total').textContent=fmt(t);if($('vnd-pags-soma'))atualizarPagamentosVenda();pintarResultadoPedido();return t;}
 /* O pedido virou página (era uma janela): lista e ficha dividem a seção Pedidos. */
-function vndShow(view){trocarVista('vendas',view);['lista','form'].forEach(v=>{const el=$('vendas-'+v+'-view');if(el)el.style.display=v===view?'block':'none';});}
+function vndShow(view){trocarVista('vendas',view);['lista','form'].forEach(v=>{const el=$('vendas-'+v+'-view');if(el)el.style.display=v===view?'block':'none';});
+ if(view==='form')prepararSecoesPedido();}
 async function cancelarPedido(){
  if(HORAS_SUJAS&&!await perguntar('As horas que você lançou ainda não foram salvas e vão se perder. Sair mesmo assim?',{sim:'Sair sem salvar',perigo:true}))return;
  limparHorasSujas();vndShow('lista');renderVendas();}
@@ -7524,7 +7636,8 @@ function restaurarPedido(r){VND_LIX=(r.lixeira||[]).slice();pintarBotaoLixeiraVn
  renderGastosPedido(DB.vendas.find(x=>x.id===r.id)||null);renderDoOrcPedido(DB.vendas.find(x=>x.id===r.id)||null);
  $('vnd-itens').innerHTML='';
  r.itens.forEach(it=>it.tipo==='livre'?addItemLivreVenda(it):addItemVenda(it));
- vndShow('form');aoAbrirFichaPedido(r.id);}
+ /* voltando de "+ Adicionar Item": o que estava aberto continua aberto, e os itens abrem */
+ SEC_PED_MANTER=true;vndShow('form');aoAbrirFichaPedido(r.id);}
 function abrirTipoItemPedido(){if(!guard())return;
  const rascunho=capturarPedido();
  vndShow('lista');
@@ -7535,7 +7648,7 @@ function abrirTipoItemPedido(){if(!guard())return;
  orcShow('tipo');}
 function voltarAoPedido(item){const r=ITEM_PARA_PEDIDO;ITEM_PARA_PEDIDO=null;
  $('orc-tipo-titulo').textContent='Adicionar Item — Escolha o tipo';
- if(item)r.itens.push(item);
+ if(item){r.itens.push(item);SEC_PED_ABRIR='itens';}
  navigate('vendas');restaurarPedido(r);}
 function addItemVendaLista(id){if(!guardValores())return;editVenda(id);abrirTipoItemPedido();}
 /* Datas que não têm registro de origem vivem no texto do pedido. "Entregue em": a data escolhida manda;
@@ -10377,10 +10490,10 @@ async function prepararSalvarPedido(){
  if(itemIncerto)itens.unshift(itemIncerto);
  const apagarComp=plano.retiradas.filter(r=>r.comp.length&&!r.destinoComp&&colunaCompFinPronta()).map(r=>r.pid);
  return {itens,apagarComp,local,titulo:novo?'Antes de salvar o pedido novo':'Antes de salvar — Pedido V-'+pad(estado.v.num)};}
-async function saveVenda(decisoes){if(!guard())return;const cliId=$('vnd-cli').value;if(!cliId){toast('Selecione o cliente.','error');return;}
+async function saveVenda(decisoes){if(!guard())return;const cliId=$('vnd-cli').value;if(!cliId){alternarSecPedido('dados',true);toast('Selecione o cliente.','error');return;}
  decisoes=decisoes&&typeof decisoes==='object'&&!(typeof Event!=='undefined'&&decisoes instanceof Event)?decisoes:{};
  const itens=itensDoPedidoTela();
- if(!itens.length){toast('Adicione pelo menos um item.','error');return;}
+ if(!itens.length){alternarSecPedido('itens',true);toast('Adicione pelo menos um item.','error');return;}
  const total=itens.reduce((s,i)=>s+i.qty*i.preco,0);
  const id=$('vnd-id').value;const statusAnterior=id?(DB.vendas.find(x=>x.id===id)||{}).status:null;
  const statusForm=$('vnd-status').value;
@@ -10392,7 +10505,7 @@ async function saveVenda(decisoes){if(!guard())return;const cliId=$('vnd-cli').v
  if(ehNovo&&formasPag.length){
   const somaPag=Math.round(formasPag.reduce((s2,f)=>s2+f.valor,0)*100)/100;
   if(Math.abs(somaPag-Math.round(total*100)/100)>0.005){
-   toast('As formas de pagamento somam '+fmt(somaPag)+' e os itens somam '+fmt(total)+'. Ajuste antes de salvar.','error',8000);return;}}
+   alternarSecPedido('pag',true);toast('As formas de pagamento somam '+fmt(somaPag)+' e os itens somam '+fmt(total)+'. Ajuste antes de salvar.','error',8000);return;}}
  const horas=horasDoPedidoForm();
  if(horas.length&&!COLUNA_HORAS){
   toast(paraAdmin('As horas não foram salvas: falta a coluna no banco. O SQL está na própria seção de horas.','As horas não foram salvas: lançamento de horas indisponível no momento — avise o administrador.'),'error',9000);}
@@ -21103,13 +21216,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.14';
+const APP_VERSAO='2026-11-29.15';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=397;
+const APP_ATUALIZACAO=398;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
