@@ -701,6 +701,18 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 3 (29/11/2026), só no celular: R11 — dentro de
+  pedido/orçamento/item o topo vira "← título" (atualizarTopo, chamada pelo
+  trocarVista e pelo navigate); o "← Voltar" da página fica escondido mas
+  existe (o ← do topo e o voltar do Android tocam nele). R12 — o botão escuro
+  "Salvar…" da linha do título vai para #barra-salvar, com o total (vnd-total,
+  cat-total ou res-preco-input), no lugar da barra de baixo. R20 — o funil de
+  Clientes e Financeiro fica ao lado da busca (filtroJunto). R21 — tabelas de
+  Relatórios, Centro de Custos, Usuários, Histórico, painel e itens do
+  orçamento viram blocos (rotularTabela põe data-rot pelo cabeçalho). R22 —
+  cartão mais justo; orçamento à espera da decisão: Aprovar, Reprovar e ⋮
+  numa linha. R25 — o "Mais" abre #modal-mais, atalhos montados do menu
+  lateral (abrirMenuMais).
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;

@@ -1590,6 +1590,86 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #busca-fechar { display:inline-flex !important;flex:none;min-width:44px;justify-content:center;margin:-4px -6px -4px 4px;border:0;background:none; }
 }
 #btn-lupa, #busca-fechar { display:none; }
+/* ---- lote 3 da auditoria do celular ---- */
+#btn-voltar-topo, #titulo-interno, #barra-salvar, .fc-btn-cel.filtro-junto { display:none; }
+/* R20: a busca de clientes com a mesma lupa desenhada das outras listas (no lugar do emoji) */
+#cli-busca { background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665c50' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center / 15px 15px;padding-left:34px; }
+/* R25: os atalhos do "Mais" */
+.mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
+.mais-grupo:first-child { margin-top:0; }
+.mais-tiles { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+.mais-tile { position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:10px 6px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;font-family:var(--font);font-size:var(--t-rotulo,12px);font-weight:600;
+  color:var(--text);text-align:center;line-height:1.25;cursor:pointer; }
+.mais-tile svg { width:22px;height:22px;color:var(--text);flex:none; }
+.mais-tile:active { background:var(--surface3); }
+.mais-n { position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;
+  font-size:var(--t-mini,11px);font-weight:700;display:flex;align-items:center;justify-content:center; }
+.mais-rodape { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);
+  font-size:var(--t-apoio,13px);color:var(--text-muted); }
+@media (max-width:860px) {
+  /* R11: topo das telas de dentro — "← nome da tela" */
+  body.tela-interna #btn-menu, body.tela-interna #page-title, body.tela-interna #btn-lupa, body.tela-interna #btn-new, body.tela-interna .search-box { display:none !important; }
+  body.tela-interna #btn-voltar-topo { display:inline-flex !important;order:0;min-width:44px;justify-content:center;padding:0; }
+  body.tela-interna #titulo-interno { display:block;order:1;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-campo,16px); }
+  body.tela-interna .linha-voltar { margin-bottom:12px !important;flex-wrap:wrap; }
+  body.tela-interna .linha-voltar > .btn:first-child, body.tela-interna .linha-voltar h2 {
+    position:absolute !important;width:1px !important;height:1px !important;min-height:0 !important;min-width:0 !important;overflow:hidden;clip:rect(0 0 0 0);
+    white-space:nowrap;margin:-1px;padding:0 !important;border:0; }
+  /* R12: Salvar fixo embaixo, com o total */
+  body.com-salvar #barra-inferior { display:none; }
+  body.com-salvar .salvar-no-rodape { display:none !important; }
+  body.com-salvar #barra-salvar { display:flex;position:fixed;left:0;right:0;bottom:0;z-index:121;align-items:center;gap:12px;
+    padding:10px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,0.07); }
+  #bs-total { display:flex;flex-direction:column;min-width:0;flex:1 1 auto; }
+  #bs-total[hidden] { display:none; }
+  .bs-rot { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted); }
+  .bs-valor { font-family:var(--mono);font-size:var(--t-titulo,18px);font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  #bs-salvar { flex:0 0 auto;min-height:50px !important;padding:0 22px;font-size:var(--t-campo,16px);justify-content:center; }
+  #bs-total[hidden] + #bs-salvar { flex:1 1 auto; }
+  body.sem-valores #bs-total { display:none; }
+  /* R20: o funil ao lado da busca, igual ao de Orçamentos */
+  .fc-btn-cel.filtro-junto { display:inline-flex !important;position:relative;flex:0 0 46px;width:46px;height:46px;min-height:46px !important;padding:0;
+    justify-content:center;align-items:center;font-size:0;border-radius:var(--radius-sm); }
+  .fc-btn-cel.filtro-junto svg { width:18px;height:18px; }
+  .fc-btn-cel.filtro-junto.ativa { border-color:var(--accent);color:var(--accent); }
+  .fin-busca:has(+ .filtro-junto) { flex:1 1 calc(100% - 56px); }
+  .cli-busca-barra { flex-wrap:wrap; }
+  .cli-busca-barra input { flex:1 1 calc(100% - 56px);min-width:0; }
+  .cli-busca-barra .cli-busca-n { flex-basis:100%;order:3; }
+  /* a barrinha de filtros sem o botão (que foi para o lado da busca) só aparece com filtro ligado */
+  .fc-barra:not(.ligada):not(:has(.fc-btn-cel:not(.filtro-junto))) { display:none; }
+  /* os dois filtros do Financeiro lado a lado */
+  #fin-tipo-filter, #fin-status-filter { flex:1 1 calc(50% - 6px);min-width:0;width:auto !important; }
+  /* R21: tabela vira lista */
+  table.tab-lista { min-width:0 !important;width:100% !important; }
+  table.tab-lista thead { display:none; }
+  table.tab-lista tbody tr, table.tab-lista tfoot tr { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:12px 14px;border-bottom:1px solid var(--border); }
+  table.tab-lista tbody td, table.tab-lista tfoot td { display:block;padding:0 !important;border:0 !important;min-width:0;text-align:left !important;white-space:normal !important;word-break:break-word; }
+  table.tab-lista td::before { content:attr(data-rot);display:block;font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--text-muted);margin-bottom:2px;font-family:var(--font); }
+  table.tab-lista td:first-child { grid-column:1 / -1;font-weight:700; }
+  table.tab-lista td:first-child::before, table.tab-lista td[data-rot=""]::before { display:none; }
+  table.tab-lista td[data-rot=""] { grid-column:1 / -1; }
+  table.tab-lista td[colspan] { text-align:center !important; }
+  table.tab-lista .row-actions { opacity:1 !important; }
+  table.tab-lista td:has(.btn)::before { display:none; }
+  table.tab-lista td:has(.btn) { grid-column:1 / -1; }
+  table.tab-lista td.td-vazia { display:none; }
+  /* itens do orçamento: a descrição é o título do bloco (não o tipo) */
+  #orc-detalhe-view table.tab-lista td:first-child { grid-column:auto;font-weight:400; }
+  #orc-detalhe-view table.tab-lista td:first-child::before { display:block; }
+  #orc-detalhe-view table.tab-lista td:nth-child(2) { order:-1;grid-column:1 / -1;font-weight:700; }
+  #orc-detalhe-view table.tab-lista td:nth-child(2)::before { display:none; }
+  /* R22: cartão mais compacto */
+  .pedido-card { padding:12px 14px;gap:7px; }
+  .pc-total { font-size:var(--t-titulo,18px); }
+  .pc-acoes { padding-top:8px; }
+  .pc-acoes.pa-vazia { display:none; }
+  .oc-decidir .pa-mais-ico { display:inline-flex !important;flex:0 0 48px;padding:0;justify-content:center; }
+  .oc-decidir .pa-mais-ico .ico { width:20px;height:20px; }
+}
 </style>
 </head>
 <body class="sem-origem sem-fin-obs">
@@ -1679,6 +1759,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 <div id="main">
   <div id="topbar">
     <button id="btn-menu" class="btn btn-ghost" onclick="toggleSidebar()" style="display:none;padding:7px 10px" aria-label="Abrir menu">☰</button>
+    <button type="button" id="btn-voltar-topo" class="btn btn-ghost" onclick="if(TOPO_VOLTAR)TOPO_VOLTAR.click()" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div class="topbar-title" id="titulo-interno"></div>
     <button id="fila-aviso" class="fila-aviso" onclick="abrirFilaEnvio()" style="display:none" title="Alterações guardadas neste aparelho"></button><div class="topbar-title" id="page-title"><span class="titulo-longo">Dashboard</span><span class="titulo-curto">Dashboard</span></div>
     <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar em todo o ERP..." id="global-search" autocomplete="off" oninput="handleSearch(this.value)" onkeydown="buscaTecla(event)" onfocus="if(this.value)handleSearch(this.value)"><button type="button" id="busca-fechar" class="btn btn-ghost" onclick="fecharBuscaTopo()" aria-label="Fechar a busca" title="Fechar a busca">✕</button><div id="busca-resultados" hidden></div></div>
     <button type="button" class="btn btn-ghost" id="btn-lupa" onclick="abrirBuscaTopo()" aria-label="Buscar em todo o ERP" title="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -1732,7 +1813,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
       </div>
     </div>
 
-    <div class="section" id="section-clientes"><div class="cli-busca-barra"><input class="form-control" id="cli-busca" type="search" placeholder="🔎 Buscar cliente por nome, telefone, cidade..." oninput="renderClientes()" autocomplete="off"><span class="cli-busca-n" id="cli-busca-n"></span></div><div id="clientes-cards"></div><div class="table-wrapper" id="clientes-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Clientes — CRM</div></div><table><thead><tr><th>#</th><th>Nome</th><th>Email</th><th>Telefone</th><th>CPF/CNPJ</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-clientes"></tbody></table></div></div>
+    <div class="section" id="section-clientes"><div class="cli-busca-barra"><input class="form-control" id="cli-busca" type="search" placeholder="Buscar cliente por nome, telefone, cidade..." oninput="renderClientes()" autocomplete="off"><span class="cli-busca-n" id="cli-busca-n"></span></div><div id="clientes-cards"></div><div class="table-wrapper" id="clientes-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Clientes — CRM</div></div><table><thead><tr><th>#</th><th>Nome</th><th>Email</th><th>Telefone</th><th>CPF/CNPJ</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-clientes"></tbody></table></div></div>
     <div class="section" id="section-insumos"><div id="insumos-cards"></div><div class="table-wrapper" id="insumos-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Material/Insumo & Estoque</div></div><table><thead><tr><th>#</th><th>Material/Insumo</th><th>Categoria</th><th>Preço Venda</th><th>Custo</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-insumos"></tbody></table></div></div>
     <div class="section" id="section-portfolio"><div id="portfolio-cards"></div><div class="table-wrapper" id="portfolio-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Portfólio & Estoque</div></div><table><thead><tr><th>#</th><th>Produto</th><th>Categoria</th><th>Tempo de Produção</th><th>Preço Venda</th><th>Custo</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-portfolio"></tbody></table></div></div>
     <div class="section" id="section-vendas">
@@ -2341,6 +2422,8 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
  </div>
 </div>
 <nav id="barra-inferior" aria-label="Navegação principal"></nav>
+<!-- R12: dentro do pedido e do item, o Salvar (com o total) fica sempre à vista embaixo, no lugar da barra de navegação -->
+<div id="barra-salvar"><div id="bs-total"><span class="bs-rot" id="bs-rot">Total</span><strong class="bs-valor" id="bs-valor"></strong></div><button type="button" class="btn btn-primary" id="bs-salvar" onclick="if(SALVAR_ALVO)SALVAR_ALVO.click()">Salvar</button></div>
 <div id="puxar-aviso" aria-hidden="true"><div id="puxar-roda"></div></div>
 <div id="toast-container"></div>
 
@@ -2407,6 +2490,11 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-reprovar-orc')">Cancelar</button><button class="btn btn-danger" onclick="confirmarReprovarOrc()">✗ Reprovar</button></div>
 </div></div>
 <!-- R18: a pergunta na folha (no lugar do confirm do navegador) e R13: o menu ⋮ dos cartões -->
+<!-- R25: o "Mais" da barra de baixo abre os atalhos de todas as outras telas -->
+<div class="modal-overlay folha-baixo" id="modal-mais"><div class="modal folha-corpo" role="dialog" aria-modal="true" aria-label="Todas as telas">
+  <div class="folha-alca" aria-hidden="true"></div><div id="mais-grade"></div>
+  <div class="mais-rodape"><span id="mais-usuario"></span><button type="button" class="btn btn-ghost" onclick="doLogout()">Sair</button></div>
+</div></div>
 <div class="modal-overlay folha-baixo" id="modal-pergunta"><div class="modal folha-corpo" role="alertdialog" aria-modal="true" aria-labelledby="perg-tit" aria-describedby="perg-txt">
   <div class="folha-alca" aria-hidden="true"></div>
   <div class="perg-tit" id="perg-tit"></div><div class="perg-txt" id="perg-txt"></div>
@@ -2902,6 +2990,13 @@ function rotuloCurto(b){const tx=b.textContent.replace(/\s+/g,' ').trim();if(/[A
  const i=b.querySelector('svg.ico');return (i&&ROT_ICONE[i.dataset.ico])||rotuloDoBotao(b);}
 function arrumarAcoes(box){if(!box||box.dataset.menu)return;
  const bs=[...box.querySelectorAll('button')];if(bs.length<2)return;box.dataset.menu='1';
+ /* R22: o orçamento que ainda espera a decisão tinha duas fileiras de botões (Aprovar/Reprovar e WhatsApp/Mais);
+    no celular fica uma só: Aprovar, Reprovar e ⋮ (com WhatsApp, PDF, Duplicar, Editar, Excluir) */
+ const dec=box.parentElement&&box.parentElement.querySelector(':scope > .oc-decidir');
+ if(dec){bs.forEach(b=>b.classList.add('pa-menu'));box.classList.add('pa-vazia');
+  const m=document.createElement('button');m.type='button';m.className='btn btn-ghost btn-sm pa-mais pa-mais-ico';
+  m.setAttribute('aria-label','Mais ações');m.setAttribute('aria-haspopup','dialog');m.title='Mais ações';m.innerHTML=ico('mais');
+  m.onclick=e=>{e.stopPropagation();abrirMenuAcoes(box);};dec.appendChild(m);return;}
  const temNome=b=>/[A-Za-zÀ-ú]{2}/.test(b.textContent);
  const princ=bs.find(b=>b.classList.contains('btn-primary'))||bs.find(b=>/whatsapp/i.test(rotuloDoBotao(b)))
   ||bs.find(b=>!b.classList.contains('btn-danger')&&temNome(b))||bs.find(b=>!b.classList.contains('btn-danger'))||bs[0];
@@ -2924,7 +3019,7 @@ function abrirMenuAcoes(box){const card=box.closest('.pedido-card,.fin-card,.pro
   it.onclick=()=>{closeModal('modal-acoes');b.click();};lista.appendChild(it);});
  openModal('modal-acoes');}
 /* desenha os ícones e arruma os cartões na hora em que a tela é montada (as listas trocam o HTML inteiro) */
-function arrumarNovos(n){trocarIcones(n);if(n.nodeType!==1)return;
+function arrumarNovos(n){trocarIcones(n);if(n.nodeType!==1)return;marcarTabelas(n);
  if(n.matches('.pc-acoes'))arrumarAcoes(n);n.querySelectorAll('.pc-acoes').forEach(arrumarAcoes);}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){
   if(n.nodeType===3){if(n.parentNode&&EMO_TESTE.test(n.nodeValue))trocarIcones(n.parentNode);}
@@ -2946,6 +3041,91 @@ function fecharBuscaTopo(){const g=$('global-search');if(g&&g.value){g.value='';
 (()=>{const g=$('global-search');if(!g)return;
  /* saiu da busca sem ter escrito nada: a linha volta ao normal */
  g.addEventListener('blur',()=>setTimeout(()=>{if(!g.value&&document.activeElement!==g){const t=$('topbar');if(t)t.classList.remove('busca-aberta');}},200));})();
+
+/* ================= R11. TOPO DAS TELAS DE DENTRO =================
+   Dentro de um pedido, orçamento ou item, o topo do celular vira "← nome da tela" (sem lupa nem + Novo), e a linha
+   "← Voltar · título" da página sai da vista. O botão de lá continua existindo, só escondido: o ← do topo e o voltar
+   do Android tocam nele, então valem as mesmas regras (pergunta se há algo não salvo). */
+let TOPO_VOLTAR=null,SALVAR_ALVO=null,SALVAR_OBS=null;
+function atualizarTopo(){
+ const sec=$('section-'+CUR);let b=null;
+ if(sec&&CUR in VISTA&&VISTA[CUR]!=='lista')b=[...sec.querySelectorAll('button')].find(x=>/^←\s*Voltar/.test(x.textContent.trim())&&x.offsetParent!==null);
+ document.querySelectorAll('.linha-voltar').forEach(l=>{if(!b||l!==b.parentElement)l.classList.remove('linha-voltar');});
+ TOPO_VOLTAR=b;document.body.classList.toggle('tela-interna',!!b);
+ const t=$('titulo-interno');
+ if(b){const lin=b.parentElement;lin.classList.add('linha-voltar');const h=lin.querySelector('h2');if(t)t.textContent=h?h.textContent.trim():(TITLES[CUR]||'');}
+ /* R12: o Salvar da tela de dentro (o botão escuro da linha do título) vai para a barra de baixo */
+ const alvo=b?[...b.parentElement.querySelectorAll('button.btn-primary')].find(x=>/Salvar/.test(x.textContent)):null;
+ if(SALVAR_ALVO&&SALVAR_ALVO!==alvo)SALVAR_ALVO.classList.remove('salvar-no-rodape');
+ if(SALVAR_OBS){SALVAR_OBS.disconnect();SALVAR_OBS=null;}
+ SALVAR_ALVO=alvo||null;document.body.classList.toggle('com-salvar',!!alvo);
+ if(alvo){alvo.classList.add('salvar-no-rodape');
+  SALVAR_OBS=new MutationObserver(espelharSalvar);SALVAR_OBS.observe(alvo,{attributes:true,childList:true,subtree:true,characterData:true});
+  espelharSalvar();atualizarTotalRodape();}}
+/* o botão de baixo mostra o mesmo que o original: nome, "Salvando..." e travado enquanto grava */
+function espelharSalvar(){const bs=$('bs-salvar'),a=SALVAR_ALVO;if(!bs||!a)return;
+ bs.textContent=a.textContent.replace(/\s+/g,' ').trim()||'Salvar';bs.disabled=a.disabled;bs.classList.toggle('salvando',a.classList.contains('salvando'));}
+/* ================= R12. O TOTAL AO LADO DO SALVAR ================= */
+function totalDaFicha(){
+ if(CUR==='vendas'&&VISTA.vendas==='form'){const e=$('vnd-total');return e?['Total do pedido',e.textContent.trim()]:null;}
+ if(CUR==='orcamentos'&&VISTA.orcamentos==='catalogo'){const e=$('cat-total');return e?['Total',e.textContent.trim()]:null;}
+ if(CUR==='orcamentos'&&VISTA.orcamentos==='form'){const i=$('res-preco-input'),l=$('res-preco-lbl');
+  if(i&&i.offsetParent!==null&&i.value!=='')return [(l&&l.textContent.trim())||'Preço final',fmt(Number(i.value)||0)];}
+ return null;}
+function atualizarTotalRodape(){if(!SALVAR_ALVO)return;const t=totalDaFicha(),box=$('bs-total');if(!box)return;
+ box.hidden=!t;if(t){$('bs-rot').textContent=t[0];$('bs-valor').textContent=t[1];}}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(SALVAR_ALVO)requestAnimationFrame(atualizarTotalRodape);},true));
+
+/* ================= R25. "MAIS" COMO TELA DE ATALHOS =================
+   O "Mais" da barra de baixo abria o menu lateral (uma lista comprida, escura). Agora abre uma folha com as outras
+   telas em quadradinhos, na ordem do menu (sem os títulos dos grupos: com um ou dois itens cada, eles dobravam a altura), com os mesmos avisos (o número vermelho) e as mesmas
+   permissões — é montada a partir do próprio menu, então tela nova no menu aparece aqui sozinha. */
+function abrirMenuMais(){const g=$('mais-grade');if(!g)return;
+ const todos=[...document.querySelectorAll('#sidebar .nav-label, #sidebar .nav-item')],naBarra=new Set(BARRA_INFERIOR.map(i=>i.sec));
+ let html='',grupo='',itens=[];
+ const fecharGrupo=()=>{html+=itens.join('');itens=[];};
+ todos.forEach((el,k)=>{
+  if(el.classList.contains('nav-label')){fecharGrupo();grupo=el.textContent.trim();return;}
+  if(el.style.display==='none')return;
+  const m=(el.getAttribute('onclick')||'').match(/navigate\('([a-z]+)'\)/);if(m&&(naBarra.has(m[1])||!podeVer(m[1])))return;
+  let rot=[...el.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim();const svg=el.querySelector('svg');
+  /* sem o título do grupo, "Orçamento" e "Contrato" dos modelos se confundiriam com as telas */
+  if(/^Documentos/i.test(grupo))rot='Modelo: '+rot;
+  const bd=el.querySelector('.nav-badge'),n=bd&&bd.style.display!=='none'?bd.textContent.trim():'';
+  itens.push('<button type="button" class="mais-tile" data-k="'+k+'">'+(svg?svg.outerHTML:'')+'<span>'+esc(rot)+'</span>'+(n?'<b class="mais-n">'+esc(n)+'</b>':'')+'</button>');});
+ fecharGrupo();g.innerHTML='<div class="mais-tiles">'+html+'</div>';
+ g.querySelectorAll('.mais-tile').forEach(b=>b.onclick=()=>{closeModal('modal-mais');const el=todos[+b.dataset.k];if(el)el.click();});
+ const u=$('mais-usuario');if(u)u.textContent=USER?(USER.nome||'')+' · '+nivelDe(USER):'';
+ openModal('modal-mais');}
+
+/* ================= R21. TABELAS VIRAM LISTAS NO CELULAR =================
+   Relatórios, Centro de Custos, Usuários, Histórico, o painel e os itens do orçamento aberto ainda eram tabelas
+   largas, que obrigavam a arrastar para o lado. No celular cada linha vira um bloco: a 1ª coluna como título e as
+   outras com o nome da coluna em cima do valor. O nome vem do cabeçalho da própria tabela (data-rot em cada célula),
+   posto na hora em que as linhas são desenhadas. */
+function marcarTabelas(n){if(!n||n.nodeType!==1)return;
+ const SEL='#section-relatorios table,#section-centrocustos table,#section-usuarios table,#section-historico table,#section-dashboard table,#orc-detalhe-view table';
+ const fila=marcarTabelas.fila||(marcarTabelas.fila=new Set());
+ const t=n.closest&&n.closest('table');if(t&&t.matches(SEL))fila.add(t);
+ n.querySelectorAll('table').forEach(x=>{if(x.matches(SEL))fila.add(x);});
+ if(fila.size&&!marcarTabelas.agendado){marcarTabelas.agendado=true;
+  requestAnimationFrame(()=>{marcarTabelas.agendado=false;const l=[...fila];fila.clear();l.forEach(rotularTabela);});}}
+function rotularTabela(t){const ths=[...t.querySelectorAll('thead tr:first-child th')];if(!ths.length)return;
+ const nomes=[];ths.forEach(th=>{const txt=[...th.childNodes].filter(x=>x.nodeType===3||(x.nodeType===1&&!x.matches('button,svg'))).map(x=>x.textContent).join('').replace(/[↕⇅▲▼]/g,'').trim();
+  const s=Number(th.getAttribute('colspan'))||1;for(let i=0;i<s;i++)nomes.push(txt);});
+ t.classList.add('tab-lista');
+ t.querySelectorAll('tbody tr, tfoot tr').forEach(tr=>{let c=0;const cels=[...tr.children];
+  cels.forEach(td=>{const s=Number(td.getAttribute('colspan'))||1;
+   td.setAttribute('data-rot',cels.length===1&&s>1?'':(nomes[c]||''));c+=s;
+   /* célula sem nada (as ações de quem não pode excluir a si mesmo) não ocupa espaço no bloco */
+   td.classList.toggle('td-vazia',!td.textContent.trim()&&!td.querySelector('button,select,input,img,svg,canvas'));});});}
+
+/* ================= R20. BUSCA E FILTROS IGUAIS NAS LISTAS =================
+   Nas listas que têm busca própria (Clientes, Financeiro), o botão de filtros fica na mesma linha da busca, como em
+   Orçamentos: um quadrado com o funil e o número de filtros ligados. Nas que não têm busca, continua "Filtros". */
+function filtroJunto(chave){const sel={cli:'#cli-busca',fin:'#section-financeiro .fin-busca'}[chave];if(!sel)return;
+ const b=$(chave+'-filtro-cel'),a=document.querySelector(sel);if(!b||!a||b.classList.contains('filtro-junto'))return;
+ b.classList.add('filtro-junto');b.setAttribute('aria-label','Filtros');b.title='Filtros';a.insertAdjacentElement('afterend',b);}
 /* ================= R10. "DESCARTAR ALTERAÇÕES?" =================
    O que se digita numa janela (ou na ficha do pedido / do orçamento e do item) marca ela como "mexida". Fechar pelo ✕,
    pelo Cancelar, pelo ← Voltar, tocando fora ou pelo voltar do Android pergunta antes de jogar fora. Salvar fecha
@@ -3102,7 +3282,7 @@ function montarBarraInferior(){
   +'<button class="bi-item" data-sec="__mais">'+SVG_MAIS+'<span>Mais</span></button>';
  bar.querySelectorAll('.bi-item').forEach(b=>b.addEventListener('click',()=>{
   const sec=b.dataset.sec;
-  if(sec==='__mais'){toggleSidebar();return;}
+  if(sec==='__mais'){abrirMenuMais();return;}
   navigate(sec);}));
  marcarBarraInferior(CUR);
  updateBadges();}
@@ -3472,7 +3652,7 @@ function abrirRotaInicial(){let guardada='';try{guardada=localStorage.getItem(LA
  const tenta=r=>{if(!r||!/^#\//.test(r))return false;if(r===rotaAtual())return true;return abrirRota(r);};
  if(!tenta(location.hash))tenta(guardada);
  atualizarRota();}
-function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;atualizarRota();
+function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;atualizarRota();requestAnimationFrame(atualizarTopo);
  {const v=$((sec==='orcamentos'?'orc-':'vendas-')+view+'-view');if(v&&antes!==view)delete v.dataset.sujo;}
  if(antes===view)return;
  if(view!=='lista')marcarPassoVoltar();
@@ -3551,7 +3731,7 @@ function navigate(sec){
  document.querySelector('#page-title .titulo-curto').textContent=TITULOS_CURTOS[sec]||TITLES[sec]||sec;
  $('btn-new').style.display=(NEWABLE.includes(sec)&&canEdit())?'inline-flex':'none';
  $('btn-new-label').textContent=BTN_NEW_LABELS[sec]||'Novo';$('btn-new').setAttribute('aria-label',BTN_NEW_LABELS[sec]||'Novo');
- $('global-search').value='';fecharBusca();$('topbar').classList.remove('busca-aberta');requestAnimationFrame(ajustarTopo);
+ $('global-search').value='';fecharBusca();$('topbar').classList.remove('busca-aberta');requestAnimationFrame(ajustarTopo);requestAnimationFrame(atualizarTopo);
  closeSidebar();
  if(sec==='orcamentos')orcShow('lista');
  if(sec==='vendas'&&!ITEM_PARA_PEDIDO)vndShow('lista');
@@ -6233,7 +6413,8 @@ function fcPreparar(chave){const c=FC_REG[chave];if(!c||!c.tbody)return;
   barra.innerHTML='<button type="button" class="btn btn-ghost btn-sm fc-btn-cel filtro-cel" id="'+chave+'-filtro-cel" onclick="fcAbrirCel(\''+chave+'\')">'+FC_FUNIL+'Filtros<span class="fc-n" id="'+chave+'-fc-n" style="display:none"></span></button>'
    +'<div class="orc-resumo"><button type="button" class="orc-limpar" id="'+chave+'-limpar" style="display:none" onclick="fcLimparTudo(\''+chave+'\')">Limpar filtros</button><span id="'+chave+'-resumo" style="display:none"></span></div>';
   const antes=(c.antes&&$(c.antes))||tabela.closest('.table-wrapper')||tabela;
-  antes.parentNode.insertBefore(barra,antes);}}
+  antes.parentNode.insertBefore(barra,antes);}
+ filtroJunto(chave);}
 /* funis dourados, contador do botão do celular, resumo e "Limpar filtros" */
 function fcPintar(chave,lista){fcPreparar(chave);const c=FC_REG[chave],ativos=fcAtivos(chave);
  const barra=$(chave+'-fc-barra');if(barra)barra.classList.toggle('ligada',ativos.length>0);
@@ -18459,6 +18640,18 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 3 (29/11/2026), só no celular: R11 — dentro de
+  pedido/orçamento/item o topo vira "← título" (atualizarTopo, chamada pelo
+  trocarVista e pelo navigate); o "← Voltar" da página fica escondido mas
+  existe (o ← do topo e o voltar do Android tocam nele). R12 — o botão escuro
+  "Salvar…" da linha do título vai para #barra-salvar, com o total (vnd-total,
+  cat-total ou res-preco-input), no lugar da barra de baixo. R20 — o funil de
+  Clientes e Financeiro fica ao lado da busca (filtroJunto). R21 — tabelas de
+  Relatórios, Centro de Custos, Usuários, Histórico, painel e itens do
+  orçamento viram blocos (rotularTabela põe data-rot pelo cabeçalho). R22 —
+  cartão mais justo; orçamento à espera da decisão: Aprovar, Reprovar e ⋮
+  numa linha. R25 — o "Mais" abre #modal-mais, atalhos montados do menu
+  lateral (abrirMenuMais).
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20074,13 +20267,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.2';
+const APP_VERSAO='2026-11-29.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=385;
+const APP_ATUALIZACAO=386;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
