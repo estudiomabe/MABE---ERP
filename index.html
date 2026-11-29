@@ -2523,7 +2523,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 <!-- MODALS -->
 <!-- MODAL APROVAR ORÇAMENTO -->
 <!-- MODAL GERAR PDF -->
-<div class="modal-overlay" id="modal-pdf-orc"><div class="modal"><div class="modal-header"><div class="modal-title">📄 Gerar PDF do Orçamento</div><button class="modal-close" onclick="closeModal('modal-pdf-orc')">✕</button></div><div class="modal-body">
+<div class="modal-overlay" id="modal-pdf-orc"><div class="modal"><div class="modal-header"><div class="modal-title">📄 Gerar Proposta PDF</div><button class="modal-close" onclick="closeModal('modal-pdf-orc')">✕</button></div><div class="modal-body">
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted);margin-bottom:14px">Marque os itens que devem entrar no PDF:</p>
 <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-ghost btn-sm" onclick="marcarTodosItensPdf(true)">Marcar todos</button><button class="btn btn-ghost btn-sm" onclick="marcarTodosItensPdf(false)">Desmarcar todos</button></div>
 <div id="pdf-itens-lista" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
@@ -2532,7 +2532,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted);margin-bottom:10px">Imagens de referência que entram no final do PDF:</p>
 <div id="pdf-refs-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </div>
-</div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-pdf-orc')">Cancelar</button><button class="btn btn-primary" onclick="gerarPdfOrcamento()">📄 Gerar PDF</button></div></div></div>
+</div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-pdf-orc')">Cancelar</button><button class="btn btn-primary" onclick="gerarPdfOrcamento()">📄 Gerar Proposta PDF</button></div></div></div>
 <div class="modal-overlay" id="modal-aprovar-orc"><div class="modal" style="width:660px"><div class="modal-header"><div class="modal-title">✔ Aprovar Orçamento</div><button class="modal-close" onclick="closeModal('modal-aprovar-orc')">✕</button></div><div class="modal-body aprv-corpo">
 <input type="hidden" id="aprv-orc-id">
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted)" id="aprv-orc-desc"></p>
@@ -7966,7 +7966,7 @@ function renderOrcamentos(){if(!orcEditandoItem())orcShow('lista');syncPerBar('o
    +'<td class="mono" style="font-weight:600;color:var(--text)">'+fmtD(o.validade)+'</td>'
    +'<td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">'+(waBtn||mailBtn?waBtn+mailBtn:'<span style="color:var(--text-muted);font-size:var(--t-mini,11px)">—</span>')+'</div></td>'
    +'<td class="mono" style="font-weight:700">'+fmt(o.preco)+'<div style="font-size:var(--t-micro,10px);color:var(--success);font-weight:400">lucro '+fmt(o.lucro)+'</div></td>'
-   +'<td onclick="event.stopPropagation()"><div class="row-actions">'+aprovarBtn+reprovarBtn+prodBtn+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="abrirDetalheOrc(\''+o.id+'\');abrirAdicionarItem();">+ Item</button>':'')+(itens.length?'<button class="btn btn-ghost btn-sm" title="Gerar PDF" onclick="abrirPdfOrcamentoLista(\''+o.id+'\')">📄</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Duplicar orçamento" onclick="duplicarOrcamento(\''+o.id+'\')">⧉</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editarCabecalhoOrc(\''+o.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delOrcamento(\''+o.id+'\')">🗑️</button>':'')+'</div></td></tr>';
+   +'<td onclick="event.stopPropagation()"><div class="row-actions">'+aprovarBtn+reprovarBtn+prodBtn+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="abrirDetalheOrc(\''+o.id+'\');abrirAdicionarItem();">+ Item</button>':'')+(itens.length?'<button class="btn btn-ghost btn-sm" title="Gerar Proposta PDF" onclick="abrirPdfOrcamentoLista(\''+o.id+'\')">📄</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Duplicar orçamento" onclick="duplicarOrcamento(\''+o.id+'\')">⧉</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editarCabecalhoOrc(\''+o.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delOrcamento(\''+o.id+'\')">🗑️</button>':'')+'</div></td></tr>';
   let linhasItens='';
   if(!colapsado){
    linhasItens=itens.map(it=>'<tr class="sub-row" style="background:var(--surface);cursor:pointer" onclick="if(event.target.closest(\'button,select,label,a,.status-drop\'))return;'+(it.id==='legacy'?'abrirDetalheOrc(\''+o.id+'\')':'abrirDetalheOrc(\''+o.id+'\');setTimeout(()=>editarItemOrc(\''+it.id+'\'),0)')+'">'
@@ -8003,7 +8003,7 @@ function renderOrcamentosCards(lista){
    +((cliObj&&cliObj.tel)?'<button class="btn btn-ghost btn-sm" title="Enviar no WhatsApp" onclick="abrirWhatsappOrc(\''+o.id+'\')">💬</button>':'')
    +((cliObj&&cliObj.email)?'<button class="btn btn-ghost btn-sm" title="Enviar por E-mail" onclick="abrirEmailOrc(\''+o.id+'\')">✉️</button>':'')
    +(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="abrirDetalheOrc(\''+o.id+'\');abrirAdicionarItem();">+ Item</button>':'')
-   +(itens.length?'<button class="btn btn-ghost btn-sm" title="Gerar PDF" onclick="abrirPdfOrcamentoLista(\''+o.id+'\')">📄</button>':'')
+   +(itens.length?'<button class="btn btn-ghost btn-sm" title="Gerar Proposta PDF" onclick="abrirPdfOrcamentoLista(\''+o.id+'\')">📄</button>':'')
    +(canEdit()?'<button class="btn btn-ghost btn-sm" title="Duplicar orçamento" onclick="duplicarOrcamento(\''+o.id+'\')">⧉</button>':'')
    +(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editarCabecalhoOrc(\''+o.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delOrcamento(\''+o.id+'\')">🗑️</button>':'');
   /* tocar em qualquer parte livre do cartão abre o orçamento, como no cartão de pedido.
@@ -8185,7 +8185,7 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
  const podeDecidir=canEdit()&&itens.length>0&&o.status!=='Aprovado'&&o.status!=='Reprovado'&&o.status!=='Concluído';
  const aprovarBtn=podeDecidir?'<button class="btn btn-primary btn-sm" onclick="abrirAprovarOrc(\''+o.id+'\')">✔ Aprovar</button>':'';
  const reprovarBtn=podeDecidir?'<button class="btn btn-danger btn-sm" onclick="rejeitarOrcamento(\''+o.id+'\')">✗ Reprovar</button>':'';
- $('orcd-acoes').innerHTML=aprovarBtn+reprovarBtn+'<button class="btn btn-ghost btn-sm" onclick="abrirPdfOrcamento()">📄 Gerar PDF</button><button class="btn btn-ghost btn-sm" onclick="gerarPdfDetalhamentoOrc()">🧮 Gerar PDF Detalhamento de Cálculo</button><button class="btn btn-ghost btn-sm" onclick="gerarContratoOrcamento()">📝 Gerar contrato</button><button class="btn btn-ghost btn-sm" onclick="imprimirOrcamento()">🖨️ Imprimir</button>';
+ $('orcd-acoes').innerHTML=aprovarBtn+reprovarBtn+'<button class="btn btn-ghost btn-sm" onclick="abrirPdfOrcamento()">📄 Gerar Proposta PDF</button><button class="btn btn-ghost btn-sm" onclick="gerarPdfDetalhamentoOrc()">🧮 Gerar PDF Detalhamento de Cálculo</button><button class="btn btn-ghost btn-sm" onclick="gerarContratoOrcamento()">📝 Gerar contrato</button><button class="btn btn-ghost btn-sm" onclick="imprimirOrcamento()">🖨️ Imprimir</button>';
  const tipoL={'sob_medida':'🔨 Sob medida','catalogo':'📦 Catálogo','novo_produto':'🆕 Novo produto'};
  $('tb-orc-itens').innerHTML=itens.map(it=>{
   let precoCell='<span style="font-weight:700">'+fmt(it.preco)+'</span>';
@@ -8201,7 +8201,7 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
  $('orcd-preco-lbl').textContent=temFora?'Total Aprovado':'Total do Orçamento';
  renderLinksOrc(o);renderAnexosOrc(o);renderAnexosPCPOrc(o);pintarBotaoLixeira();}
 const anexoEhImagem=a=>/\.(png|jpe?g)$/i.test(a.nome||'');
-/* a marca fica guardada no próprio anexo: vale para o Gerar PDF e para o Imprimir */
+/* a marca fica guardada no próprio anexo: vale para o Gerar Proposta PDF e para o Imprimir */
 function caixaAnexoNoOrc(a,extra){
  if(!anexoEhImagem(a))return '<div style="font-size:var(--t-micro,10px);padding:0 6px 6px;color:var(--text-muted)">PDF não entra no orçamento</div>';
  return '<label style="display:flex;align-items:center;gap:6px;font-size:var(--t-mini,11px);font-weight:600;padding:2px 6px 7px;cursor:pointer'+(extra||'')+'"><input type="checkbox" class="anexo-no-orc" data-path="'+esc(a.path)+'"'+(a.noOrc?' checked':'')+(canEdit()?'':' disabled')+' style="width:16px;height:16px;flex-shrink:0" onchange="marcarAnexoNoOrc(this.dataset.path,this.checked)">Mostrar no orçamento</label>';}
@@ -11973,7 +11973,7 @@ function montarPdfOrcamento(o,itens,refs){
   rot(pg+' / '+n,R,RODAPE_Y+5.5,'right');}
 
  return doc;}
-/* imprime o mesmo PDF do "Gerar PDF" (todos os itens) — antes era uma página HTML à parte, que ficava desatualizada */
+/* imprime o mesmo PDF do "Gerar Proposta PDF" (todos os itens) — antes era uma página HTML à parte, que ficava desatualizada */
 async function imprimirOrcamento(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  const itens=itensOrc(o);
  if(!itens.length){toast('Este orçamento não tem itens.','error');return;}
@@ -16897,7 +16897,7 @@ async function verModeloDocumento(){
   ?'Contrato de prestação de serviços de marcenaria sob medida, em branco. Os campos que mudam a cada obra (prazo, multa, data) saem como linha para preencher. É um modelo: vale passar pelo seu advogado antes de usar com cliente.'
   :(recibo
    ?'Layout do recibo que sai no botão 🧾 da lista de pedidos'
-   :'Layout do orçamento que sai no botão "Gerar PDF" e na impressão')
+   :'Layout do orçamento que sai no botão "Gerar Proposta PDF" e na impressão')
    +', em branco, só para conferir o visual. Nenhum dado de cliente ou pedido aparece aqui.';
  aviso.textContent='Montando o modelo...';
  if(!await libPronta('jspdf')){aviso.textContent='Não consegui carregar o gerador de PDF.';return;}
@@ -20727,13 +20727,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.6';
+const APP_VERSAO='2026-11-29.7';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=389;
+const APP_ATUALIZACAO=390;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
