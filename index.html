@@ -1534,6 +1534,62 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   .status-drop::after { content:'';position:absolute;inset:-9px -4px; }
   .pc-itens-btn::after { content:'';position:absolute;inset:-13px -6px; }
 }
+/* R16: ícone de traço no lugar do emoji, na cor do texto em volta */
+.ico { width:1.15em;height:1.15em;flex:none;vertical-align:-0.2em;display:inline-block; }
+.ico.ico-txt { margin-right:.38em; }
+.btn .ico.ico-txt { margin-right:0; }
+.toast.success .ico[data-ico="ok"] { color:var(--success); }
+.toast.error .ico[data-ico="alerta"], .toast.warning .ico[data-ico="alerta"] { color:var(--danger); }
+/* R18: a pergunta e o menu ⋮ — no meio da tela no computador, subindo de baixo no celular */
+#modal-acoes { z-index:1100; } #modal-pergunta { z-index:1150; }
+.folha-baixo .folha-corpo { width:440px;max-width:94vw;padding:22px 22px 18px; }
+.folha-alca { display:none; }
+.perg-tit { font-size:var(--t-campo,16px);font-weight:700;line-height:1.4;color:var(--text);white-space:pre-line;word-break:break-word; }
+.perg-txt { margin-top:10px;font-size:var(--t-corpo,14px);line-height:1.5;color:var(--text-muted);white-space:pre-line;word-break:break-word;max-height:50vh;overflow-y:auto; }
+.perg-bts { display:flex;justify-content:flex-end;gap:10px;margin-top:20px; }
+.btn-perigo { background:var(--danger);color:#fff; } .btn-perigo:hover { background:#8e2f2f; }
+.acoes-tit { font-size:var(--t-corpo,14px);font-weight:700;color:var(--text-muted);padding:0 4px 8px; }
+.acoes-lista { display:flex;flex-direction:column; }
+.acao-item { display:flex;align-items:center;gap:14px;min-height:52px;padding:0 6px;background:none;border:0;border-top:1px solid var(--border);
+  font-family:var(--font);font-size:var(--t-campo,16px);font-weight:600;color:var(--text);text-align:left;cursor:pointer;border-radius:0; }
+.acao-item .ico { width:21px;height:21px;color:var(--text-muted); }
+.acao-item .acao-sem-ico { width:21px;flex:none; }
+.acao-item.perigo, .acao-item.perigo .ico { color:var(--danger); }
+.acao-item.perigo { border-top:6px solid var(--surface2); }
+.acao-item:active, .acao-item:hover { background:var(--surface2); }
+.acoes-cancelar { width:100%;justify-content:center;margin-top:10px; }
+/* R13: o "⋮ Mais" e o nome do botão que fica só aparecem no celular */
+.pa-mais, .pa-rot { display:none; }
+@media (max-width:860px) {
+  .modal-overlay.folha-baixo { align-items:flex-end !important;justify-content:stretch !important; }
+  .folha-baixo .modal.folha-corpo { width:100vw !important;max-width:100vw !important;height:auto;max-height:88dvh;border-radius:18px 18px 0 0;
+    border:0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(30px) !important;transition:transform .22s ease;display:block; }
+  .modal-overlay.folha-baixo.open .modal.folha-corpo { transform:none !important; }
+  .folha-alca { display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:2px auto 14px; }
+  .perg-bts { flex-direction:column-reverse;align-items:stretch; }
+  .perg-bts .btn { justify-content:center;min-height:48px !important;font-size:var(--t-campo,16px); }
+  .pc-acoes .pa-menu { display:none !important; }
+  .pc-acoes .row-actions:not(:has(.pa-principal)) { display:none; }
+  .pc-acoes .pa-mais { display:inline-flex;margin-left:auto;padding:0 14px; }
+  .pc-acoes .pa-rot { display:inline;margin-left:7px; }
+  .pc-acoes .pa-principal { padding:0 16px; }
+  .pc-acoes { align-items:center; }
+  /* R19: topo de uma linha */
+  #topbar { gap:6px; }
+  .topbar-title { font-size:var(--t-titulo,18px);letter-spacing:-0.01em; }
+  #btn-new { padding:0 12px; }
+  /* base 0: sem isso o título pede a largura do texto e empurra o + Novo para uma 2ª linha */
+  #page-title { flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .search-box { display:none; }
+  #btn-lupa { display:inline-flex !important;order:2; }
+  #btn-new-label { display:none; }
+  #btn-new::after { content:'Novo'; }
+  #btn-new.so-mais::after { content:none; } #btn-new.so-mais { padding:0;min-width:44px;justify-content:center; }
+  #topbar.busca-aberta .search-box { display:flex;order:1;flex:1 1 auto;width:auto;min-width:0; }
+  #topbar.busca-aberta > :not(.search-box):not(.fila-aviso) { display:none !important; }
+  #busca-fechar { display:inline-flex !important;flex:none;min-width:44px;justify-content:center;margin:-4px -6px -4px 4px;border:0;background:none; }
+}
+#btn-lupa, #busca-fechar { display:none; }
 </style>
 </head>
 <body class="sem-origem sem-fin-obs">
@@ -1624,7 +1680,8 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div id="topbar">
     <button id="btn-menu" class="btn btn-ghost" onclick="toggleSidebar()" style="display:none;padding:7px 10px" aria-label="Abrir menu">☰</button>
     <button id="fila-aviso" class="fila-aviso" onclick="abrirFilaEnvio()" style="display:none" title="Alterações guardadas neste aparelho"></button><div class="topbar-title" id="page-title"><span class="titulo-longo">Dashboard</span><span class="titulo-curto">Dashboard</span></div>
-    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar em todo o ERP..." id="global-search" autocomplete="off" oninput="handleSearch(this.value)" onkeydown="buscaTecla(event)" onfocus="if(this.value)handleSearch(this.value)"><div id="busca-resultados" hidden></div></div>
+    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar em todo o ERP..." id="global-search" autocomplete="off" oninput="handleSearch(this.value)" onkeydown="buscaTecla(event)" onfocus="if(this.value)handleSearch(this.value)"><button type="button" id="busca-fechar" class="btn btn-ghost" onclick="fecharBuscaTopo()" aria-label="Fechar a busca" title="Fechar a busca">✕</button><div id="busca-resultados" hidden></div></div>
+    <button type="button" class="btn btn-ghost" id="btn-lupa" onclick="abrirBuscaTopo()" aria-label="Buscar em todo o ERP" title="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button type="button" class="btn-olho" id="btn-olho" onclick="alternarOcultarValores()" aria-pressed="false" title="Ocultar valores" aria-label="Ocultar valores"><svg class="olho-aberto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="olho-fechado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
     <button class="btn btn-primary" id="btn-new" onclick="openNew()" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span id="btn-new-label">Novo</span></button>
   </div>
@@ -2349,6 +2406,17 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   </div>
   <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-reprovar-orc')">Cancelar</button><button class="btn btn-danger" onclick="confirmarReprovarOrc()">✗ Reprovar</button></div>
 </div></div>
+<!-- R18: a pergunta na folha (no lugar do confirm do navegador) e R13: o menu ⋮ dos cartões -->
+<div class="modal-overlay folha-baixo" id="modal-pergunta"><div class="modal folha-corpo" role="alertdialog" aria-modal="true" aria-labelledby="perg-tit" aria-describedby="perg-txt">
+  <div class="folha-alca" aria-hidden="true"></div>
+  <div class="perg-tit" id="perg-tit"></div><div class="perg-txt" id="perg-txt"></div>
+  <div class="perg-bts"><button type="button" class="btn btn-ghost" id="perg-nao">Cancelar</button><button type="button" class="btn btn-primary" id="perg-sim">OK</button></div>
+</div></div>
+<div class="modal-overlay folha-baixo" id="modal-acoes"><div class="modal folha-corpo" role="dialog" aria-modal="true" aria-labelledby="acoes-tit">
+  <div class="folha-alca" aria-hidden="true"></div>
+  <div class="acoes-tit" id="acoes-tit">Ações</div><div class="acoes-lista" id="acoes-lista"></div>
+  <button type="button" class="btn btn-ghost acoes-cancelar" onclick="closeModal('modal-acoes')">Cancelar</button>
+</div></div>
 <div class="modal-overlay" id="modal-pdf-pronto"><div class="modal" style="max-width:420px">
   <div class="modal-header"><div class="modal-title">📄 PDF pronto</div><button class="modal-close" onclick="closeModal('modal-pdf-pronto')">✕</button></div>
   <div class="modal-body"><div id="pdfp-nome" style="font-weight:600;overflow-wrap:anywhere;margin-bottom:14px"></div>
@@ -2708,6 +2776,176 @@ function tecladoCertoNosNumeros(raiz){(raiz||document).querySelectorAll('input[t
  const inteiro=!/[.,]/.test(passo)&&/(qty|qtd|est\b|min\b|dias|dia|horas?|prazo|hmes|tempo|int\b|umidade)/.test(chave);
  i.setAttribute('inputmode',inteiro?'numeric':'decimal');if(!i.getAttribute('enterkeyhint'))i.setAttribute('enterkeyhint','done');});}
 function closeModal(id){const m=$(id);m.classList.remove('open');delete m.dataset.sujo;}
+/* ================= R18. PERGUNTA NA FOLHA (no lugar do confirm do navegador) =================
+   perguntar(texto,{sim,nao,perigo}) → Promise<boolean>. O 1º parágrafo do texto é o título; o resto, a explicação.
+   Sem "sim", o botão leva o verbo da pergunta ("Excluir", "Duplicar", "Trocar"...); texto que fala em OK fica com
+   OK/Cancelar. No celular sobe de baixo; no computador fica no meio. Fechar por qualquer caminho (✕, tocar fora,
+   voltar do Android, Esc) é "não". */
+let PERGUNTA_ATUAL=null;const PERGUNTA_DEPOIS=[];
+const VERBO_PERIGO=/^(Excluir|Apagar|Remover|Descartar|Tirar|Desligar|Limpar|Resetar)/;
+function verboDaPergunta(t){
+ if(/\bOK\b/.test(t))return 'OK';
+ const inf=w=>/^[A-ZÁÉÍÓÚ][a-zà-úç]+(ar|er|ir)$/.test(w||'');
+ const prim=(t.trim().match(/^[^\s?.,:!"“]+/)||[''])[0];if(inf(prim))return prim;
+ const frases=t.split(/(?<=[.?!:])\s+|\n+/).map(s=>s.trim()).filter(s=>/\?$/.test(s)).reverse();
+ for(const s of frases){const w=(s.match(/^[^\s?.,:!"“]+/)||[''])[0];if(inf(w))return w;}
+ return 'Continuar';}
+function perguntar(texto,op){op=op||{};texto=String(texto==null?'':texto);
+ if(PERGUNTA_ATUAL)PERGUNTA_ATUAL(false);
+ const partes=texto.split(/\n\s*\n/),tit=(partes.shift()||'').trim(),corpo=partes.join('\n\n').trim();
+ const sim=op.sim||verboDaPergunta(texto);
+ const perigo=op.perigo!=null?op.perigo:(VERBO_PERIGO.test(sim)||/não (pode ser|dá para) desfaz/i.test(texto));
+ const m=$('modal-pergunta'),bs=$('perg-sim'),bn=$('perg-nao'),antes=document.activeElement;
+ $('perg-tit').textContent=tit;$('perg-txt').textContent=corpo;$('perg-txt').hidden=!corpo;
+ bs.textContent=sim;bn.textContent=op.nao||'Cancelar';bs.className='btn '+(perigo?'btn-perigo':'btn-primary');
+ return new Promise(res=>{
+  const fim=v=>{if(PERGUNTA_ATUAL!==fim)return;PERGUNTA_ATUAL=null;m.classList.remove('open');
+   try{if(antes&&antes.focus&&document.contains(antes))antes.focus({preventScroll:true});}catch(e){}
+   res(!!v);setTimeout(()=>{PERGUNTA_DEPOIS.splice(0).forEach(fn=>{try{fn();}catch(e){}});},0);};
+  PERGUNTA_ATUAL=fim;bs.onclick=()=>fim(true);bn.onclick=()=>fim(false);
+  openModal('modal-pergunta');(perigo?bn:bs).focus({preventScroll:true});});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PERGUNTA_ATUAL){e.preventDefault();e.stopPropagation();PERGUNTA_ATUAL(false);}},true);
+/* fechada por fora (tocar fora, voltar do Android): responde "não", e quem esperava não fica preso */
+new MutationObserver(()=>{const m=$('modal-pergunta');if(m&&!m.classList.contains('open')&&PERGUNTA_ATUAL)PERGUNTA_ATUAL(false);})
+ .observe(document.getElementById('modal-pergunta')||document.createElement('div'),{attributes:true,attributeFilter:['class']});
+
+/* ================= R17. EXCLUIR COM "DESFAZER" =================
+   Cadastros simples (cliente, produto, madeira, entrega, máquina, fornecedor, compra): o registro sai da tela na
+   hora, com o aviso "… excluído · Desfazer" por 8 s, e só é apagado no banco quando o prazo passa. Desfazer põe de
+   volta no mesmo lugar, sem ter ido ao banco. Sair do app (ou trocar de app no celular) apaga na hora o que estava
+   esperando. Se o banco recusar, o registro volta para a lista com o erro. */
+const EXCL_PEND=new Set(),EXCL_MS=8000;
+function excluirComDesfazer(colecao,id,aviso,gravar){
+ const arr=DB[colecao]||[],pos=arr.findIndex(x=>x.id===id);if(pos<0)return;const reg=arr[pos];
+ const repor=()=>{if((DB[colecao]||[]).some(x=>x.id===id))return;const a=(DB[colecao]||[]).slice();a.splice(Math.min(pos,a.length),0,reg);DB[colecao]=a;};
+ DB[colecao]=arr.filter(x=>x.id!==id);renderSection(CUR);updateBadges();
+ let feito=false,t=null;
+ const p={executar:async()=>{if(feito)return;feito=true;clearTimeout(p.timer);EXCL_PEND.delete(p);if(t)fecharToast(t);
+  try{await gravar();}
+  catch(e){repor();renderSection(CUR);updateBadges();toast('Não consegui excluir — '+((e&&e.message)||'erro')+'. O registro voltou para a lista.','error');}}};
+ t=toast(aviso,'info',EXCL_MS+400);
+ if(t&&t.appendChild){const b=document.createElement('button');b.type='button';b.className='toast-acao';b.textContent='Desfazer';
+  b.onclick=()=>{if(feito)return;feito=true;clearTimeout(p.timer);EXCL_PEND.delete(p);fecharToast(t);repor();renderSection(CUR);updateBadges();toast('Pronto, voltou.','success');};
+  t.appendChild(b);}
+ p.timer=setTimeout(p.executar,EXCL_MS);EXCL_PEND.add(p);}
+const apagarExclusoesPendentes=()=>{[...EXCL_PEND].forEach(p=>p.executar());};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apagarExclusoesPendentes();});
+window.addEventListener('pagehide',apagarExclusoesPendentes);
+
+/* ================= R16. ÍCONES DE TRAÇO NO LUGAR DOS EMOJIS =================
+   Os emojis mudam de desenho e de cor a cada celular (e vários viravam quadradinhos coloridos sem sentido). Os de
+   ação — editar, excluir, PDF, WhatsApp, imprimir... — viram um ícone de traço só, na cor do texto do botão (vermelho
+   no de excluir). A troca é feita na hora de desenhar, em toda a tela: quem escreve código novo pode continuar usando
+   o emoji. Os que dizem o tipo ou a etapa (🔨 📦 🎨 🪵...) ficam como estão; campos, listas de escolha e o texto que
+   se edita não são tocados. */
+const ICONES={
+ editar:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ excluir:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+ duplicar:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+ pdf:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+ recibo:'<path d="M5 3v18l2.3-1.5L9.7 21l2.3-1.5 2.3 1.5 2.4-1.5L19 21V3l-2.3 1.5L14.3 3 12 4.5 9.7 3 7.3 4.5Z"/><path d="M9 9h6"/><path d="M9 13h6"/>',
+ nota:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9Z"/><path d="M9 11h6"/><path d="M9 15h4"/>',
+ whatsapp:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>',
+ email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ telefone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2Z"/>',
+ imprimir:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7Z"/>',
+ baixar:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+ enviar:'<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>',
+ camera:'<path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/>',
+ buscar:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/>',
+ pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ carrinho:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/>',
+ anexo:'<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+ salvar:'<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/>',
+ cartao:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ contas:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+ atualizar:'<path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/>',
+ alerta:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ adicionar:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+ mais:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'};
+const EMO_ICONE={'✏':'editar','🗑':'excluir','⧉':'duplicar','📄':'pdf','🧾':'recibo','📋':'nota','💬':'whatsapp','✉':'email','📞':'telefone',
+ '🖨':'imprimir','📥':'baixar','⬇':'baixar','📤':'enviar','📷':'camera','🔎':'buscar','🔍':'buscar','📅':'calendario','🗓':'calendario',
+ '👤':'pessoa','🛒':'carrinho','📎':'anexo','🔗':'link','💾':'salvar','💳':'cartao','📐':'contas','🧮':'contas','🔄':'atualizar',
+ '✅':'ok','⚠':'alerta','ℹ':'info'};
+const ROT_ICONE={editar:'Editar',excluir:'Excluir',duplicar:'Duplicar',pdf:'Gerar PDF',recibo:'Recibo',nota:'Nota fiscal',whatsapp:'WhatsApp',
+ email:'E-mail',telefone:'Ligar',imprimir:'Imprimir',baixar:'Baixar',enviar:'Enviar',camera:'Foto',buscar:'Buscar',anexo:'Anexos',link:'Link',salvar:'Salvar'};
+const EMO_LISTA=Object.keys(EMO_ICONE).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+const EMO_TESTE=new RegExp('('+EMO_LISTA+')','u'),EMO_RE=new RegExp('('+EMO_LISTA+')\uFE0F?( )?','gu');
+const SEM_ICONE='select,option,textarea,script,style,svg,pre,code,[contenteditable="true"],[data-sem-icone],#tela-diagnostico';
+function ico(nome,extra){return '<svg class="ico'+(extra?' '+extra:'')+'" data-ico="'+nome+'" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONES[nome]||'')+'</svg>';}
+const ICO_MOLDE=document.createElement('template');
+function trocarIcones(raiz){if(!raiz)return;
+ const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:n=>EMO_TESTE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP});
+ const nos=[];while(w.nextNode())nos.push(w.currentNode);
+ nos.forEach(n=>{const p=n.parentElement;if(!p||!n.parentNode||p.closest(SEM_ICONE))return;
+  const s=n.nodeValue;let html='',ult=0,m;EMO_RE.lastIndex=0;
+  while((m=EMO_RE.exec(s))){html+=esc(s.slice(ult,m.index))+ico(EMO_ICONE[m[1]],m[2]?'ico-txt':'');ult=m.index+m[0].length;}
+  html+=esc(s.slice(ult));ICO_MOLDE.innerHTML=html;n.parentNode.replaceChild(ICO_MOLDE.content,n);
+  /* botão que ficou só com o ícone: o leitor de tela e o menu ⋮ precisam de um nome */
+  const b=p.closest('button,a');if(b&&!b.getAttribute('aria-label')&&!/[A-Za-zÀ-ú0-9]/.test(b.textContent)){
+   const i=b.querySelector('svg.ico'),r=b.getAttribute('title')||(i&&ROT_ICONE[i.dataset.ico]);if(r)b.setAttribute('aria-label',r);}});}
+
+/* ================= R13. UM BOTÃO POR CARTÃO + MENU ⋮ =================
+   No celular a fileira de botões do cartão (até 8 ícones pequenos) vira um botão com nome e um "⋮ Mais", que abre a
+   lista de ações numa folha que sobe de baixo, com nome escrito em cada uma — Excluir por último, em vermelho. O
+   botão que fica é o da próxima ação: o escuro (ex.: enviar para produção), senão o WhatsApp, senão o primeiro com
+   nome. No computador continua a fileira de sempre. Vale para todos os cartões, sem mexer em cada lista. */
+function rotuloDoBotao(b){const t=(b.getAttribute('title')||'').trim();if(t)return t;
+ const tx=b.textContent.replace(/\s+/g,' ').trim();if(/[A-Za-zÀ-ú]{2}/.test(tx))return tx;
+ const i=b.querySelector('svg.ico');if(i&&ROT_ICONE[i.dataset.ico])return ROT_ICONE[i.dataset.ico];
+ if(tx==='▶')return 'Enviar para produção';return b.getAttribute('aria-label')||tx;}
+function rotuloCurto(b){const tx=b.textContent.replace(/\s+/g,' ').trim();if(/[A-Za-zÀ-ú]{2}/.test(tx))return '';
+ const i=b.querySelector('svg.ico');return (i&&ROT_ICONE[i.dataset.ico])||rotuloDoBotao(b);}
+function arrumarAcoes(box){if(!box||box.dataset.menu)return;
+ const bs=[...box.querySelectorAll('button')];if(bs.length<2)return;box.dataset.menu='1';
+ const temNome=b=>/[A-Za-zÀ-ú]{2}/.test(b.textContent);
+ const princ=bs.find(b=>b.classList.contains('btn-primary'))||bs.find(b=>/whatsapp/i.test(rotuloDoBotao(b)))
+  ||bs.find(b=>!b.classList.contains('btn-danger')&&temNome(b))||bs.find(b=>!b.classList.contains('btn-danger'))||bs[0];
+ bs.forEach(b=>{if(b!==princ)b.classList.add('pa-menu');});princ.classList.add('pa-principal');
+ const curto=rotuloCurto(princ);if(curto){const s=document.createElement('span');s.className='pa-rot';s.textContent=curto;princ.appendChild(s);}
+ const mais=document.createElement('button');mais.type='button';mais.className='btn btn-ghost btn-sm pa-mais';
+ mais.setAttribute('aria-label','Mais ações');mais.setAttribute('aria-haspopup','dialog');
+ mais.innerHTML=ico('mais','ico-txt')+'Mais';mais.onclick=e=>{e.stopPropagation();abrirMenuAcoes(box);};box.appendChild(mais);}
+function abrirMenuAcoes(box){const card=box.closest('.pedido-card,.fin-card,.prod-card')||box.parentElement;
+ const num=card&&card.querySelector('.pc-num'),cli=card&&card.querySelector('.pc-cliente');
+ $('acoes-tit').textContent=[num&&num.textContent.trim(),cli&&cli.textContent.trim()].filter(Boolean).join(' · ')||'Ações';
+ const bs=[...box.querySelectorAll('button.pa-menu')].filter(b=>!b.disabled);
+ const ordem=bs.filter(b=>!b.classList.contains('btn-danger')).concat(bs.filter(b=>b.classList.contains('btn-danger')));
+ const lista=$('acoes-lista');lista.innerHTML='';
+ ordem.forEach(b=>{const it=document.createElement('button');it.type='button';
+  it.className='acao-item'+(b.classList.contains('btn-danger')?' perigo':'');
+  /* "+ Item" vira "Adicionar item", com o ícone de +, como os outros da lista */
+  let rot=rotuloDoBotao(b),i=b.querySelector('svg.ico');const mais=/^\+\s*/.test(rot);if(mais)rot='Adicionar '+rot.replace(/^\+\s*/,'').toLowerCase();
+  it.innerHTML=(i?i.outerHTML:mais?ico('adicionar'):'<span class="acao-sem-ico"></span>')+'<span>'+esc(rot)+'</span>';
+  it.onclick=()=>{closeModal('modal-acoes');b.click();};lista.appendChild(it);});
+ openModal('modal-acoes');}
+/* desenha os ícones e arruma os cartões na hora em que a tela é montada (as listas trocam o HTML inteiro) */
+function arrumarNovos(n){trocarIcones(n);if(n.nodeType!==1)return;
+ if(n.matches('.pc-acoes'))arrumarAcoes(n);n.querySelectorAll('.pc-acoes').forEach(arrumarAcoes);}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){
+  if(n.nodeType===3){if(n.parentNode&&EMO_TESTE.test(n.nodeValue))trocarIcones(n.parentNode);}
+  else if(n.nodeType===1&&!n.closest('svg'))arrumarNovos(n);}})
+ .observe(document.body,{childList:true,subtree:true});
+arrumarNovos(document.body);
+
+/* ================= R19. TOPO DE UMA LINHA, COM A BUSCA NUMA LUPA =================
+   No celular o topo tinha duas ou três linhas (título, botões e a busca larga embaixo). Agora é uma: ☰, título, lupa,
+   olho e "+ Novo". Tocar na lupa troca a linha pela busca (com ✕ para fechar); o voltar do Android também fecha. */
+function abrirBuscaTopo(){const t=$('topbar');if(!t)return;t.classList.add('busca-aberta');marcarPassoVoltar();
+ const g=$('global-search');if(g)g.focus();}
+/* título comprido ("Material/Insumo", "Fornecedores"): o "+ Novo" fica só "+", e o título aparece inteiro */
+function ajustarTopo(){const b=$('btn-new'),t=$('page-title');if(!b||!t)return;b.classList.remove('so-mais');
+ if(window.innerWidth<=860&&t.scrollWidth>t.clientWidth+1)b.classList.add('so-mais');}
+window.addEventListener('resize',()=>requestAnimationFrame(ajustarTopo));
+function fecharBuscaTopo(){const g=$('global-search');if(g&&g.value){g.value='';handleSearch('');}fecharBusca();
+ const t=$('topbar');if(t)t.classList.remove('busca-aberta');}
+(()=>{const g=$('global-search');if(!g)return;
+ /* saiu da busca sem ter escrito nada: a linha volta ao normal */
+ g.addEventListener('blur',()=>setTimeout(()=>{if(!g.value&&document.activeElement!==g){const t=$('topbar');if(t)t.classList.remove('busca-aberta');}},200));})();
 /* ================= R10. "DESCARTAR ALTERAÇÕES?" =================
    O que se digita numa janela (ou na ficha do pedido / do orçamento e do item) marca ela como "mexida". Fechar pelo ✕,
    pelo Cancelar, pelo ← Voltar, tocando fora ou pelo voltar do Android pergunta antes de jogar fora. Salvar fecha
@@ -2717,15 +2955,18 @@ function marcarSujo(e){const t=e.target;if(!t||!t.closest||t.type==='search'||/b
  const m=t.closest('.modal-overlay.open');if(m){m.dataset.sujo='1';return;}
  const v=FICHAS_SUJAVEIS.map(id=>$(id)).find(el=>el&&el.contains(t));if(v)v.dataset.sujo='1';}
 document.addEventListener('input',marcarSujo,true);document.addEventListener('change',marcarSujo,true);
-function podeDescartar(el){if(!el||el.dataset.sujo!=='1')return true;
- if(!confirm('Descartar o que você mudou e ainda não salvou?'))return false;delete el.dataset.sujo;return true;}
+async function podeDescartar(el){if(!el||el.dataset.sujo!=='1')return true;
+ if(!await perguntar('Descartar o que você mudou e ainda não salvou?',{sim:'Descartar',nao:'Continuar editando',perigo:true}))return false;
+ delete el.dataset.sujo;return true;}
 /* ✕, Cancelar e ← Voltar: pergunta antes; se a pessoa quiser continuar, o clique não chega ao botão */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
  const txt=b.textContent.trim();let alvo=null;
  if(b.classList.contains('modal-close')||(b.closest('.modal-footer')&&/^(Cancelar|Fechar)$/.test(txt)))alvo=b.closest('.modal-overlay');
  else if(/^←\s*Voltar/.test(txt))alvo=FICHAS_SUJAVEIS.map(id=>$(id)).find(el=>el&&el.contains(b));
- if(alvo&&!podeDescartar(alvo)){e.stopPropagation();e.preventDefault();}},true);
-document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&podeDescartar(m))m.classList.remove('open');}));
+ /* a resposta vem depois (folha própria): o clique fica parado e, se for para descartar, é repetido — já sem a marca */
+ if(alvo&&alvo.dataset.sujo==='1'){e.stopPropagation();e.preventDefault();podeDescartar(alvo).then(ok=>{if(ok)b.click();});}},true);
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target!==m)return;
+ podeDescartar(m).then(ok=>{if(!ok)return;if(m.id)closeModal(m.id);else m.classList.remove('open');});}));
 
 /* ================= DATABASE ================= */
 const DKEY='erp_mabe_db_v2', SKEY='erp_mabe_session', LASTSEC_KEY='erp_mabe_last_section';
@@ -2816,8 +3057,8 @@ function carregarDaPlanilha(silencioso){
   if(!silencioso)toast('Dados atualizados a partir da planilha!','success');
   return true;
  }).catch(()=>{if(!silencioso)toast('Não foi possível conectar à planilha.','error');return false;});}
-function buscarAtualizacoesManual(){if(!DB.config.sheetsUrl){toast('Configure a URL do Apps Script primeiro.','error');return;}
- if(!confirm('Isso vai substituir os dados locais pelos dados atuais da planilha. Alterações feitas aqui que ainda não foram sincronizadas podem ser perdidas. Continuar?'))return;
+async function buscarAtualizacoesManual(){if(!DB.config.sheetsUrl){toast('Configure a URL do Apps Script primeiro.','error');return;}
+ if(!await perguntar('Isso vai substituir os dados locais pelos dados atuais da planilha. Alterações feitas aqui que ainda não foram sincronizadas podem ser perdidas. Continuar?'))return;
  toast('Buscando atualizações da planilha…','info');carregarDaPlanilha(false);}
 /* ================= NÍVEIS DE ACESSO =================
    secoes:null = todas. valores:false = não enxerga nada em R$.
@@ -3267,7 +3508,8 @@ function voltarUmPasso(){
  const m=janelaNoTopo();
  if(m){const b=m.querySelector('.modal-close');if(b)b.click();else closeModal(m.id);return true;}
  const pop=$('fc-pop')||$('orc-pop');if(pop){pop.remove();return true;}
- const bx=$('busca-resultados');if(bx&&!bx.hidden){const g=$('global-search');if(g&&g.value){g.value='';handleSearch('');}fecharBusca();return true;}
+ const bx=$('busca-resultados');if(bx&&!bx.hidden){const g=$('global-search');if(g&&g.value){g.value='';handleSearch('');}fecharBusca();$('topbar').classList.remove('busca-aberta');return true;}
+ if($('topbar').classList.contains('busca-aberta')){fecharBuscaTopo();return true;}
  const sb=$('sidebar');if(sb&&sb.classList.contains('open')){closeSidebar();return true;}
  if(CUR in VISTA&&VISTA[CUR]!=='lista'){
   const sec=$('section-'+CUR),b=sec&&[...sec.querySelectorAll('button')].find(x=>/^←\s*Voltar/.test(x.textContent.trim())&&x.offsetParent!==null);
@@ -3308,8 +3550,8 @@ function navigate(sec){
  document.querySelector('#page-title .titulo-longo').textContent=TITLES[sec]||sec;
  document.querySelector('#page-title .titulo-curto').textContent=TITULOS_CURTOS[sec]||TITLES[sec]||sec;
  $('btn-new').style.display=(NEWABLE.includes(sec)&&canEdit())?'inline-flex':'none';
- $('btn-new-label').textContent=BTN_NEW_LABELS[sec]||'Novo';
- $('global-search').value='';fecharBusca();
+ $('btn-new-label').textContent=BTN_NEW_LABELS[sec]||'Novo';$('btn-new').setAttribute('aria-label',BTN_NEW_LABELS[sec]||'Novo');
+ $('global-search').value='';fecharBusca();$('topbar').classList.remove('busca-aberta');requestAnimationFrame(ajustarTopo);
  closeSidebar();
  if(sec==='orcamentos')orcShow('lista');
  if(sec==='vendas'&&!ITEM_PARA_PEDIDO)vndShow('lista');
@@ -3499,15 +3741,15 @@ function marcarTarefa(id,feita){if(!canEdit()){guard();renderTarefas();return;}
   t.feita=feita;
   if(feita){t.feitaPor=USER.nome;t.feitaEm=new Date().toISOString();t.feitaDia=today();}
   else{delete t.feitaPor;delete t.feitaEm;delete t.feitaDia;}},'editar',()=>det);}
-function excluirTarefa(id){if(!guard())return;
- const a=listaTarefas().find(x=>x.id===id);if(!a||!confirm('Excluir a tarefa "'+a.texto+'"?'))return;
+async function excluirTarefa(id){if(!guard())return;
+ const a=listaTarefas().find(x=>x.id===id);if(!a||!await perguntar('Excluir a tarefa "'+a.texto+'"?'))return;
  return mudarTarefas(l=>{const i=l.findIndex(x=>x.id===id);if(i<0)return false;l.splice(i,1);},'excluir',String(a.texto||'').slice(0,80));}
 let TAR_EDIT=null;
-function editarTarefa(corpo){if(!canEdit()||TAR_ARR)return;
+async function editarTarefa(corpo){if(!canEdit()||TAR_ARR)return;
  if(corpo.querySelector('.tar-edit'))return;
  if(window.getSelection&&String(window.getSelection())){return;} /* estava selecionando texto para copiar */
  const id=corpo.closest('.tar-item').dataset.id;
- if(TAR_EDIT){if(!fecharEdicaoTarefa())return;renderTarefas();
+ if(TAR_EDIT){if(!await fecharEdicaoTarefa())return;renderTarefas();
   corpo=[...document.querySelectorAll('#tarefas-abertas .tar-item, #tarefas-finalizadas .tar-item')].find(x=>x.dataset.id===id);corpo=corpo&&corpo.querySelector('.tar-corpo');if(!corpo)return;}
  const t=listaTarefas().find(x=>x.id===id);if(!t)return;
  TAR_EDIT={id,corpo,texto:String(t.texto||'')};
@@ -3520,8 +3762,8 @@ function editarTarefa(corpo){if(!canEdit()||TAR_ARR)return;
   else if(e.key==='Escape'){e.preventDefault();cancelarEdicaoTarefa();}});
  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}
 /* outra tarefa tocada com uma edição aberta: se nada mudou, fecha; se mudou, pergunta */
-function fecharEdicaoTarefa(){const E=TAR_EDIT;if(!E)return true;const ta=E.corpo.querySelector('.tar-edit');
- if(ta&&ta.value.trim()!==E.texto.trim()&&!confirm('Descartar a alteração da tarefa que está aberta?'))return false;
+async function fecharEdicaoTarefa(){const E=TAR_EDIT;if(!E)return true;const ta=E.corpo.querySelector('.tar-edit');
+ if(ta&&ta.value.trim()!==E.texto.trim()&&!await perguntar('Descartar a alteração da tarefa que está aberta?'))return false;
  TAR_EDIT=null;return true;}
 function cancelarEdicaoTarefa(){TAR_EDIT=null;renderTarefas();}
 async function salvarEdicaoTarefa(){const E=TAR_EDIT;if(!E||E.salvando)return;if(!guard())return;
@@ -4569,7 +4811,7 @@ const descItemFila=i=>(NOME_ACAO[i.passos[0][0]]||i.passos[0][0])+' em '+i.tabel
 async function abrirFilaEnvio(){
  if(FILA_FALHAS.length){
   const lista=FILA_FALHAS.slice(0,8).map(i=>'• '+descItemFila(i)+'\n   motivo: '+i.erro).join('\n');
-  if(confirm('O servidor recusou '+FILA_FALHAS.length+' alteração(ões) feitas sem conexão:\n\n'+lista+(FILA_FALHAS.length>8?'\n…':'')+'\n\nConfira esses registros e refaça o que for preciso. Toque em OK para limpar este aviso.')){FILA_FALHAS=[];gravarFila();}
+  if(await perguntar('O servidor recusou '+FILA_FALHAS.length+' alteração(ões) feitas sem conexão:\n\n'+lista+(FILA_FALHAS.length>8?'\n…':'')+'\n\nConfira esses registros e refaça o que for preciso. Toque em OK para limpar este aviso.')){FILA_FALHAS=[];gravarFila();}
   return;}
  if(FILA.length){toast('Tentando enviar '+FILA.length+' alteração(ões)...','info');await enviarFila();
   if(FILA.length)toast('Ainda sem conexão. As alterações continuam guardadas neste aparelho e serão enviadas sozinhas.','info',7000);return;}
@@ -4678,8 +4920,9 @@ function instalarTravaDeGravacao(){
    try{r=orig.apply(this,args);}catch(e){soltar();throw e;}
    /* função comum (não async): já terminou aqui */
    if(!r||typeof r.then!=='function'){soltar();return r;}
-   /* só depois da parte síncrona: um confirm() cancelado nem chega a mostrar "Salvando..." */
-   if(alvo)prenderBotao(alvo,rotuloGravando(nome));
+   /* só depois da parte síncrona — e, se ela abriu uma pergunta, só depois da resposta: um Cancelar nem chega a
+      mostrar "Salvando..." */
+   if(alvo){const prender=()=>{if(!solto)prenderBotao(alvo,rotuloGravando(nome));};if(PERGUNTA_ATUAL)PERGUNTA_DEPOIS.push(prender);else prender();}
    /* válvula: uma resposta que nunca chega não deixa o botão travado para sempre */
    valvula=setTimeout(soltar,nome==='doLogin'?15000:120000);
    return Promise.resolve(r).finally(soltar);};});}
@@ -4866,9 +5109,9 @@ function usarReceitaNosMantidos(){if(!CNPJ_RECEITA)return;
  Object.entries(CNPJ_RECEITA).forEach(([id,valor])=>{if(valor)aplicarCampoCnpj(id,valor);});
  infoCnpj('✓ Campos trocados pelos dados da Receita.','ok');}
 async function saveCliente(){if(!guard())return;const nome=$('cli-nome').value.trim();if(!nome){toast('Informe o nome do cliente.','error');return;}
- const telAviso=avisoTel($('cli-tel'));if(telAviso&&!confirm(telAviso+'\n\nSalvar assim mesmo?'))return;
+ const telAviso=avisoTel($('cli-tel'));if(telAviso&&!await perguntar(telAviso+'\n\nSalvar assim mesmo?'))return;
  if(COLUNAS_CLI_NOVAS){const an=$('cli-aniv').value.trim();if(an&&!diaMesValido(an)){toast('Aniversário: use dia/mês, por exemplo 25/03.','error');$('cli-aniv').focus();return;}
-  const t2=avisoTel($('cli-c2-tel'));if(t2&&!confirm('2º contato — '+t2+'\n\nSalvar assim mesmo?'))return;}
+  const t2=avisoTel($('cli-c2-tel'));if(t2&&!await perguntar('2º contato — '+t2+'\n\nSalvar assim mesmo?'))return;}
  const id=$('cli-id').value;const o={nome,email:$('cli-email').value.trim(),tel:telDoForm($('cli-tel')),doc:$('cli-doc').value.trim(),cidade:$('cli-cidade').value.trim(),end:$('cli-end').value.trim(),status:$('cli-status').value};
  /* sem as colunas os campos novos ficam travados: não mexe no que o cliente já tem guardado */
  if(COLUNAS_CLI_NOVAS)Object.assign(o,{numero:$('cli-numero').value.trim(),compl:$('cli-compl').value.trim(),bairro:$('cli-bairro').value.trim(),
@@ -4883,10 +5126,10 @@ async function saveCliente(){if(!guard())return;const nome=$('cli-nome').value.t
  closeModal('modal-clientes');toast('Cliente salvo!','success');
  if(CLIENTE_RAPIDO_ORC){CLIENTE_RAPIDO_ORC=false;fillSel('orch-cli',DB.clientes,c=>c.nome,registro.id,'— Sem cliente —');}
  if(CLIENTE_RAPIDO_VENDA){CLIENTE_RAPIDO_VENDA=false;fillSel('vnd-cli',DB.clientes,c=>c.nome,registro.id,'— Selecionar —');}}
-async function delCliente(id){if(!guard())return;const c=DB.clientes.find(x=>x.id===id);if(!confirm('Excluir cliente "'+c.nome+'"?'))return;
- const {error}=await supa.from('clientes').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.clientes=DB.clientes.filter(x=>x.id!==id);commit('excluir','Clientes',c.nome);syncSheets('clientes','delete',{id});toast('Cliente excluído.','info');}
+function delCliente(id){if(!guard())return;const c=DB.clientes.find(x=>x.id===id);if(!c)return;
+ excluirComDesfazer('clientes',id,'Cliente "'+c.nome+'" excluído.',async()=>{
+  const {error}=await supa.from('clientes').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Clientes',c.nome);syncSheets('clientes','delete',{id});});}
 
 /* ================= PRODUTOS ================= */
 async function carregarProdutosSupabase(){
@@ -5085,17 +5328,17 @@ async function saveProduto(){if(!guard())return;const nome=$('prod-nome').value.
  atualizarDatalistMateriais();
  if(PRODUTO_RAPIDO_ORC){PRODUTO_RAPIDO_ORC=false;addMaterial('catalogo',{ref:'p:'+registro.id,desc:registro.nome,qty:1,custo:registro.custo});}
  closeModal('modal-produtos');toast((o.tipo==='Insumo'?'Material/Insumo':'Produto')+' salvo!','success');}
-async function delProduto(id){if(!guard()||!guardValores())return;const p=DB.produtos.find(x=>x.id===id);if(!confirm('Excluir "'+p.nome+'"?'))return;
+function delProduto(id){if(!guard()||!guardValores())return;const p=DB.produtos.find(x=>x.id===id);if(!p)return;
+ excluirComDesfazer('produtos',id,'"'+p.nome+'" excluído.',async()=>{
  const {error}=await supa.from('produtos').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.produtos=DB.produtos.filter(x=>x.id!==id);
+ if(error)throw error;
  if(DB.config.linksProdutos&&DB.config.linksProdutos[id]){delete DB.config.linksProdutos[id];
   supa.from('config').upsert({campo:'linksProdutos',valor:JSON.stringify(DB.config.linksProdutos)});}
  if(DB.config.fretesProdutos&&DB.config.fretesProdutos[id]){delete DB.config.fretesProdutos[id];
   supa.from('config').upsert({campo:'fretesProdutos',valor:JSON.stringify(DB.config.fretesProdutos)});}
  if(DB.config.temposProducao&&DB.config.temposProducao[id]){delete DB.config.temposProducao[id];
   supa.from('config').upsert({campo:'temposProducao',valor:JSON.stringify(DB.config.temposProducao)}).then(({error})=>{if(!error)syncSheets('config','upsert',{campo:'temposProducao',valor:JSON.stringify(DB.config.temposProducao)});});}
- commit('excluir','Produtos',p.nome);syncSheets('produtos','delete',{id});toast('Produto excluído.','info');}
+ commit('excluir','Produtos',p.nome);syncSheets('produtos','delete',{id});});}
 
 /* ================= MADEIRAS ================= */
 const madM3=m=>(Number(m.esp)/100)*(Number(m.larg)/100)*(Number(m.comp)/100)*Number(m.qtd||0);
@@ -5154,10 +5397,10 @@ async function baixaMadeira(id){if(!guard())return;const m=DB.madeiras.find(x=>x
  const {error}=await supa.from('madeiras').update({qtd:m.qtd}).eq('id',id);
  if(error){toast('Erro ao atualizar no Supabase: '+error.message,'error');return;}
  commit('editar','Madeiras','Baixa de '+n+' pç — '+m.especie);syncSheets('madeiras','upsert',m);toast('Baixa registrada: '+n+' peça(s) de '+m.especie,'success');}
-async function delMadeira(id){if(!guard())return;const m=DB.madeiras.find(x=>x.id===id);if(!confirm('Excluir "'+m.especie+'" do estoque?'))return;
- const {error}=await supa.from('madeiras').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.madeiras=DB.madeiras.filter(x=>x.id!==id);commit('excluir','Madeiras',m.especie);syncSheets('madeiras','delete',{id});toast('Madeira excluída.','info');}
+function delMadeira(id){if(!guard())return;const m=DB.madeiras.find(x=>x.id===id);if(!m)return;
+ excluirComDesfazer('madeiras',id,'"'+m.especie+'" saiu do estoque.',async()=>{
+  const {error}=await supa.from('madeiras').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Madeiras',m.especie);syncSheets('madeiras','delete',{id});});}
 
 
 /* ================= IMPORTAR NF-e (.xml) =================
@@ -6211,7 +6454,7 @@ function renderVendasCards(lista,vazio){
 async function duplicarVenda(id){
  if(!guard()||!guardValores())return;
  const v=DB.vendas.find(x=>x.id===id);if(!v)return;
- if(!confirm('Duplicar o pedido V-'+pad(v.num)+'?\n\nO novo pedido nasce como Pendente, com a data de hoje e sem baixa de estoque.'))return;
+ if(!await perguntar('Duplicar o pedido V-'+pad(v.num)+'?\n\nO novo pedido nasce como Pendente, com a data de hoje e sem baixa de estoque.'))return;
  const obsBase=(v.obs||'').replace(/\s*·\s*Entregue em: \d{2}\/\d{2}\/\d{4}/,'');
  /* as linhas da cópia: as do original ou, sem elas (pedido antigo), as tiradas do texto. Com a ligação ao
     Financeiro, nascem marcadas "duplicada": ao abrir e salvar o pedido novo, o plano as trata como linhas novas e cria
@@ -6238,7 +6481,7 @@ async function duplicarVenda(id){
 async function duplicarOrcamento(id){
  if(!guard())return;
  const o=DB.orcamentos.find(x=>x.id===id);if(!o)return;
- if(!confirm('Duplicar o orçamento ORC-'+pad(o.num)+'?\n\nA cópia nasce como Rascunho, com data de hoje e entrega em '+prazoPadraoOrc()+' dias (o prazo padrão das Configurações).'))return;
+ if(!await perguntar('Duplicar o orçamento ORC-'+pad(o.num)+'?\n\nA cópia nasce como Rascunho, com data de hoje e entrega em '+prazoPadraoOrc()+' dias (o prazo padrão das Configurações).'))return;
  const novo={id:uid(),cliId:o.cliId,origem:o.origem||'',data:today(),validade:addDays(today(),prazoPadraoOrc()),status:'Rascunho',
   obs:(o.obs?o.obs+' · ':'')+'Cópia de ORC-'+pad(o.num),
   itens:JSON.parse(JSON.stringify(itensOrc(o))).map(it=>Object.assign({},it,{id:uid()})),
@@ -6550,8 +6793,8 @@ function restaurarItemVnd(i){const l=VND_LIX[i];if(!l||!l.item)return;
  if(nova&&alvo&&alvo!==nova)wrap.insertBefore(nova,alvo);
  VND_LIX.splice(i,1);calcVenda();pintarBotaoLixeiraVnd();renderLixeiraVnd();
  toast('Item de volta na lista. Clique em Salvar Pedido para gravar.','success');}
-function apagarDeVezItemVnd(i){const l=VND_LIX[i];if(!l)return;
- if(!confirm('Apagar de vez o item "'+((l.item&&l.item.desc)||'')+'"?\n\nDepois de salvar o pedido, não dá mais para restaurar.'))return;
+async function apagarDeVezItemVnd(i){const l=VND_LIX[i];if(!l)return;
+ if(!await perguntar('Apagar de vez o item "'+((l.item&&l.item.desc)||'')+'"?\n\nDepois de salvar o pedido, não dá mais para restaurar.'))return;
  VND_LIX.splice(i,1);pintarBotaoLixeiraVnd();renderLixeiraVnd();}
 function addItemPedido(it){if(it&&it.prodId)addItemVenda(it);else addItemLivreVenda(it);}
 function viProd(sel){const opt=sel.selectedOptions[0];const row=sel.parentElement;row.querySelector('.vi-preco').value=opt?opt.dataset.preco||0:0;calcVenda();}
@@ -6593,8 +6836,8 @@ function calcVendaTotal(){let t=0;document.querySelectorAll('#vnd-itens > div').
 function calcVenda(){let t=0;document.querySelectorAll('#vnd-itens > div').forEach(r=>{const s=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);r.querySelector('.vi-sub').textContent=fmt(s);t+=s;});$('vnd-total').textContent=fmt(t);if($('vnd-pags-soma'))atualizarPagamentosVenda();return t;}
 /* O pedido virou página (era uma janela): lista e ficha dividem a seção Pedidos. */
 function vndShow(view){trocarVista('vendas',view);['lista','form'].forEach(v=>{const el=$('vendas-'+v+'-view');if(el)el.style.display=v===view?'block':'none';});}
-function cancelarPedido(){
- if(HORAS_SUJAS&&!confirm('As horas que você lançou ainda não foram salvas e vão se perder. Sair mesmo assim?'))return;
+async function cancelarPedido(){
+ if(HORAS_SUJAS&&!await perguntar('As horas que você lançou ainda não foram salvas e vão se perder. Sair mesmo assim?',{sim:'Sair sem salvar',perigo:true}))return;
  limparHorasSujas();vndShow('lista');renderVendas();}
 /* o id do pedido novo desta ficha: o mesmo em todas as tentativas de salvar (ver salvarPedidoNovo) */
 let VND_NOVO_ID='';
@@ -6811,7 +7054,7 @@ async function delVenda(id){if(!guard()||!guardValores())return;let v=DB.vendas.
   toast(redeRuimAgora()?'Sem conexão: excluir este pedido, que tem comprovante nos pagamentos, precisa de internet. Nada foi excluído.'
    :'A conferência dos comprovantes no servidor ainda não terminou: excluir este pedido, que tem comprovante nos pagamentos, precisa dela. Nada foi excluído: tente de novo em instantes.','error',9000);return;}
  const L=ligacoesDoPedido(v);
- if(!confirm(textoExclusaoPedido(v,L)))return;
+ if(!await perguntar(textoExclusaoPedido(v,L),{sim:'Excluir pedido',perigo:true}))return;
  /* as linhas do banco são desligadas do pedido antes de ele sair (o pedido apagado não pode deixar uma linha do banco
     apontando para ele), e os comprovantes das linhas de pagamento vão antes para quem fica com eles (se falhar, nada
     mudou; repetir não os põe duas vezes); isso exige rede. Depois o pedido sai: se o banco recusar, o resto não muda */
@@ -6943,7 +7186,7 @@ async function mudarStatusOrc(id,novo,el){
  if(novo==='Reprovado'){volta();
   toast('Reprovar ORC-'+pad(o.num)+' pede uma confirmação.','info',5000);
   rejeitarOrcamento(id);return;}
- if(anterior==='Aprovado'&&!confirm('ORC-'+pad(o.num)+' já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+novo+'".\n\nTrocar assim mesmo?')){
+ if(anterior==='Aprovado'&&!await perguntar('ORC-'+pad(o.num)+' já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+novo+'".\n\nTrocar assim mesmo?')){
   volta();
   toast('ORC-'+pad(o.num)+' continua Aprovado — a troca não foi confirmada.','info',6000);
   return;}
@@ -7291,7 +7534,7 @@ async function salvarHeaderOrc(irParaItem){if(!guard())return;
  let desvio='';
  if(id){const ant=(DB.orcamentos.find(x=>x.id===id)||{}).status;
   if(o.status!==ant&&(o.status==='Aprovado'||o.status==='Reprovado')){desvio=o.status;o.status=ant;}
-  else if(ant==='Aprovado'&&o.status!==ant&&!confirm('Este orçamento já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+o.status+'".\n\nTrocar assim mesmo?')){
+  else if(ant==='Aprovado'&&o.status!==ant&&!await perguntar('Este orçamento já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+o.status+'".\n\nTrocar assim mesmo?')){
    o.status=ant;toast('O status continua Aprovado — a troca não foi confirmada. O resto do cabeçalho foi salvo.','info',7000);}}
  else o.status=statusNovoOrc();
  if(id){
@@ -7413,7 +7656,7 @@ async function removerLinkOrc(i){
  if(!guard())return;
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  const alvo=(o.links||[])[i];if(!alvo)return;
- if(!confirm('Remover este link?\n\n'+(alvo.nome||alvo.url)))return;
+ if(!await perguntar('Remover este link?\n\n'+(alvo.nome||alvo.url)))return;
  const links=(o.links||[]).filter((l,j)=>j!==i);
  const {error}=await supa.from('orcamentos').update({links}).eq('id',o.id);
  if(error){toast('Erro ao remover o link: '+error.message,'error');return;}
@@ -7477,7 +7720,7 @@ async function enviarAnexosOrc(files){if(!files.length||!guard())return;
   o.anexos=anexos;saveDB();renderAnexosOrc(o);
   toast(novos.length>1?novos.length+' anexos adicionados!':'Anexo adicionado!','success');
  }finally{ENVIANDO_ANEXOS=false;}}
-async function excluirAnexoOrc(path){if(!guard())return;if(!confirm('Excluir este anexo?'))return;
+async function excluirAnexoOrc(path){if(!guard())return;if(!await perguntar('Excluir este anexo?'))return;
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  const {error:delErr}=await supa.storage.from('orcamentos-anexos').remove([path]);
  if(delErr){toast('Erro ao excluir arquivo: '+delErr.message,'error');return;}
@@ -7543,7 +7786,7 @@ const anexoUsadoPorOutro=(path,idPedido)=>
 async function excluirAnexoPedido(path){if(!guard())return;
  const v=pedidoDosAnexos();if(!v)return;
  const compartilhado=anexoUsadoPorOutro(path,v.id);
- if(!confirm(compartilhado
+ if(!await perguntar(compartilhado
   ?'Tirar este anexo do pedido?\n\nO arquivo continua no orçamento que também o usa.'
   :'Excluir este anexo?'))return;
  if(!compartilhado){const {error:delErr}=await supa.storage.from('orcamentos-anexos').remove([path]);
@@ -7908,7 +8151,7 @@ async function salvarItemOrc(){if(!guard())return;const desc=$('orc-desc').value
  if(FICHA_PROD_ID)return salvarFichaDoProduto();
  {const d=num('orc-desconto');
   if(d<0||d>100){toast('O desconto vai de 0 a 100%. Confira o número digitado.','error');$('orc-desconto').focus();return;}
-  if(d===100&&!confirm('Desconto de 100%: este item vai para a proposta por R$ 0,00. Continuar?'))return;}
+  if(d===100&&!await perguntar('Desconto de 100%: este item vai para a proposta por R$ 0,00. Continuar?'))return;}
  if(!await garantirOrcamentoDoCabecalho())return;
  if(ITEM_PARA_PEDIDO)return salvarItemCalculadoNoPedido(desc);
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o){toast('Orçamento não encontrado.','error');return;}
@@ -8138,7 +8381,7 @@ async function duplicarItemOrc(){if(!guard())return;const o=DB.orcamentos.find(x
  toast('Item duplicado! Clique em ✏️ na cópia para ajustar.','success');orcShow('detalhe');renderOrcDetalhe();}
 async function excluirItemOrc(itemId){if(!guard())return;const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  const it=(o.itens||[]).find(x=>x.id===itemId);if(!it)return;
- if(!confirm(COLUNA_LIXEIRA
+ if(!await perguntar(COLUNA_LIXEIRA
   ?'Mandar o item "'+it.desc+'" para a lixeira?\n\nDá para restaurar depois no botão 🗑️ Lixeira.'
   :'Excluir item "'+it.desc+'"?\n\nA lixeira ainda não está ligada: esta exclusão é definitiva.'))return;
  const antesItens=o.itens,antesLix=o.lixeira;
@@ -8188,7 +8431,7 @@ async function restaurarItemOrc(i){if(!guard())return;const o=DB.orcamentos.find
  toast('Item restaurado!','success');orcShow('detalhe');renderOrcDetalhe();renderLixeiraOrc();}
 async function apagarDeVezItemOrc(i){if(!guard())return;const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  const l=(o.lixeira||[])[i];if(!l)return;
- if(!confirm('Apagar de vez o item "'+((l.item&&l.item.desc)||'')+'"?\n\nDepois disso não dá mais para restaurar.'))return;
+ if(!await perguntar('Apagar de vez o item "'+((l.item&&l.item.desc)||'')+'"?\n\nDepois disso não dá mais para restaurar.'))return;
  const antesLix=o.lixeira;o.lixeira=o.lixeira.filter((_,k)=>k!==i);
  const {error}=await supa.from('orcamentos').update({lixeira:o.lixeira}).eq('id',o.id);
  if(error){o.lixeira=antesLix;toast('Erro ao apagar no Supabase: '+error.message,'error');return;}
@@ -8198,7 +8441,7 @@ async function delOrcamento(id){if(!guard())return;const o=DB.orcamentos.find(x=
  const opsVinculadas=DB.producao.filter(op=>op.orcId===id);
  let msg='Excluir orçamento ORC-'+pad(o.num)+' inteiro (com todos os itens)?';
  if(opsVinculadas.length)msg+='\n\nEste orçamento tem '+opsVinculadas.length+' ordem(ns) de produção vinculada(s) no PCP. Elas serão mantidas (não apagadas), apenas desvinculadas do orçamento.';
- if(!confirm(msg))return;
+ if(!await perguntar(msg))return;
  for(const op of opsVinculadas){
   const {error:erroUnlink}=await supa.from('producao').update({orc_id:null}).eq('id',op.id);
   if(erroUnlink){toast('Erro ao desvincular ordem de produção OP-'+pad(op.num)+': '+erroUnlink.message,'error');return;}
@@ -8312,10 +8555,10 @@ async function excluirComprovante(btn){if(!guard())return;
  /* a linha com lançamento no Financeiro: o comprovante é o mesmo do 📎 de lá */
  const noFin=DB.financeiro.some(f=>f.pagId===pid&&f.tipo==='Entrada'&&vendaIdDoFin(f)===v.id&&!(f.mescladoCom&&finAbsorvido(f)));
  return excluirItemComp(it,'v:'+v.id,noFin?'É o mesmo comprovante do lançamento no Financeiro: sai dos dois.':'');}
-function removerFormaPagamento(btn){
+async function removerFormaPagamento(btn){
  const alvo=btn.closest('[data-recalc]');
  const linhaTirada=btn.closest('.pag-linha');
- if(linhaTirada&&(linhaTirada._comp||[]).length&&!confirm(modo317()?'Esta forma tem '+linhaTirada._comp.length+' comprovante(s). Tirar a linha mesmo assim?\n\nOs arquivos saem do pedido quando você clicar em Salvar Pedido.'
+ if(linhaTirada&&(linhaTirada._comp||[]).length&&!await perguntar(modo317()?'Esta forma tem '+linhaTirada._comp.length+' comprovante(s). Tirar a linha mesmo assim?\n\nOs arquivos saem do pedido quando você clicar em Salvar Pedido.'
   :'Este pagamento tem '+linhaTirada._comp.length+' comprovante(s). Tirar a linha mesmo assim?\n\nAo salvar, o ERP mostra o que acontece com eles e com o Financeiro antes de gravar.'))return;
  if(alvo.querySelectorAll('.pag-linha').length<=1){toast('O pedido precisa de ao menos uma forma de pagamento.','info');return;}
  const irmao=alvo;btn.closest('.pag-linha').remove();recalcularPagamentos(irmao.firstElementChild||irmao);}
@@ -9615,7 +9858,7 @@ async function salvarPedidoNovo(o,decisoes,formasPag,total,cliId){
   if(c.achados.length){const v=c.achados[0];
    /* a pergunta de verdade é a da janela "Antes de salvar" (sem opção marcada). Aqui só chega quem não passou por ela
       (o pedido chegou ao servidor enquanto a janela estava aberta): o Cancelar não salva nada e o próximo Salvar pergunta */
-   if(confirm(textoPedidoIncerto(v)+'\n\nOK: abrir o V-'+pad(v.num)+' (este não é salvo).\nCancelar: voltar à ficha sem salvar (ao salvar de novo, o ERP pergunta se é outro pedido).')){
+   if(await perguntar(textoPedidoIncerto(v)+'\n\nOK: abrir o V-'+pad(v.num)+' (este não é salvo).\nCancelar: voltar à ficha sem salvar (ao salvar de novo, o ERP pergunta se é outro pedido).')){
     tirarIncertosVnd([v.id]);editVenda(v.id);toast(textoPedidoIncerto(v)+' A baixa no estoque e a ordem de produção dele não foram feitas: confira.','info',12000);}
    return;}}
  if(!VND_NOVO_ID)VND_NOVO_ID=uid();
@@ -9940,7 +10183,7 @@ async function pedirAcaoLinhaPag(pid,acao,wId,lId,lStatus){
   const pend=cls.ped.filter(f=>f.tipo==='Entrada'&&f.status==='Pendente'&&!f.mescladoCom&&origemConfFin(f)!=='extrato');
   if(!pend.length){toast('Não há mais contas a receber pendentes deste pedido.','info');atualizarMarcasDaFicha(vid);pintarEtiquetasPag();return;}
   const nComp=pend.filter(f=>compDoFin(f).length).length;
-  if(!confirm('Apagar as '+pend.length+' conta(s) a receber pendente(s) do pedido cancelado V-'+pad(v.num)+' ('+fmt(pend.reduce((s,f)=>s+(Number(f.val)||0),0))+')?\n\nOs recebimentos já pagos e as linhas do banco ficam como estão.'
+  if(!await perguntar('Apagar as '+pend.length+' conta(s) a receber pendente(s) do pedido cancelado V-'+pad(v.num)+' ('+fmt(pend.reduce((s,f)=>s+(Number(f.val)||0),0))+')?\n\nOs recebimentos já pagos e as linhas do banco ficam como estão.'
    +(nComp?'\n\n'+(nComp===1?'Uma delas tem comprovante anexado: ele passa':nComp+' delas têm comprovante anexado: eles passam')+' para o pagamento do pedido (a que não tem pagamento no pedido fica Cancelada, com ele, em vez de apagada).':'')))return;
   return acaoLinhaPag(vid,'','apagarCancelado',{ids:pend.map(f=>f.id)});}
  const i=v.pags.findIndex(p=>p.id===pid),L=v.pags[i];
@@ -9954,7 +10197,7 @@ async function pedirAcaoLinhaPag(pid,acao,wId,lId,lStatus){
   const cands=L.status==='Pago'&&formaPodeBanco(L)?irmaoNoBanco(v,L,null,ctx):[];
   if(cands.length){const r=await perguntarAntes({titulo:tit('Criar o lançamento'),itens:[itemIrmaoNovaPag(pid,n,L,cands,false)],botaoOk:'Continuar'});
    if(!r)return;decisao=r['irmao:'+pid];}
-  else if(!confirm('Criar no Financeiro o lançamento do pagamento '+n+' ('+rot+')?'))return;
+  else if(!await perguntar('Criar no Financeiro o lançamento do pagamento '+n+' ('+rot+')?'))return;
   return acaoLinhaPag(vid,pid,'criar',{decisao,cancVistos:c.canc.map(f=>f.id)});}
  if(acao==='ligar'){
   if(c.X.length){toast('Este pagamento já tem lançamento no Financeiro.','info');return;}
@@ -9967,13 +10210,13 @@ async function pedirAcaoLinhaPag(pid,acao,wId,lId,lStatus){
  if(acao==='juntar'){
   const w=DB.financeiro.find(f=>f.id===wId),l=c.Xp.find(f=>f.id===lId);
   if(!w||!l){toast('O par mudou desde que a ficha foi aberta. Confira de novo.','info');atualizarMarcasDaFicha(vid);pintarEtiquetasPag();return;}
-  if(!confirm('Mesclar estes dois?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)
+  if(!await perguntar('Mesclar estes dois?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)
    +(l.status==='Pendente'?'\n\nA conta "'+l.desc+'" está pendente: mesclando, ela passa a contar como paga por esta linha do banco e sai do "a receber".':'')
    +'\n\nFica a linha do banco, com o seu nome; o seu sai das listas e das contas. Separar desfaz.'))return;
   return acaoLinhaPag(vid,pid,'juntar',{wId,lId,lStatus:l.status});}
  if(acao==='desligar'){
   if(!c.X.length){toast('Este pagamento não tem lançamento ligado.','info');return;}
-  if(!confirm('Desligar o pagamento '+n+' dos lançamentos do Financeiro?\n\nEles continuam no Financeiro e no pedido, mas sem linha de pagamento; os comprovantes continuam no pedido. Para ligar de novo, use “Ligar pagamentos antigos”.'))return;
+  if(!await perguntar('Desligar o pagamento '+n+' dos lançamentos do Financeiro?\n\nEles continuam no Financeiro e no pedido, mas sem linha de pagamento; os comprovantes continuam no pedido. Para ligar de novo, use “Ligar pagamentos antigos”.'))return;
   return acaoLinhaPag(vid,pid,'desligar',{ids:c.X.map(f=>f.id)});}
  if(acao==='tentar'){
   const plano=planoSincronizacao(estado,v.pags,ctxSinc({soLinhas:[pid],statusAntes:v.status}));
@@ -10395,7 +10638,7 @@ async function pedirGravarAssistente(){const A=ASSIST;if(!A||!guard())return;
  if(itens.length){const r=await perguntarAntes({titulo:'Antes de gravar — Pedido V-'+pad(A.num),itens,botaoOk:'Continuar'});if(!r)return;
   E.linhas.forEach(nl=>{const d=r['irmao:'+nl.id];if(d!==undefined)nl.decisao=d;});}
  const R=E.resumo;
- if(!confirm('Ligar '+R.ligar+' pagamento(s), criar '+R.criar+' lançamento(s), cancelar '+R.cancelar+', juntar '+R.juntar+', dividir '+R.dividir+', tirar '+R.tirar+' do pedido.'
+ if(!await perguntar('Ligar '+R.ligar+' pagamento(s), criar '+R.criar+' lançamento(s), cancelar '+R.cancelar+', juntar '+R.juntar+', dividir '+R.dividir+', tirar '+R.tirar+' do pedido.'
   +(R.deixar?'\n\n'+R.deixar+' lançamento(s) do Financeiro fica(m) sem linha de pagamento: o pedido continua com pagamentos antigos.':'')
   +(R.saldoMenos?'\n\nCom a divisão, o saldo deixa de contar '+fmt(R.saldoMenos)+' como recebido (vira conta a receber).':'')
   +'\n\nContinuar?'))return;
@@ -10561,11 +10804,11 @@ function pedidoDoOrc(o){return DB.vendas.filter(v=>{if(v.status==='Cancelado')re
    diferença e salva como sempre (o Financeiro segue a regra de qualquer edição). Só ao salvar o item vira Aprovado no
    orçamento; cancelar a ficha deixa tudo como estava */
 let LEVAR_ITEM=null;
-function levarItemAoPedido(orcId,itemId){if(!guard()||!guardValores())return;
+async function levarItemAoPedido(orcId,itemId){if(!guard()||!guardValores())return;
  const o=DB.orcamentos.find(x=>x.id===orcId),it=o&&(o.itens||[]).find(x=>x.id===itemId);if(!it)return;
  const v=pedidoDoOrc(o);
  if(!v){toast('Não achei o pedido do ORC-'+pad(o.num)+' (cancelado ou excluído?). Use o "+ Item" no pedido certo.','error',9000);return;}
- if(v.status==='Entregue'&&!confirm('O pedido V-'+pad(v.num)+' já foi entregue. Acrescentar o item mesmo assim?'))return;
+ if(v.status==='Entregue'&&!await perguntar('O pedido V-'+pad(v.num)+' já foi entregue. Acrescentar o item mesmo assim?'))return;
  navigate('vendas');editVenda(v.id);
  if($('vnd-id').value!==v.id)return;
  const qty=Number(it.qty)||1;
@@ -11682,7 +11925,7 @@ async function salvarTextoRegOP(opId,regId,texto,btn){if(!guard())return;
 async function excluirFotoRegOP(opId,regId,i){if(!guard())return;
  const o=DB.producao.find(x=>x.id===opId),loc=o&&(o.diario||[]).find(x=>x.id===regId),ft=loc&&(loc.fotos||[])[i];if(!ft)return;
  const vaiJunto=(loc.fotos||[]).length===1&&!String(loc.texto||'').trim();
- if(!confirm(vaiJunto?'Apagar esta foto? O registro não tem texto, então ele sai junto. Não dá para desfazer.':'Apagar esta foto? Não dá para desfazer.'))return;
+ if(!await perguntar(vaiJunto?'Apagar esta foto? O registro não tem texto, então ele sai junto. Não dá para desfazer.':'Apagar esta foto? Não dá para desfazer.'))return;
  const {data:atual,error:lerErr}=await supa.from('producao').select('diario').eq('id',opId).single();
  if(lerErr){toast('Erro ao apagar a foto: '+lerErr.message,'error');return;}
  let diario=Array.isArray(atual&&atual.diario)?atual.diario:[];
@@ -11700,7 +11943,7 @@ async function excluirRegistroOP(opId,regId){if(!guard())return;
  const o=DB.producao.find(x=>x.id===opId);if(!o)return;
  const r=(o.diario||[]).find(x=>x.id===regId);if(!r)return;
  const nf=(r.fotos||[]).length;
- if(!confirm('Apagar este registro'+(nf?' e '+(nf>1?'as '+nf+' fotos dele':'a foto dele'):'')+'? Não dá para desfazer.'))return;
+ if(!await perguntar('Apagar este registro'+(nf?' e '+(nf>1?'as '+nf+' fotos dele':'a foto dele'):'')+'? Não dá para desfazer.'))return;
  const {data:atual,error:lerErr}=await supa.from('producao').select('diario').eq('id',opId).single();
  if(lerErr){toast('Erro ao apagar: '+lerErr.message,'error');return;}
  const diario=(Array.isArray(atual&&atual.diario)?atual.diario:[]).filter(x=>x.id!==regId);
@@ -11982,7 +12225,7 @@ async function saveOP(){if(!guard())return;ETAPA_ANTES_OP=null;const titulo=$('o
  if(id){const o3=DB.producao.find(x=>x.id===id);if(o3&&Number(o3.etapa)===ETAPA_FINAL&&ETAPA_ANTES_OP!==ETAPA_FINAL)await entregarPedidoDaOp(o3);}
  if(CUR==='pcp')renderPCP();}
 async function delOPFromModal(){const id=$('op-id').value;if(!id)return;const o=DB.producao.find(x=>x.id===id);
- if(!confirm('Excluir OP "'+o.titulo+'"?'))return;
+ if(!await perguntar('Excluir OP "'+o.titulo+'"?'))return;
  const {error}=await supa.from('producao').delete().eq('id',id);
  if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
  const fotosOP=(o.diario||[]).flatMap(r=>(r.fotos||[]).map(x=>x.path)).filter(Boolean);
@@ -12550,10 +12793,10 @@ async function saveEntrega(){if(!guard())return;const peca=$('ent-peca').value.t
   DB.entregas.unshift(e2);commit('criar','Entregas',peca);syncSheets('entregas','upsert',e2);
  }
  closeModal('modal-entregas');toast('Entrega salva!','success');}
-async function delEntrega(id){if(!guard())return;const e=DB.entregas.find(x=>x.id===id);if(!confirm('Excluir entrega de "'+e.peca+'"?'))return;
- const {error}=await supa.from('entregas').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.entregas=DB.entregas.filter(x=>x.id!==id);commit('excluir','Entregas',e.peca);syncSheets('entregas','delete',{id});toast('Entrega excluída.','info');}
+function delEntrega(id){if(!guard())return;const e=DB.entregas.find(x=>x.id===id);if(!e)return;
+ excluirComDesfazer('entregas',id,'Entrega de "'+e.peca+'" excluída.',async()=>{
+  const {error}=await supa.from('entregas').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Entregas',e.peca);syncSheets('entregas','delete',{id});});}
 
 /* ================= MÁQUINAS & FERRAMENTAS ================= */
 const ferProx=f=>(f.ult&&f.int)?addDays(f.ult,Number(f.int)):'';
@@ -12568,7 +12811,7 @@ async function carregarFerramentasSupabase(){
 function statusManut(f,t){const prox=ferProx(f);
  return !prox?['—','badge-muted']:prox<t?['Vencida','badge-danger']:prox<=addDays(t,7)?['Próxima','badge-warning']:['Em dia','badge-success'];}
 /* no celular a pergunta é "o que preciso fazer?": vencidas e próximas no topo, e um toque registra a manutenção */
-function confirmarManutFeita(id){const f=DB.ferramentas.find(x=>x.id===id);if(f&&confirm('Registrar manutenção de '+f.nome+' feita hoje?'))manutFeita(id);}
+async function confirmarManutFeita(id){const f=DB.ferramentas.find(x=>x.id===id);if(f&&await perguntar('Registrar manutenção de '+f.nome+' feita hoje?'))manutFeita(id);}
 function renderFerramentasCards(base){const alvo=$('ferramentas-cards');if(!alvo)return;const t=today();const fonte=base||DB.ferramentas;
  if(!fonte.length){alvo.innerHTML='<div class="table-wrapper pc-vazio">'+fcMsgVazia('fer','Nenhum equipamento cadastrado')+'</div>';return;}
  const lista=fonte.slice().sort((a,b)=>(ferProx(a)||'9999')<(ferProx(b)||'9999')?-1:1);
@@ -12607,10 +12850,10 @@ async function saveFerramenta(){if(!guard())return;const nome=$('fer-nome').valu
  else{DB.ferramentas.push(registro);commit('criar','Máquinas',nome);}
  syncSheets('ferramentas','upsert',registro);
  closeModal('modal-ferramentas');toast('Equipamento salvo!','success');}
-async function delFerramenta(id){if(!guard())return;const f=DB.ferramentas.find(x=>x.id===id);if(!confirm('Excluir "'+f.nome+'"?'))return;
- const {error}=await supa.from('ferramentas').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.ferramentas=DB.ferramentas.filter(x=>x.id!==id);commit('excluir','Máquinas',f.nome);syncSheets('ferramentas','delete',{id});toast('Equipamento excluído.','info');}
+function delFerramenta(id){if(!guard())return;const f=DB.ferramentas.find(x=>x.id===id);if(!f)return;
+ excluirComDesfazer('ferramentas',id,'"'+f.nome+'" excluído.',async()=>{
+  const {error}=await supa.from('ferramentas').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Máquinas',f.nome);syncSheets('ferramentas','delete',{id});});}
 
 /* ================= FINANCEIRO ================= */
 /* A observação de cada lançamento fica na coluna "obs" da tabela financeiro.
@@ -13007,8 +13250,8 @@ async function relerParaAjusteFin(){
  rc.data.forEach(({campo,valor})=>{if(campo==='saldoInicial')DB.config.cf.saldoInicial=Number(valor)||0;
   else if(campo==='saldoBancoOfx'){try{const o=JSON.parse(valor);if(o&&typeof o==='object')DB.config.saldoBancoOfx=o;}catch(e){}}});
  DB.financeiro=rf.data.map(financeiroDeSupabase);saveDB();return true;}
-function pedirDesfazerAjusteSaldoFin(){if(!desfazerDisponivelFin())return;
- if(!confirm('Desfazer o ajuste do saldo?\n\nO saldo inicial volta de '+fmt(Number(DB.config.cf.saldoInicial)||0)+' para '+fmt(AJUSTE_SALDO_ANTERIOR)+'.'))return;
+async function pedirDesfazerAjusteSaldoFin(){if(!desfazerDisponivelFin())return;
+ if(!await perguntar('Desfazer o ajuste do saldo?\n\nO saldo inicial volta de '+fmt(Number(DB.config.cf.saldoInicial)||0)+' para '+fmt(AJUSTE_SALDO_ANTERIOR)+'.'))return;
  return desfazerAjusteSaldo();}
 async function desfazerAjusteSaldo(){if(!guard())return;
  if(!desfazerDisponivelFin())return;
@@ -13535,7 +13778,7 @@ async function setPedidoInline(id,valor){if(!guard())return;
  const mud={cat:valor||null},vendaId=vendaIdDoRotulo(valor),lig={};
  /* trocar ou tirar o pedido de um lançamento que é a conta de uma linha de pagamento desliga ele da linha */
  const linhaPag=FIN_LIGACAO_NO_BANCO&&vendaId!==(f.vendaId||'')?linhaPagDoFin(f):null;
- if(linhaPag&&!confirm('Este lançamento é o '+rotLinhaPagFin(linhaPag)+' ('+(PAG_LABELS[linhaPag.p.forma]||linhaPag.p.forma)+' · '+fmt(linhaPag.p.valor)+'). Trocar ou tirar o pedido desliga ele dessa linha: a linha fica “sem lançamento” e os comprovantes ficam no pedido. Continuar?')){renderFinanceiro();return;}
+ if(linhaPag&&!await perguntar('Este lançamento é o '+rotLinhaPagFin(linhaPag)+' ('+(PAG_LABELS[linhaPag.p.forma]||linhaPag.p.forma)+' · '+fmt(linhaPag.p.valor)+'). Trocar ou tirar o pedido desliga ele dessa linha: a linha fica “sem lançamento” e os comprovantes ficam no pedido. Continuar?')){renderFinanceiro();return;}
  if(FIN_LIGACAO_NO_BANCO){lig.vendaId=vendaId;mud.venda_id=vendaId||null;
   if(vendaId!==(f.vendaId||'')){Object.assign(lig,SEM_LINHA_PAG_FIN);Object.assign(mud,{pag_id:null,parcela:null,parcelas:null});}}
  const {error}=await supa.from('financeiro').update(mud).eq('id',id);
@@ -13580,7 +13823,7 @@ async function saveFinanceiro(){if(!guard())return;const desc=$('fin-desc').valu
      porque o outro já está cancelado. Primeiro separa; depois dá para cancelar */
   /* virar Saída também (o dinheiro do repasse viraria saída com as vendas ainda escondidas dentro dela) */
   if(finMesclou(atual)&&(o.status!==atual.status||o.tipo!==atual.tipo)){
-   if(confirm('Esta linha do banco, de '+fmtD(atual.data)+' ('+fmt(atual.val)+'), '+recebeuTxtFin(atual)+'. Mudar '+(o.tipo!==atual.tipo?'o tipo':'a situação')+' dela agora faria esse dinheiro sumir das contas.\n\n'+(ehRepasseFin(atual)?'Desfazer o repasse primeiro?':'Separar os dois primeiro?')+' Depois, abra o lançamento de novo e mude '+(o.tipo!==atual.tipo?'o tipo':'a situação')+', se ainda quiser.')){
+   if(await perguntar('Esta linha do banco, de '+fmtD(atual.data)+' ('+fmt(atual.val)+'), '+recebeuTxtFin(atual)+'. Mudar '+(o.tipo!==atual.tipo?'o tipo':'a situação')+' dela agora faria esse dinheiro sumir das contas.\n\n'+(ehRepasseFin(atual)?'Desfazer o repasse primeiro?':'Separar os dois primeiro?')+' Depois, abra o lançamento de novo e mude '+(o.tipo!==atual.tipo?'o tipo':'a situação')+', se ainda quiser.')){
     closeModal('modal-financeiro');await separarFin(id,{});}
    return;}
   if(finAbsorvido(atual)||finOrfao(atual)){toast(finAbsorvido(atual)?'Este lançamento está mesclado numa linha do banco. Separe antes de mudar.':'Este lançamento ficou preso numa mesclagem pela metade: use Restaurar em Conferir com o banco.','error',7000);return;}
@@ -13589,7 +13832,7 @@ async function saveFinanceiro(){if(!guard())return;const desc=$('fin-desc').valu
      linha: pergunta antes de mexer em qualquer coisa (cancelar deixa o lançamento como estava) */
   const linhaPagAntes=FIN_LIGACAO_NO_BANCO?linhaPagDoFin(atual):null;
   if(linhaPagAntes&&(((o.cat||'')!==catAntes&&vendaIdDoRotulo(o.cat)!==vendaAntes)||o.tipo!=='Entrada')
-   &&!confirm('Este lançamento é o '+rotLinhaPagFin(linhaPagAntes)+' ('+(PAG_LABELS[linhaPagAntes.p.forma]||linhaPagAntes.p.forma)+' · '+fmt(linhaPagAntes.p.valor)+'). Trocar ou tirar o pedido desliga ele dessa linha: a linha fica “sem lançamento” e os comprovantes ficam no pedido. Continuar?'))return;
+   &&!await perguntar('Este lançamento é o '+rotLinhaPagFin(linhaPagAntes)+' ('+(PAG_LABELS[linhaPagAntes.p.forma]||linhaPagAntes.p.forma)+' · '+fmt(linhaPagAntes.p.valor)+'). Trocar ou tirar o pedido desliga ele dessa linha: a linha fica “sem lançamento” e os comprovantes ficam no pedido. Continuar?'))return;
   /* (r4) para voltar o lançamento como estava se o banco recusar (antes ele ficava com o que o modal mostrava até a
      próxima carga: com o índice, a lista mostrava duas contas ativas no mesmo pagamento) */
   const copiaAntes=JSON.parse(JSON.stringify(atual));
@@ -13620,7 +13863,7 @@ async function saveFinanceiro(){if(!guard())return;const desc=$('fin-desc').valu
   if(pend){
    const vid=vendaIdDoRotulo(o.cat);
    if(o.tipo==='Entrada'&&vid){const ja=finVisiveis().filter(x=>x.tipo==='Entrada'&&x.status!=='Cancelado'&&!(x.mescladoCom&&finAbsorvido(x))&&vendaIdDoFin(x)===vid);
-    if(ja.length&&confirm('Este pedido já tem '+(ja.length===1?'1 pagamento':ja.length+' pagamentos')+' no Financeiro ('+ja.map(x=>fmt(x.val)+(x.status==='Pago'?' recebido':' a receber')).join(', ')+'). Um lançamento novo contaria esse dinheiro duas vezes.\n\nGuardar o comprovante num desses pagamentos em vez de criar outro?')){
+    if(ja.length&&await perguntar('Este pedido já tem '+(ja.length===1?'1 pagamento':ja.length+' pagamentos')+' no Financeiro ('+ja.map(x=>fmt(x.val)+(x.status==='Pago'?' recebido':' a receber')).join(', ')+'). Um lançamento novo contaria esse dinheiro duas vezes.\n\nGuardar o comprovante num desses pagamentos em vez de criar outro?')){
      const v=vendaPorIdAgora(vid);escolherExistenteCompart(v?'V-'+pad(v.num):'');return;}}
    if(!await exigeConexao('salvar o lançamento com o comprovante','porque o arquivo vai direto para o servidor'))return;}
   const f2=comLigacaoFin(Object.assign({id:uid()},o),{origem:'manual',vendaId:vendaIdDoRotulo(o.cat)});
@@ -13662,17 +13905,17 @@ async function delFin(id){if(!guard())return;const f=DB.financeiro.find(x=>x.id=
  /* mesclados não se excluem direto: a linha do banco levaria junto o dinheiro do outro (que está cancelado), e o
     absorvido apagado deixaria o Separar sem ter o que devolver */
  if(finMesclou(f)){
-  if(confirm('A linha do banco de '+fmtD(f.data)+' ('+fmt(f.val)+') '+recebeuTxtFin(f)+'. Não dá para excluir direto: o dinheiro sumiria das contas.\n\n'+(ehRepasseFin(f)?'Desfazer o repasse agora (as vendas voltam a valer)?':'Separar os dois agora?')+' Depois, se ainda quiser, exclua ou cancele.'))await separarFin(id,{});
+  if(await perguntar('A linha do banco de '+fmtD(f.data)+' ('+fmt(f.val)+') '+recebeuTxtFin(f)+'. Não dá para excluir direto: o dinheiro sumiria das contas.\n\n'+(ehRepasseFin(f)?'Desfazer o repasse agora (as vendas voltam a valer)?':'Separar os dois agora?')+' Depois, se ainda quiser, exclua ou cancele.'))await separarFin(id,{});
   return;}
  if(finAbsorvido(f)){const w=DB.financeiro.find(x=>x.id===f.mescladoCom);
-  if(confirm('"'+f.desc+'" está '+(w&&ehRepasseFin(w)?'no repasse da maquininha':'mesclado na linha do banco')+(w?' "'+w.desc+'" de '+fmtD(w.data):'')+'. Não dá para excluir direto.\n\n'+(w&&ehRepasseFin(w)?'Desfazer o repasse agora (todas as vendas dele voltam a valer)?':'Separar os dois agora?'))&&w)await separarFin(w.id,{});
+  if(await perguntar('"'+f.desc+'" está '+(w&&ehRepasseFin(w)?'no repasse da maquininha':'mesclado na linha do banco')+(w?' "'+w.desc+'" de '+fmtD(w.data):'')+'. Não dá para excluir direto.\n\n'+(w&&ehRepasseFin(w)?'Desfazer o repasse agora (todas as vendas dele voltam a valer)?':'Separar os dois agora?'))&&w)await separarFin(w.id,{});
   return;}
  const lig=linhaPagDoFin(f),ehBancoF=FIN_LIGACAO_NO_BANCO&&origemConfFin(f)==='extrato';
  /* a lista própria do lançamento sai junto (a pergunta diz quantos); os comprovantes da linha do pedido ficam lá */
  const proprios=compDoFin(f),nComp=proprios.length,avisoComp=!nComp?'':'\n\n'+(nComp===1?'Ele tem 1 comprovante anexado'+(lig?' só nele':'')+': o arquivo sai junto.':'Ele tem '+nComp+' comprovantes anexados'+(lig?' só nele':'')+': os arquivos saem junto.');
  const txtLig=!lig?'':ehBancoF?'\n\nEla está ligada ao '+rotLinhaPagFin(lig)+': a linha do pedido fica “sem lançamento”.'
   :'\n\nEle é o '+rotLinhaPagFin(lig)+' ('+(PAG_LABELS[lig.p.forma]||lig.p.forma)+' · '+fmt(lig.p.valor)+'). A linha continua no pedido e passa a aparecer como “sem lançamento” (ele não volta sozinho). Os comprovantes ficam no pedido.';
- if(!confirm((ehBancoF
+ if(!await perguntar((ehBancoF
   ?'Excluir a linha do banco "'+f.desc+'" ('+fmtD(f.data)+', '+fmt(f.val)+')?\n\nSe ela é o mesmo dinheiro de um lançamento seu, não exclua: use Mesclar em Conferir com o banco (o banco manda). Excluída, ela sai do "No banco", e o ajuste do saldo fica travado enquanto o extrato guardado a trouxer.'
   :'Excluir lançamento "'+f.desc+'"?')+txtLig+avisoComp))return;
  /* com comprovante, excluir precisa de internet: os arquivos saem do Storage depois que o lançamento sai do banco, e
@@ -13967,7 +14210,7 @@ async function excluirItemComp(it,chave,nota){
  if(COMP_OCUPADO.has(chave)){toast('Aguarde terminar o envio anterior.','info');return;}
  if(it.donos.some(d=>d.tipo==='linha'&&pedidoSendoSalvo(d.vid))){toast(AVISO_SALVANDO_COMP,'info',6000);return;}
  const outro=arquivoEmUso(it.path,it.donos);
- if(!confirm(outro?'Tirar o comprovante "'+it.nome+'"?\n\nO arquivo continua guardado, porque '+outro+' também o usa.'+(nota?'\n\n'+nota:'')
+ if(!await perguntar(outro?'Tirar o comprovante "'+it.nome+'"?\n\nO arquivo continua guardado, porque '+outro+' também o usa.'+(nota?'\n\n'+nota:'')
   :'Excluir o comprovante "'+it.nome+'"?'+(nota?'\n\n'+nota:'')))return;
  COMP_OCUPADO.set(chave,'Excluindo...');pintarCompFinAbertos();pintarComprovantes();
  try{
@@ -14775,11 +15018,11 @@ async function mesclarTodosSemDuvida(ids){if(!guard())return;
  if(parou){toast('Sem conexão com o servidor: '+feitos+'. Os outros '+(parou+falhas)+' ficam para quando o sinal voltar (veja o aviso acima): abra Conferir com o banco de novo e confira.','error',12000);return;}
  toast((ok?(ok===1?'1 par mesclado.':ok+' pares mesclados.'):'Nenhum par mesclado.')+(falhas?' '+falhas+' não foi(ram): veja os avisos e confira de novo.':''),falhas?'error':'success',8000);}
 /* as perguntas ficam fora das funções travadas (um confirm aberto não pode segurar a trava) */
-function pedirMesclarTodosFin(){const sd=sugestoesFinAgora().semDuvida;if(!sd.length)return;
+async function pedirMesclarTodosFin(){const sd=sugestoesFinAgora().semDuvida;if(!sd.length)return;
  const tela=semDuvidaNaTelaFin(sd),n=tela.length,resto=sd.length-n;
  if(!n){toast('Os pares mudaram desde que a lista foi montada. Confira de novo.','info');renderFinanceiro();return;}
  /* cada lançamento seu (Pago) deixa de contar no Recebido/Pago; o Saldo Atual (só o banco, desde 04/11) não muda */
- if(!confirm((n===1?'Mesclar este par sem dúvida?':'Mesclar estes '+n+' pares sem dúvida?')+'\n\nEm cada um fica a linha do banco, com o nome e o pedido do seu lançamento, e o seu deixa de contar (a linha do banco já conta esse dinheiro). O Saldo Atual não muda: ele já é o dinheiro do banco.'
+ if(!await perguntar((n===1?'Mesclar este par sem dúvida?':'Mesclar estes '+n+' pares sem dúvida?')+'\n\nEm cada um fica a linha do banco, com o nome e o pedido do seu lançamento, e o seu deixa de contar (a linha do banco já conta esse dinheiro). O Saldo Atual não muda: ele já é o dinheiro do banco.'
   +'\n\nSe algum destes foi pago em dinheiro, no cartão de crédito ou por outra conta, ele não é o mesmo dinheiro: toque em "Não é o mesmo" nele antes.'
   +'\n\nDá para desfazer um a um com Separar.'
   +(resto>0?'\n\nOs outros '+resto+' aparecem depois, para você conferir antes.':'')))return;
@@ -14787,10 +15030,10 @@ function pedirMesclarTodosFin(){const sd=sugestoesFinAgora().semDuvida;if(!sd.le
 /* o par em uma linha, para as perguntas */
 const linhaBancoTxtFin=w=>fmtD(w.data)+' · '+(w.tipo==='Entrada'?'+':'−')+' '+fmt(w.val)+' · '+String(w.descBanco||w.desc||'');
 const linhaSeuTxtFin=l=>'"'+l.desc+'" ('+fmtD(l.data)+', '+l.status+')';
-function pedirMesclarFin(btn){const c=btn.closest('.cb-par');if(!c)return;
+async function pedirMesclarFin(btn){const c=btn.closest('.cb-par');if(!c)return;
  const wId=c.dataset.w,lId=c.dataset.l,tipo=c.dataset.tipo;
  const w=DB.financeiro.find(f=>f.id===wId),l=DB.financeiro.find(f=>f.id===lId);if(!w||!l)return;
- if(tipo==='an'&&!confirm('Inverter este caso antigo?\n\nA linha do banco de '+fmtD(w.data)+' ('+fmt(w.val)+') volta a valer, com o nome "'+l.desc+'", e o seu lançamento fica mesclado nela. Dá para desfazer com Separar.'))return;
+ if(tipo==='an'&&!await perguntar('Inverter este caso antigo?\n\nA linha do banco de '+fmtD(w.data)+' ('+fmt(w.val)+') volta a valer, com o nome "'+l.desc+'", e o seu lançamento fica mesclado nela. Dá para desfazer com Separar.'))return;
  /* em Confira sempre pergunta, com o que pede atenção e os outros lançamentos que podem ser desta linha do banco */
  if(tipo==='cf'){const s=sugestoesFinAgora(),it=s.confira.find(x=>x.l.id===lId);
   const escolhido=!!it&&it.w.id!==wId;
@@ -14799,26 +15042,26 @@ function pedirMesclarFin(btn){const c=btn.closest('.cb-par');if(!c)return;
   /* a conta pendente sempre avisa (mesclada, ela deixa de estar a receber ou a pagar) */
   if(l.status==='Pendente'&&!alertas.includes(MOTIVO_PENDENTE_FIN))alertas.unshift(MOTIVO_PENDENTE_FIN);
   const outros=((s.porBanco||{})[wId]||[]).filter(id=>id!==lId).map(id=>DB.financeiro.find(f=>f.id===id)).filter(Boolean);
-  if(!confirm('Mesclar estes dois?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)
+  if(!await perguntar('Mesclar estes dois?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)
    +(alertas.length?'\n\nAtenção: '+alertas.join(' · '):'')
    +(outros.length?'\n\nEsta linha do banco também pode ser de: '+outros.map(linhaSeuTxtFin).join('; ')+'.':'')
    +(l.status==='Pendente'?'\n\nA conta "'+l.desc+'" está pendente: mesclando, ela passa a contar como paga por esta linha do banco e sai do "'+(l.tipo==='Entrada'?'a receber':'a pagar')+'".':'')
    +'\n\nFica a linha do banco, com o seu nome; o seu sai das listas e das contas. Separar desfaz.'))return;}
  return depoisDestravarFin(()=>mesclarFin(wId,lId,{antigo:tipo==='an',sd:tipo==='sd',visto:tipo==='cf'?{l:l.status,w:w.status}:null}));}
-function naoEhOMesmoFin(btn){const c=btn.closest('.cb-par');if(!c)return;
+async function naoEhOMesmoFin(btn){const c=btn.closest('.cb-par');if(!c)return;
  const w=DB.financeiro.find(f=>f.id===c.dataset.w),l=DB.financeiro.find(f=>f.id===c.dataset.l);if(!w||!l)return;
- if(!confirm('Não é o mesmo dinheiro?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)+'\n\nEstes dois não serão sugeridos de novo (o aviso seguinte tem Desfazer).'))return;
+ if(!await perguntar('Não é o mesmo dinheiro?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)+'\n\nEstes dois não serão sugeridos de novo (o aviso seguinte tem Desfazer).',{sim:'Não é o mesmo'}))return;
  return naoJuntarFin(w.id,l.id);}
-function pedirSepararFin(wId){const w=DB.financeiro.find(f=>f.id===wId);if(!w||!finMesclou(w))return;
+async function pedirSepararFin(wId){const w=DB.financeiro.find(f=>f.id===wId);if(!w||!finMesclou(w))return;
  /* o repasse volta inteiro: a linha do banco como era e cada venda com o status que tinha */
  if(ehRepasseFin(w)){const n=w.mesclagem.de.length;
-  if(!confirm('Desfazer o repasse de '+fmtD(w.data)+' ('+fmt(w.val)+')?\n\n'+(n===1?'A venda volta':'As '+n+' vendas voltam')+' a valer como eram ("'+nomesAbsorvidosFin(w)+'"), e a linha do banco volta a ser só a do banco, sem a taxa.'))return;
+  if(!await perguntar('Desfazer o repasse de '+fmtD(w.data)+' ('+fmt(w.val)+')?\n\n'+(n===1?'A venda volta':'As '+n+' vendas voltam')+' a valer como eram ("'+nomesAbsorvidosFin(w)+'"), e a linha do banco volta a ser só a do banco, sem a taxa.'))return;
   return depoisDestravarFin(()=>separarFin(wId,{}));}
- if(!confirm('Separar "'+nomesAbsorvidosFin(w)+'" da linha do banco de '+fmtD(w.data)+' ('+fmt(w.val)+')?\n\nOs dois voltam a ser lançamentos separados, como eram antes de mesclar.'))return;
- const naoSugerir=confirm('Não sugerir de novo?\n\nOK: estes dois não aparecem mais em Conferir com o banco.\nCancelar: podem ser sugeridos de novo.');
+ if(!await perguntar('Separar "'+nomesAbsorvidosFin(w)+'" da linha do banco de '+fmtD(w.data)+' ('+fmt(w.val)+')?\n\nOs dois voltam a ser lançamentos separados, como eram antes de mesclar.'))return;
+ const naoSugerir=await perguntar('Não sugerir de novo?\n\nOK: estes dois não aparecem mais em Conferir com o banco.\nCancelar: podem ser sugeridos de novo.');
  return depoisDestravarFin(()=>separarFin(wId,{naoSugerir}));}
-function pedirRestaurarFin(lId){const l=DB.financeiro.find(f=>f.id===lId);if(!l||!finOrfao(l))return;
- if(!confirm('Restaurar "'+l.desc+'" ('+fmtD(l.data)+', '+fmt(l.val)+')?\n\nEle ficou escondido como mesclado, mas a linha do banco não o guarda. Ele volta a valer como '+statusRestaurarFin(l)+'. Se for o mesmo dinheiro de uma linha do banco, aparece de novo aqui para mesclar.'))return;
+async function pedirRestaurarFin(lId){const l=DB.financeiro.find(f=>f.id===lId);if(!l||!finOrfao(l))return;
+ if(!await perguntar('Restaurar "'+l.desc+'" ('+fmtD(l.data)+', '+fmt(l.val)+')?\n\nEle ficou escondido como mesclado, mas a linha do banco não o guarda. Ele volta a valer como '+statusRestaurarFin(l)+'. Se for o mesmo dinheiro de uma linha do banco, aparece de novo aqui para mesclar.'))return;
  return restaurarOrfaoFin(lId);}
 /* trocar a linha do banco no seletor redesenha a aba com as sugestões e a conferência do saldo calculadas uma vez */
 function escolherBancoFin(lId,wId){FIN_ESCOLHA[lId]=wId;
@@ -14972,8 +15215,8 @@ async function ajustarSaldoBancoFin(opc){opc=opc||{};if(!guard())return false;
  renderFinanceiro();
  if(!opc.auto)toast('Saldo ajustado. No banco: '+fmt(saldoNoBancoFin(c2.ref,c2.conta))+'.','success',6000);
  return {valor:Number(c2.s.valor),ref:c2.ref,conta:c2.conta,cautela:c2.cautela};}
-function pedirAjusteSaldoBancoFin(){const c=conferirSaldoBancoFin();if(!c||!c.pode)return;
- if(!confirm('Ajustar o saldo?\n\nO saldo inicial passa de '+fmt(Number(DB.config.cf.saldoInicial)||0)+' para '+fmt(c.novoSaldoInicial)+', e o "No banco" fica igual ao que o banco informou ('+fmt(c.s.valor)+' em '+fmtD(c.ref)+'). Nenhum lançamento é criado ou apagado, e dá para desfazer.'
+async function pedirAjusteSaldoBancoFin(){const c=conferirSaldoBancoFin();if(!c||!c.pode)return;
+ if(!await perguntar('Ajustar o saldo?\n\nO saldo inicial passa de '+fmt(Number(DB.config.cf.saldoInicial)||0)+' para '+fmt(c.novoSaldoInicial)+', e o "No banco" fica igual ao que o banco informou ('+fmt(c.s.valor)+' em '+fmtD(c.ref)+'). Nenhum lançamento é criado ou apagado, e dá para desfazer.'
   +(c.cautela.n?'\n\nAtenção: '+textoCautelaAjusteFin(c.cautela):'')))return;
  return ajustarSaldoBancoFin();}
 /* ----- o ajuste automático do saldo -----
@@ -15301,8 +15544,8 @@ function prepararAvisoBancoFin(f){const banco=!!f&&origemConfFin(f)==='extrato';
  if(banco&&FIN_LIGACAO_NO_BANCO&&canEdit()&&bancoParaRepasseFin(f))h+='<div class="fba-linha"><span>💳 É o repasse da maquininha (uma ou mais vendas num depósito só)?</span><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal(\'modal-financeiro\');abrirJuntarRepasseFin(\''+f.id+'\')">Juntar vendas (repasse)</button></div>';
  if(f.descBanco&&String(f.descBanco).trim()!==String(f.desc||'').trim())h+='<div style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">Texto do banco: <span class="mono">'+esc(f.descBanco)+'</span></div>';
  av.innerHTML=h;av.style.display='';}
-function destravarBancoFin(){
- if(!confirm('Data, valor e tipo desta linha vieram do extrato do banco. Mudar faz o ERP deixar de bater com o banco.\n\nEditar mesmo assim?'))return;
+async function destravarBancoFin(){
+ if(!await perguntar('Data, valor e tipo desta linha vieram do extrato do banco. Mudar faz o ERP deixar de bater com o banco.\n\nEditar mesmo assim?'))return;
  ['fin-tipo','fin-data','fin-val'].forEach(id=>{const el=$(id);if(el)el.disabled=false;});
  const t=document.querySelector('#fin-banco-aviso .fba-trava');if(t)t.innerHTML='<span>🔓 Liberado: confira antes de salvar.</span>';}
 
@@ -15573,13 +15816,13 @@ function resumoRepasseFin(){const st=REPASSE_ABERTO,el=$('repasse-resumo');if(!s
  if(pend)h+='<div class="rp-dica">'+(pend===1?'1 marcada está a receber: juntando, ela passa':pend+' marcadas estão a receber: juntando, elas passam')+' a contar como recebida'+(pend===1?'':'s')+' por este repasse.</div>';
  el.innerHTML=h;}
 /* o botão Juntar: as perguntas ficam fora da função travada (um confirm aberto não pode segurar a trava) */
-function pedirJuntarRepasseFin(){const st=REPASSE_ABERTO;if(!st)return;
+async function pedirJuntarRepasseFin(){const st=REPASSE_ABERTO;if(!st)return;
  const w=DB.financeiro.find(f=>f.id===st.wId);if(!w)return;
  const ls=vendasMarcadasRepasseFin();
  if(!ls.length){toast('Marque ao menos uma venda deste repasse.','info',5000);return;}
  const c=contaRepasseFin(w,ls);
  if(c.taxaC<0){toast('Não juntado: o repasse é maior que as vendas escolhidas: falta escolher venda (faltam '+fmt(-c.taxa)+').','error',8000);return;}
- if(c.taxaC>0.2*c.brutoC&&!confirm('A taxa fica em '+fmt(c.taxa)+' ('+fmtN(c.pct,1)+'% das vendas marcadas), mais do que a maquininha costuma cobrar.\n\nVendas marcadas: '+fmt(c.bruto)+'\nRepasse (caiu no banco): '+fmt(w.val)+'\n\nConfira se marcou só as vendas deste repasse. Juntar mesmo assim?'))return;
+ if(c.taxaC>0.2*c.brutoC&&!await perguntar('A taxa fica em '+fmt(c.taxa)+' ('+fmtN(c.pct,1)+'% das vendas marcadas), mais do que a maquininha costuma cobrar.\n\nVendas marcadas: '+fmt(c.bruto)+'\nRepasse (caiu no banco): '+fmt(w.val)+'\n\nConfira se marcou só as vendas deste repasse. Juntar mesmo assim?'))return;
  const visto={w:Number(w.val),ls:{}};ls.forEach(l=>{visto.ls[l.id]={st:l.status,val:Number(l.val)};});
  return juntarRepasseFin(w.id,ls.map(l=>l.id),{visto});}
 /* a seção Repasses da maquininha mostra só a linha do banco que tem ao menos uma venda de cartão ou de maquininha no
@@ -15823,7 +16066,7 @@ function ccLembradoComp(nome,tipo){const n=semAcento(nome);if(n.length<4)return 
 /* "Já está no Financeiro?": a lista dos lançamentos que existem (o pagamento de um pedido, por exemplo) */
 function escolherExistenteCompart(busca){FIN_COMP_PENDENTE=null;closeModal('modal-financeiro');abrirCompart(busca);}
 async function descartarDoFormCompart(){if(!COMPART.itens.length)return;
- if(!confirm('Descartar o comprovante recebido? O lançamento continua aberto, sem ele.'))return;
+ if(!await perguntar('Descartar o comprovante recebido? O lançamento continua aberto, sem ele.'))return;
  await apagarCompartilhados(COMPART.itens.map(x=>x.chave));COMPART.itens=[];FIN_COMP_PENDENTE=null;
  $('mf-title').textContent='Novo Lançamento';prepararCompModalFin('');toast('Comprovante descartado.','info');}
 /* a área Comprovantes do modal do lançamento novo, com os arquivos esperando o Salvar */
@@ -15848,7 +16091,7 @@ function abrirCompart(busca){
 function fecharCompart(){if(COMPART.gravando)return;closeModal('modal-compart');}
 async function descartarCompart(){if(COMPART.gravando)return;
  const n=COMPART.itens.length;
- if(!confirm(n>1?'Descartar os '+n+' arquivos recebidos? Eles não ficam guardados no ERP.':'Descartar o comprovante recebido? Ele não fica guardado no ERP.'))return;
+ if(!await perguntar(n>1?'Descartar os '+n+' arquivos recebidos? Eles não ficam guardados no ERP.':'Descartar o comprovante recebido? Ele não fica guardado no ERP.'))return;
  await apagarCompartilhados(COMPART.itens.map(x=>x.chave));COMPART.itens=[];closeModal('modal-compart');toast('Comprovante descartado.','info');}
 function tipoCompart(t){COMPART.tipo=t;document.querySelectorAll('#cpt-tipo .per-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));pintarListaCompart();}
 /* sem acento e em minúsculas, para a busca */
@@ -15878,7 +16121,7 @@ function pintarListaCompart(){const el=$('cpt-lista');if(!el)return;
 async function escolherCompart(id){if(COMPART.gravando||!guard())return;
  const x=DB.financeiro.find(y=>y.id===id);if(!x||!COMPART.itens.length)return;
  const n=COMPART.itens.length;
- if(!confirm('Guardar '+(n>1?'os '+n+' arquivos':'o comprovante')+' em:\n\n"'+(x.desc||'Lançamento sem descrição')+'"\n'+fmt(x.val)+' · '+fmtD(x.data)+'?'))return;
+ if(!await perguntar('Guardar '+(n>1?'os '+n+' arquivos':'o comprovante')+' em:\n\n"'+(x.desc||'Lançamento sem descrição')+'"\n'+fmt(x.val)+' · '+fmtD(x.data)+'?'))return;
  COMPART.gravando=true;document.querySelectorAll('#cpt-lista .cpt-item').forEach(b=>b.disabled=true);
  let ok=false;
  try{ok=await anexarCompFin(id,COMPART.itens.map(i=>i.file));}
@@ -15915,12 +16158,12 @@ function blocoTrazerFin(c){if(!c||!FIN_LIGACAO_NO_BANCO)return '';
     +'<span class="rp-val'+(ent?'':' sai')+'">'+(ent?'+ ':'− ')+fmt(t.val)+'</span></label>';}).join('')+'</div>'
   +(pode?'<div class="cb-acoes"><button type="button" class="btn btn-primary" onclick="pedirTrazerFin()">Trazer para o ERP</button></div>':'')+'</div>';}
 function marcarTrazerFin(){document.querySelectorAll('#fin-conferir-corpo .tz-chk').forEach(c=>{const lb=c.closest('.rp-item');if(lb)lb.classList.toggle('marcado',c.checked);});}
-function pedirTrazerFin(){const chaves=[...document.querySelectorAll('#fin-conferir-corpo .tz-chk')].filter(c=>c.checked&&!c.disabled).map(c=>c.value);
+async function pedirTrazerFin(){const chaves=[...document.querySelectorAll('#fin-conferir-corpo .tz-chk')].filter(c=>c.checked&&!c.disabled).map(c=>c.value);
  if(!chaves.length){toast('Marque ao menos uma linha do extrato.','info',5000);return;}
  const ts=faltandoGuardadasFin(DB.config.saldoBancoOfx).filter(t=>chaves.includes(chaveFaltaFin(t)));
  if(!ts.length){renderFinanceiro();return;}
  const soma=ts.reduce((a,t)=>a+(t.tipo==='Entrada'?1:-1)*Number(t.val),0);
- if(!confirm((ts.length===1?'Trazer esta linha do extrato para o ERP?':'Trazer estas '+ts.length+' linhas do extrato para o ERP?')+'\n\n'
+ if(!await perguntar((ts.length===1?'Trazer esta linha do extrato para o ERP?':'Trazer estas '+ts.length+' linhas do extrato para o ERP?')+'\n\n'
   +ts.map(t=>fmtD(t.data)+' · '+(t.tipo==='Entrada'?'+':'−')+' '+fmt(t.val)+' · '+String(t.desc||'').slice(0,50)).join('\n')
   +'\n\nCada uma entra como linha do banco (paga), igual à importação do extrato: o "No banco" muda em '+(soma>=0?'+':'−')+fmt(Math.abs(soma))+'. Se alguma for o mesmo dinheiro de um lançamento seu, ela aparece em Conferir com o banco para mesclar.'))return;
  return depoisDestravarFin(()=>trazerParaErpFin(chaves));}
@@ -16110,7 +16353,7 @@ async function saveComissionado(){if(!guard())return;
  if(!await gravarComissionados(id?'editar':'criar',nome)){if(id&&antes)Object.assign(lista.find(x=>x.id===id),antes);else lista.pop();return;}
  closeModal('modal-comissoes');toast('Cadastro salvo!','success');}
 async function delComissionado(id){if(!guard())return;const lista=listaComissionados();const c=lista.find(x=>x.id===id);if(!c)return;
- if(!confirm('Excluir "'+c.nome+'" do cadastro de comissões?\n\nOs orçamentos já feitos não mudam.'))return;
+ if(!await perguntar('Excluir "'+c.nome+'" do cadastro de comissões?\n\nOs orçamentos já feitos não mudam.'))return;
  const idx=lista.indexOf(c);lista.splice(idx,1);
  if(!await gravarComissionados('excluir',c.nome)){lista.splice(idx,0,c);return;}
  toast('Cadastro excluído.','info');}
@@ -16175,7 +16418,7 @@ async function saveServico(){if(!guard())return;
     prestador e valor puxados do cadastro que acabou de ser feito */
  if(SERVICO_RAPIDO_ORC&&!id){SERVICO_RAPIDO_ORC=false;usarServicoNoOrcamento(lista[lista.length-1].id);}}
 async function delServico(id){if(!guard())return;const lista=listaServicos();const sv=lista.find(x=>x.id===id);if(!sv)return;
- if(!confirm('Excluir o serviço "'+sv.nome+'"?\n\nOs orçamentos já feitos não mudam.'))return;
+ if(!await perguntar('Excluir o serviço "'+sv.nome+'"?\n\nOs orçamentos já feitos não mudam.'))return;
  const idx=lista.indexOf(sv);lista.splice(idx,1);
  if(!await gravarServicos('excluir',sv.nome)){lista.splice(idx,0,sv);return;}
  toast('Serviço excluído.','info');}
@@ -16188,7 +16431,7 @@ function openFornecedor(){FORNECEDOR_RAPIDO_SERVICO=false;['for-id','for-nome','
 function editFornecedor(id){if(!guard())return;FORNECEDOR_RAPIDO_SERVICO=false;const f=DB.fornecedores.find(x=>x.id===id);if(!f)return;
  $('for-id').value=f.id;$('for-nome').value=f.nome;$('for-cnpj').value=f.cnpj||'';$('for-tel').value=f.tel||'';pintarDicaTel($('for-tel'));$('for-email').value=f.email||'';$('for-cidade').value=f.cidade||'';$('for-status').value=f.status;$('mfor-title').textContent='Editar Fornecedor';openModal('modal-fornecedores');}
 async function saveFornecedor(){if(!guard())return;const nome=$('for-nome').value.trim();if(!nome){toast('Informe a razão social.','error');return;}
- const telAviso=avisoTel($('for-tel'));if(telAviso&&!confirm(telAviso+'\n\nSalvar assim mesmo?'))return;
+ const telAviso=avisoTel($('for-tel'));if(telAviso&&!await perguntar(telAviso+'\n\nSalvar assim mesmo?'))return;
  const id=$('for-id').value;const o={nome,cnpj:$('for-cnpj').value.trim(),tel:telDoForm($('for-tel')),email:$('for-email').value.trim(),cidade:$('for-cidade').value.trim(),status:$('for-status').value};
  const registro=id?Object.assign({id},o):Object.assign({id:uid()},o);
  const {error}=await supa.from('fornecedores').upsert(registro);
@@ -16198,10 +16441,10 @@ async function saveFornecedor(){if(!guard())return;const nome=$('for-nome').valu
  syncSheets('fornecedores','upsert',registro);
  if(FORNECEDOR_RAPIDO_SERVICO&&!id){FORNECEDOR_RAPIDO_SERVICO=false;closeModal('modal-fornecedores');toast('Fornecedor salvo!','success');voltarAoServico(registro.id);return;}
  closeModal('modal-fornecedores');toast('Fornecedor salvo!','success');}
-async function delFornecedor(id){if(!guard())return;const f=DB.fornecedores.find(x=>x.id===id);if(!confirm('Excluir fornecedor "'+f.nome+'"?'))return;
- const {error}=await supa.from('fornecedores').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.fornecedores=DB.fornecedores.filter(x=>x.id!==id);commit('excluir','Fornecedores',f.nome);syncSheets('fornecedores','delete',{id});toast('Fornecedor excluído.','info');}
+function delFornecedor(id){if(!guard())return;const f=DB.fornecedores.find(x=>x.id===id);if(!f)return;
+ excluirComDesfazer('fornecedores',id,'Fornecedor "'+f.nome+'" excluído.',async()=>{
+  const {error}=await supa.from('fornecedores').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Fornecedores',f.nome);syncSheets('fornecedores','delete',{id});});}
 function compraParaSupabase(c){const r={id:c.id,for_id:c.forId||null,data:c.data||null,total:c.total||0,status:c.status||null,obs:c.obs||null,lancado:!!c.lancado};if(c.num!==undefined&&c.num!==null)r.num=c.num;return r;}
 function compraDeSupabase(row){return{id:row.id,num:row.num,forId:row.for_id,data:row.data,total:row.total,status:row.status,obs:row.obs||'',lancado:row.lancado};}
 async function carregarComprasSupabase(){
@@ -16272,10 +16515,10 @@ async function saveCompra(){if(!guard())return;const forId=$('cmp-for').value;if
   DB.compras.unshift(c);commit('criar','Compras','OC-'+pad(c.num));syncSheets('compras','upsert',c);
  }
  closeModal('modal-compras');toast('Ordem de compra salva!','success');}
-async function delCompra(id){if(!guard())return;const c=DB.compras.find(x=>x.id===id);if(!confirm('Excluir OC-'+pad(c.num)+'?'))return;
- const {error}=await supa.from('compras').delete().eq('id',id);
- if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
- DB.compras=DB.compras.filter(x=>x.id!==id);commit('excluir','Compras','OC-'+pad(c.num));syncSheets('compras','delete',{id});toast('Ordem excluída.','info');}
+function delCompra(id){if(!guard())return;const c=DB.compras.find(x=>x.id===id);if(!c)return;
+ excluirComDesfazer('compras',id,'OC-'+pad(c.num)+' excluída.',async()=>{
+  const {error}=await supa.from('compras').delete().eq('id',id);if(error)throw error;
+  commit('excluir','Compras','OC-'+pad(c.num));syncSheets('compras','delete',{id});});}
 
 /* ================= RELATÓRIOS ================= */
 function renderRelatorios(){syncPerBar('rel-per',REL);
@@ -16443,7 +16686,7 @@ async function setNivelUsuario(id,nivel){
  if(antes===nivel)return;
  const admins=DB.usuarios.filter(x=>nivelDe(x)==='Administrador'&&x.status==='Ativo');
  if(antes==='Administrador'&&admins.length===1&&nivel!=='Administrador'){toast('Não é possível rebaixar o último administrador.','error');renderUsuarios();return;}
- if(u.id===USER.id&&nivel!=='Administrador'&&!confirm('Você está mudando o seu próprio nível para '+nivel+'. Vai perder o acesso a Usuários e Configurações. Continuar?')){renderUsuarios();return;}
+ if(u.id===USER.id&&nivel!=='Administrador'&&!await perguntar('Você está mudando o seu próprio nível para '+nivel+'. Vai perder o acesso a Usuários e Configurações. Continuar?')){renderUsuarios();return;}
  u.perfil=nivel;
  if(!await salvarUsuarioSupabase(u)){u.perfil=antes;renderUsuarios();return;}
  commit('editar','Usuários',u.login+' — nível '+antes+' -> '+nivel);
@@ -16554,7 +16797,7 @@ async function recFinalizar(){
  closeModal('modal-rec-senha');toast('Senha redefinida! Faça login com a nova senha.','success');}
 async function delUsuario(id){if(!isAdmin())return;const u=DB.usuarios.find(x=>x.id===id);
  if(u.id===USER.id){toast('Você não pode excluir seu próprio usuário.','error');return;}
- if(!confirm('Excluir usuário "'+u.login+'"?'))return;
+ if(!await perguntar('Excluir usuário "'+u.login+'"?'))return;
  const {error}=await supa.from('usuarios').delete().eq('id',id);
  if(error){toast('Erro ao excluir no Supabase: '+error.message,'error');return;}
  DB.usuarios=DB.usuarios.filter(x=>x.id!==id);commit('excluir','Usuários',u.login);
@@ -16563,7 +16806,7 @@ async function delUsuario(id){if(!isAdmin())return;const u=DB.usuarios.find(x=>x
 /* ================= HISTÓRICO & CONFIG ================= */
 function renderHistorico(){$('tb-historico').innerHTML=DB.historico.slice(0,200).map(h=>'<tr><td class="mono" style="font-size:var(--t-mini,11px)">'+esc(h.dt)+'</td><td>'+esc(h.user)+'</td><td class="hist-action-'+h.acao+'" style="font-weight:700;text-transform:capitalize">'+h.acao+'</td><td>'+esc(h.modulo)+'</td><td style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">'+esc(h.detalhe)+'</td></tr>').join('')||emptyRow(5,'Sem registros');}
 async function clearHistorico(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
- if(!confirm('Limpar todo o histórico?'))return;
+ if(!await perguntar('Limpar todo o histórico?'))return;
  const {error}=await supa.from('historico').delete().gte('id',0);
  if(error){toast('Erro ao limpar histórico no Supabase: '+error.message,'error');return;}
  DB.historico=[];saveDB();renderHistorico();toast('Histórico limpo.','info');}
@@ -18216,6 +18459,19 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
+  o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
+  Promise (folha que sobe de baixo no celular, caixa no meio no computador;
+  1º parágrafo = título; sem "sim", o botão leva o verbo da pergunta). Quem
+  pergunta precisa de await, logo é async; a trava de gravação só mostra
+  "Salvando..." depois da resposta. R17 — cliente, produto, madeira, entrega,
+  máquina, fornecedor e compra saem sem pergunta, com "Desfazer" por 8 s
+  (excluirComDesfazer; o banco só é apagado no fim do prazo ou ao sair do
+  app). R16 — emojis de ação viram ícones de traço (ICONES/EMO_ICONE) na hora
+  de desenhar, por um MutationObserver: código novo pode seguir com o emoji.
+  R13 — no celular cada .pc-acoes mostra um botão e "⋮ Mais" (folha com as
+  ações com nome; Excluir por último). R19 — no celular o topo é uma linha
+  (☰, título, lupa, olho, + Novo); a lupa abre a busca no lugar da linha.
 - Auditoria do celular, lote 1 (28/11/2026): R24 — no celular o PDF pronto
   abre "PDF pronto" com Compartilhar (navigator.share com o arquivo: WhatsApp,
   e-mail...) e Baixar (entregarPdf; no computador baixa como sempre; o
@@ -19681,7 +19937,7 @@ async function restaurarBackupJson(ev){
  if(temComp&&!FIN_COMP_CONFERIDA)await verificarColunaCompFin();
  if(temComp&&!FIN_COMP_CONFERIDA){toast('Sem conexão para conferir o banco antes de restaurar (os comprovantes dos lançamentos do Financeiro). Nada foi gravado: tente de novo quando o sinal voltar.','error',10000);return;}
  const semColunaComp=temComp&&!FIN_COMP_NO_BANCO;
- if(!confirm('RESTAURAR BACKUP\n\nArquivo gerado em '+quando+(forma.cru?' (backup automático diário)':'')+'\n\nSerão gravados '+totalRegistros+' registro(s):\n'+resumo
+ if(!await perguntar('RESTAURAR BACKUP\n\nArquivo gerado em '+quando+(forma.cru?' (backup automático diário)':'')+'\n\nSerão gravados '+totalRegistros+' registro(s):\n'+resumo
   +'\n\nMais as configurações (custos fixos, markup, mão de obra, fichas de preço, serviços).'
   +(semColunasOrigem?'\n\nATENÇÃO: o banco ainda não tem as colunas de origem do Financeiro. Os lançamentos voltam, mas a origem (Banco, Pedido, Manual...) e as ligações com pedido e extrato ficam de fora. Para restaurá-las também, cancele, rode antes o supabase/migracao-financeiro-origem.sql e restaure de novo.':'')
   +(semColunaComp?'\n\nATENÇÃO: o banco ainda não tem a coluna de comprovantes do Financeiro. Os lançamentos voltam sem a lista própria dos comprovantes (os arquivos continuam guardados; os dos pagamentos dos pedidos voltam com o pedido). Para restaurá-la também, cancele, rode antes o supabase/migracao-financeiro-comprovantes.sql e restaure de novo.':'')
@@ -19738,14 +19994,14 @@ async function restaurarBackupJson(ev){
  if(erros.length){toast('Restaurado em parte: '+gravados+' registro(s). Problemas: '+erros.join(' · '),'error',12000);}
  else{commit('criar','Configurações','Backup restaurado ('+gravados+' registros, arquivo de '+quando+')');
   toast('Backup restaurado: '+gravados+' registro(s) gravados. Confira os módulos antes de seguir.','success',10000);}}
-function confirmReset(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
- if(!confirm('⚠️ ATENÇÃO: todos os dados serão apagados. Continuar?'))return;
- if(!confirm('Tem certeza? Esta ação não pode ser desfeita. Exporte um backup antes!'))return;
+async function confirmReset(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
+ if(!await perguntar('⚠️ ATENÇÃO: todos os dados serão apagados. Continuar?',{sim:'Apagar tudo',perigo:true}))return;
+ if(!await perguntar('Tem certeza? Esta ação não pode ser desfeita. Exporte um backup antes!',{sim:'Apagar tudo',perigo:true}))return;
  localStorage.removeItem(DKEY);localStorage.removeItem(SKEY);location.reload();}
 
 /* ================= DADOS DEMO ================= */
-function loadDemoData(){if(!guard())return;
- if(!confirm('Carregar dados de demonstração? Os dados atuais (exceto usuários e configurações) serão substituídos.'))return;
+async function loadDemoData(){if(!guard())return;
+ if(!await perguntar('Carregar dados de demonstração? Os dados atuais (exceto usuários e configurações) serão substituídos.'))return;
  const d=o=>addDays(today(),o);
  const db=defaultDB();db.usuarios=DB.usuarios;db.config=DB.config;
  db.clientes=[
@@ -19818,13 +20074,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.1';
+const APP_VERSAO='2026-11-29.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=384;
+const APP_ATUALIZACAO=385;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

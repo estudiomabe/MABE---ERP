@@ -701,6 +701,19 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
+  o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
+  Promise (folha que sobe de baixo no celular, caixa no meio no computador;
+  1º parágrafo = título; sem "sim", o botão leva o verbo da pergunta). Quem
+  pergunta precisa de await, logo é async; a trava de gravação só mostra
+  "Salvando..." depois da resposta. R17 — cliente, produto, madeira, entrega,
+  máquina, fornecedor e compra saem sem pergunta, com "Desfazer" por 8 s
+  (excluirComDesfazer; o banco só é apagado no fim do prazo ou ao sair do
+  app). R16 — emojis de ação viram ícones de traço (ICONES/EMO_ICONE) na hora
+  de desenhar, por um MutationObserver: código novo pode seguir com o emoji.
+  R13 — no celular cada .pc-acoes mostra um botão e "⋮ Mais" (folha com as
+  ações com nome; Excluir por último). R19 — no celular o topo é uma linha
+  (☰, título, lupa, olho, + Novo); a lupa abre a busca no lugar da linha.
 - Auditoria do celular, lote 1 (28/11/2026): R24 — no celular o PDF pronto
   abre "PDF pronto" com Compartilhar (navigator.share com o arquivo: WhatsApp,
   e-mail...) e Baixar (entregarPdf; no computador baixa como sempre; o
