@@ -730,6 +730,11 @@ e não numera nada.
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
   real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
   (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
+  Dentro do pedido, no quadro de horas, o mesmo comparativo
+  (comparativoCustoFixo), embaixo do de mão de obra. E, logo abaixo das
+  horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
+  orçado × gasto, somados, e o lucro previsto × real, com o que está na
+  ficha agora (itens e horas ainda não salvos também contam).
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;

@@ -1076,6 +1076,32 @@ body.sem-valores .lix-valor { display:none; }
 .hp-compara-tit { font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;
  color:var(--text-muted);margin-bottom:5px; }
 .hp-dif { font-weight:700;border-top:1px solid var(--border);margin-top:5px;padding-top:7px; }
+/* Resultado do pedido: custos orçado × gasto e lucro previsto × real */
+.vr-box { background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px; }
+.vr-tit { font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px; }
+.vr-grade { display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(92px,auto));column-gap:14px;row-gap:2px;align-items:baseline; }
+.vr-grade + .vr-grade { margin-top:12px;padding-top:10px;border-top:1px solid var(--border); }
+.vr-cab { font-size:var(--t-micro,10px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding-bottom:3px; }
+.vr-cab:first-child { text-align:left; }
+.vr-rot { font-size:var(--t-apoio,13px);color:var(--text-muted);padding:3px 0;min-width:0; }
+.vr-n { font-family:var(--mono);font-size:var(--t-apoio,13px);text-align:right;white-space:nowrap;padding:3px 0; }
+.vr-n small { display:block;font-family:var(--font);font-size:var(--t-mini,11px);color:var(--text-muted); }
+.vr-tot { font-weight:700;color:var(--text);border-top:1px solid var(--border);padding-top:7px;margin-top:3px; }
+.vr-lucro { font-size:var(--t-corpo,14px); }
+.vr-ruim { color:var(--danger); }
+.vr-bom { color:var(--success); }
+.vr-falta { margin-top:8px;font-size:var(--t-rotulo,12px);color:var(--warning,#b07a1e);line-height:1.5; }
+.vr-dica { margin-top:6px;font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.5; }
+@media (max-width:860px) {
+  /* no celular o nome da linha vai em cima e os três valores lado a lado embaixo */
+  .vr-grade { grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px; }
+  .vr-grade > .vr-cab:first-child { display:none; }
+  .vr-rot { grid-column:1 / -1;padding:6px 0 0; }
+  .vr-n { font-size:var(--t-rotulo,12px); }
+  .vr-tot { padding-top:3px;margin-top:0; }
+  .vr-rot.vr-tot { border-top:1px solid var(--border);padding-top:7px;margin-top:4px; }
+  .vr-n.vr-tot { border-top:0; }
+}
 /* Painel — análise dos últimos pedidos entregues: orçado × real, em gastos e em mão de obra */
 .an-nota { padding:10px 18px;font-size:var(--t-rotulo,12px);color:var(--text-muted);border-bottom:1px solid var(--border);line-height:1.5; }
 #dash-analise-box .an-nota { display:none; }
@@ -1908,7 +1934,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 <div id="vnd-pags-soma" style="font-size:var(--t-rotulo,12px);margin-top:8px;font-weight:600"></div>
 <div id="vnd-pags-aviso" style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:4px"></div>
 <div id="vnd-pags-sql" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px"><div class="so-admin">Para guardar os comprovantes, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists pags jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Comprovantes indisponíveis no momento — avise o administrador.</div></div>
-</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido".</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div id="vnd-turnos" style="display:none"></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div></div></div>
+</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido".</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div id="vnd-turnos" style="display:none"></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div><div id="vnd-resultado" class="vr-box" style="display:none"></div></div></div>
         <div class="config-card orc-anexos-zona" id="vnd-anexos-zona" style="margin-top:14px" ondragenter="anexoPedidoArrastando(event,true)" ondragover="anexoPedidoArrastando(event,true)" ondragleave="anexoPedidoArrastando(event,false)" ondrop="anexoPedidoSolto(event)">
           <div class="orc-anexos-aviso">Solte os arquivos para anexar</div>
           <div class="table-toolbar" style="padding:0 0 10px"><div class="table-toolbar-title">📎 Anexos de Referência<span class="orc-anexos-dica"> — ou arraste os arquivos para cá</span></div><button class="btn btn-ghost btn-sm" id="vnd-anexo-btn" onclick="document.getElementById('vnd-anexo-input').click()">+ Anexar Arquivo</button></div>
@@ -6163,10 +6189,10 @@ function calcHorasPedido(){
  /* os turnos do quadro da Produção entram na mesma soma (não são editados aqui) */
  const linhas=horasDoPedidoForm().concat(linhasDosTurnos(vAtual));
  if(cab)cab.style.display=document.querySelectorAll('#vnd-horas-corpo > .hp-linha').length?'':'none';
- const orcado=horasOrcadasDoPedido(vAtual);
+ const orcado=horasOrcadasDoPedido(vAtual),cfOrc=custoFixoOrcadoDoPedido(vAtual);
  /* sem nenhuma hora lançada o bloco de totais não existe, mas o comparativo
     ainda interessa: mostra de quanto é o orçado antes de começar a apontar */
- if(!linhas.length){alvo.innerHTML=orcado&&orcado.horas?comparativoHoras(0,0,orcado):'';return;}
+ if(!linhas.length){alvo.innerHTML=(orcado&&orcado.horas?comparativoHoras(0,0,orcado):'')+(cfOrc&&cfOrc.valor?comparativoCustoFixo(0,cfOrc):'');pintarResultadoPedido();return;}
  const ordem=[],porTipo={};
  let totH=0,totV=0;
  linhas.forEach(l=>{const nome=nomeMdo(l.tipoId);
@@ -6177,7 +6203,76 @@ function calcHorasPedido(){
     +'<span class="hp-nums"><span>'+fmtHoras(porTipo[nome].h)+'</span><span>'+fmt(porTipo[nome].v)+'</span></span></div>').join('')
   +'<div class="hp-tot-linha hp-tot-geral"><span class="hp-nome">Total</span>'
   +'<span class="hp-nums"><span>'+fmtHoras(totH)+'</span><span style="color:var(--accent)">'+fmt(totV)+'</span></span></div></div>'
-  +comparativoHoras(totH,totV,orcado);}
+  +comparativoHoras(totH,totV,orcado)+comparativoCustoFixo(totH,cfOrc);
+ pintarResultadoPedido();}
+/* Custo fixo da oficina (a hora da marcenaria: aluguel, IPTU, contas... ÷ horas/mês): o rateio que o orçamento
+   cobrou × as horas trabalhadas vezes o custo por hora de hoje — a mesma conta da Análise dos pedidos entregues.
+   Sem orçamento vinculado não mostra nada: o comparativo de mão de obra, logo acima, já avisa. */
+function comparativoCustoFixo(totH,cfo){
+ if(!cfo)return '';
+ if(!cfo.valor)return '<div class="hp-compara hp-vazio-cmp">O orçamento ORC-'+pad(cfo.orc.num)+' não tem custo fixo da oficina rateado na ficha dos itens.</div>';
+ const ch=custoFixoHoraAtual(),real=totH*ch,dh=totH-cfo.horas,dv=real-cfo.valor;
+ const linha=(rot,h,v)=>'<div class="hp-tot-linha"><span class="hp-nome">'+rot+'</span>'
+  +'<span class="hp-nums"><span>'+fmtHoras(h)+'</span><span>'+fmt(v)+'</span></span></div>';
+ const sinal=n=>n>0.0001?'+':(n<-0.0001?'−':'');
+ /* a cor e o rótulo vão pelo dinheiro: o custo por hora de hoje pode não ser o do dia do orçamento */
+ const estado=dv>0.005?'acima':(dv<-0.005?'abaixo':'');
+ const rot=estado==='acima'?'Diferença (acima do orçado)':estado==='abaixo'?'Diferença (abaixo do orçado)':'Diferença (bateu com o orçado)';
+ return '<div class="hp-compara">'
+  +'<div class="hp-compara-tit">Custo fixo da oficina × orçamento ORC-'+pad(cfo.orc.num)+' · '+fmt(ch)+' por hora hoje</div>'
+  +linha('Orçado',cfo.horas,cfo.valor)
+  +linha('Gasto',totH,real)
+  +'<div class="hp-tot-linha hp-dif '+estado+'"><span class="hp-nome">'+rot+'</span>'
+  +'<span class="hp-nums"><span>'+sinal(dh)+fmtHoras(Math.abs(dh))+'</span><span>'+sinal(dv)+fmt(Math.abs(dv))+'</span></span></div>'
+  +'</div>';}
+/* Resultado do pedido: os três custos lado a lado, orçado × gasto, e o lucro previsto × real.
+   É a mesma conta da Análise dos pedidos entregues (valor do pedido − materiais e serviços − mão de obra − custo
+   fixo da oficina − imposto da configuração), feita com o que está na ficha agora: o valor dos itens e as horas
+   ainda não salvas também contam. O previsto usa os custos da ficha do orçamento de origem. */
+function pintarResultadoPedido(){
+ const el=$('vnd-resultado');if(!el)return;
+ const v=DB.vendas.find(x=>x.id===($('vnd-id')||{}).value);
+ if(!v){el.style.display='none';el.innerHTML='';return;}
+ const total=calcVendaTotal(),impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0,imp=total*impPct/100;
+ const gs=gastosDoPedido(v),go=gastoOrcadoDoPedido(v),ho=horasOrcadasDoPedido(v),co=custoFixoOrcadoDoPedido(v);
+ const hs=horasDoPedidoForm().concat(linhasDosTurnos(v));
+ const totH=hs.reduce((s,l)=>s+(Number(l.horas)||0),0),totV=hs.reduce((s,l)=>s+(Number(l.valor)||0),0);
+ const temOrc=!!orcDoPedido(v);
+ const L=[
+  {rot:'Materiais e serviços',orc:go?go.total:0,real:gs.reduce((s,g)=>s+(Number(g.val)||0),0)},
+  {rot:'Mão de obra',orc:ho?ho.valor:0,real:totV},
+  {rot:'Custo fixo da oficina',orc:co?co.valor:0,real:totH*custoFixoHoraAtual()}];
+ const cO=L.reduce((s,x)=>s+x.orc,0),cR=L.reduce((s,x)=>s+x.real,0);
+ const lP=total-cO-imp,lR=total-cR-imp;
+ const sinal=n=>n>0.005?'+':(n<-0.005?'−':'');
+ /* custo acima do orçado é ruim; lucro acima do previsto é bom */
+ const dif=(d,custo,cls)=>'<div class="vr-n'+(cls?' '+cls:'')+(Math.abs(d)<0.005?'':(d>0)===custo?' vr-ruim':' vr-bom')+'">'+(Math.abs(d)<0.005?'—':sinal(d)+fmt(Math.abs(d)))+'</div>';
+ const n=(x,cls,sub)=>'<div class="vr-n'+(cls?' '+cls:'')+'">'+x+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const orcN=(x,cls,sub)=>temOrc?n(fmt(x),cls,sub):n('—',cls);
+ const pct=x=>total>0?fmtN(x/total*100,0)+'% do pedido':'';
+ const cab=(a,b,c)=>'<div class="vr-cab"></div><div class="vr-cab">'+a+'</div><div class="vr-cab">'+b+'</div><div class="vr-cab">'+c+'</div>';
+ let h='<div class="vr-tit">📊 Resultado do pedido</div>'
+  +'<div class="vr-grade">'+cab('Orçado','Gasto','Diferença')
+  +L.map(x=>'<div class="vr-rot">'+x.rot+'</div>'+orcN(x.orc)+n(fmt(x.real))+(temOrc?dif(x.real-x.orc,true):n('—'))).join('')
+  +'<div class="vr-rot vr-tot">Total dos custos</div>'+orcN(cO,'vr-tot')+n(fmt(cR),'vr-tot')+(temOrc?dif(cR-cO,true,'vr-tot'):n('—','vr-tot'))
+  +'</div>'
+  +'<div class="vr-grade">'+cab('Previsto','Real','Diferença')
+  +'<div class="vr-rot">Valor do pedido</div>'+orcN(total)+n(fmt(total))+n('—')
+  +'<div class="vr-rot">− Custos</div>'+orcN(cO)+n(fmt(cR))+(temOrc?dif(cR-cO,true):n('—'))
+  +'<div class="vr-rot">− Imposto ('+fmtN(impPct,impPct%1?2:0)+'%)</div>'+orcN(imp)+n(fmt(imp))+n('—')
+  +'<div class="vr-rot vr-tot vr-lucro">= Lucro</div>'
+  +(temOrc?n((lP<-0.005?'−':'')+fmt(Math.abs(lP)),'vr-tot vr-lucro '+(lP<-0.005?'vr-ruim':'vr-bom'),pct(lP)):n('—','vr-tot vr-lucro'))
+  +n((lR<-0.005?'−':'')+fmt(Math.abs(lR)),'vr-tot vr-lucro '+(lR<-0.005?'vr-ruim':'vr-bom'),pct(lR))
+  +(temOrc?dif(lR-lP,false,'vr-tot vr-lucro'):n('—','vr-tot vr-lucro'))
+  +'</div>';
+ /* o que falta lançar para o real ser de verdade */
+ const falta=[];
+ if(!gs.length)falta.push('nenhum gasto do Financeiro ligado a este pedido');
+ if(!totH)falta.push('nenhuma hora trabalhada (turnos ou horas lançadas)');
+ if(falta.length)h+='<div class="vr-falta">⚠ '+falta.join(' e ')+': o lucro real aparece maior do que foi.</div>';
+ if(!temOrc)h+='<div class="vr-dica">Sem orçamento vinculado: não há o previsto para comparar.</div>';
+ h+='<div class="vr-dica">Lucro = valor do pedido − materiais e serviços − mão de obra − custo fixo da oficina − imposto. A mesma conta da Análise dos pedidos entregues, no painel.</div>';
+ el.innerHTML=h;el.style.display='';}
 /* Orçado × trabalhado, com a diferença embaixo. */
 function comparativoHoras(totH,totV,orcado){
  if(!orcado)return '<div class="hp-compara hp-vazio-cmp">Sem orçamento vinculado a este pedido — não há horas orçadas para comparar.</div>';
@@ -6634,7 +6729,7 @@ function renderAnaliseEntregues(){
 /* o Financeiro mudou com a ficha do pedido aberta: a lista de gastos acompanha */
 function atualizarGastosDoPedidoAberto(){
  const ficha=$('vendas-form-view');if(!ficha||ficha.style.display!=='block')return;
- const v=DB.vendas.find(x=>x.id===$('vnd-id').value);if(v)renderGastosPedido(v);}
+ const v=DB.vendas.find(x=>x.id===$('vnd-id').value);if(v){renderGastosPedido(v);pintarResultadoPedido();}}
 /* ================= FILTRO POR COLUNA (genérico) =================
    Mesmo funcionamento do filtro dos orçamentos, descrito por coluna: cada
    coluna diz o tipo de filtro (texto, opções, datas, faixa de valor) e de onde
@@ -7315,7 +7410,7 @@ function textoAvisoPags(formas){const lancs=lancamentosDasFormas(formas||formasP
 /* o total dos itens sem redesenhar a tela */
 function calcVendaTotal(){let t=0;document.querySelectorAll('#vnd-itens > div').forEach(r=>{
  t+=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);});return t;}
-function calcVenda(){let t=0;document.querySelectorAll('#vnd-itens > div').forEach(r=>{const s=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);r.querySelector('.vi-sub').textContent=fmt(s);t+=s;});$('vnd-total').textContent=fmt(t);if($('vnd-pags-soma'))atualizarPagamentosVenda();return t;}
+function calcVenda(){let t=0;document.querySelectorAll('#vnd-itens > div').forEach(r=>{const s=(parseFloat(r.querySelector('.vi-qty').value)||0)*(parseFloat(r.querySelector('.vi-preco').value)||0);r.querySelector('.vi-sub').textContent=fmt(s);t+=s;});$('vnd-total').textContent=fmt(t);if($('vnd-pags-soma'))atualizarPagamentosVenda();pintarResultadoPedido();return t;}
 /* O pedido virou página (era uma janela): lista e ficha dividem a seção Pedidos. */
 function vndShow(view){trocarVista('vendas',view);['lista','form'].forEach(v=>{const el=$('vendas-'+v+'-view');if(el)el.style.display=v===view?'block':'none';});}
 async function cancelarPedido(){
@@ -18978,6 +19073,11 @@ e não numera nada.
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
   real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
   (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
+  Dentro do pedido, no quadro de horas, o mesmo comparativo
+  (comparativoCustoFixo), embaixo do de mão de obra. E, logo abaixo das
+  horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
+  orçado × gasto, somados, e o lucro previsto × real, com o que está na
+  ficha agora (itens e horas ainda não salvos também contam).
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20597,13 +20697,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.4';
+const APP_VERSAO='2026-11-29.5';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=387;
+const APP_ATUALIZACAO=388;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
