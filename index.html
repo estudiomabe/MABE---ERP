@@ -4676,15 +4676,11 @@ async function gerarPdfDashboard(){if(!guardValores())return;
  doc.addPage=function(...args){const r=origAddPage(...args);pintarFundo();return r;};
  pintarFundo();
 
- const logoTop=14,iconW=9,iconGap=2.5;
- const textX=marginX+iconW+iconGap;
- doc.setFillColor(...DARK);doc.rect(marginX,logoTop,iconW,iconW,'F');
- doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...DARK);
- doc.text('estúdio',textX,logoTop+7);
- doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(...DARK);
- doc.text('mabe.',textX,logoTop+18);
+ /* a marca em imagem, na proporção certa (antes era montada com texto e saía desproporcional) */
+ const logoTop=14,larguraMarca=46,alturaMarca=larguraMarca/MARCA_PROP;
+ doc.addImage(MARCA_PNG,'PNG',marginX,logoTop,larguraMarca,alturaMarca,'marca','SLOW');
  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
- doc.text('MARCENARIA · MADEIRA MACIÇA',marginX,logoTop+24);
+ doc.text('MARCENARIA · MADEIRA MACIÇA',marginX,logoTop+alturaMarca+5.5);
 
  doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...DARK);
  doc.text('RELATÓRIO DASHBOARD',marginX,48);
@@ -17334,22 +17330,11 @@ async function gerarPdfRelatorio(){
  doc.text($('rel-per-label').textContent.replace('📅 ','')||'Todo o período',marginX,58);
 
  // Logo (marca Estúdio Mabe) no canto superior direito
- const logoRight=196,logoTop=14;
- doc.setFont('helvetica','bold');doc.setFontSize(17);
- const wMabe=doc.getTextWidth('mabe.');
- doc.setFont('helvetica','normal');doc.setFontSize(9.5);
- const wEstudio=doc.getTextWidth('estúdio');
- const textW=Math.max(wMabe,wEstudio);
- const iconW=9,iconGap=2.5;
- const textX=logoRight-textW;
- const iconX=textX-iconGap-iconW;
- doc.setFillColor(...DARK);doc.rect(iconX,logoTop,iconW,iconW,'F');
- doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...DARK);
- doc.text('estúdio',textX,logoTop+7);
- doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(...DARK);
- doc.text('mabe.',textX,logoTop+18);
+ /* a marca em imagem, na proporção certa (antes era montada com texto e saía desproporcional) */
+ const logoRight=196,logoTop=14,larguraMarca=46,alturaMarca=larguraMarca/MARCA_PROP;
+ doc.addImage(MARCA_PNG,'PNG',logoRight-larguraMarca,logoTop,larguraMarca,alturaMarca,'marca','SLOW');
  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
- doc.text('MARCENARIA · MADEIRA MACIÇA',logoRight,logoTop+24,{align:'right'});
+ doc.text('MARCENARIA · MADEIRA MACIÇA',logoRight,logoTop+alturaMarca+5.5,{align:'right'});
 
  // Recalcula os mesmos números exibidos na tela, para o período atual (REL)
  const vendasOk=DB.vendas.filter(v=>v.status!=='Cancelado'&&matchPer(v.data,REL));
@@ -20888,13 +20873,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.9';
+const APP_VERSAO='2026-11-29.10';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=392;
+const APP_ATUALIZACAO=393;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
