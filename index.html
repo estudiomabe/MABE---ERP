@@ -2503,7 +2503,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         </div>
         <div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:8px">"Limpar cache" apaga só os arquivos guardados do app — seus dados, senhas e login não são afetados.</div>
       </div>
-      <div class="config-card"><div class="config-title">⚙️ Dados & Backup</div><div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:14px">Baixa um arquivo único com todos os dados do ERP (clientes, orçamentos, pedidos, financeiro, produção, etc.) direto do banco de dados. Guarde esse arquivo num lugar seguro (Google Drive, e-mail, HD externo) periodicamente. <strong>Atenção:</strong> o arquivo <strong>.json</strong> leva as senhas embaralhadas dos usuários, para que o restauro devolva os acessos — trate esse arquivo como confidencial e não mande por grupo de WhatsApp nem deixe em pasta compartilhada. A planilha e o PDF não levam senha nenhuma.<br>Use o <strong>JSON</strong> pra guardar/restaurar os dados; use a <strong>Planilha (Excel)</strong> se quiser abrir e conferir os dados numa planilha comum, com uma aba por módulo; use o <strong>PDF</strong> se quiser um documento pra ler ou imprimir, organizado e com a identidade visual do estúdio; O botão <strong>.zip</strong> baixa os quatro de uma vez, com um LEIA-ME explicando cada um. Se quiser só um deles, use os botões ao lado: use o <strong>Backup de Arquitetura</strong> se precisar recriar este sistema do zero um dia (não contém dados, só a descrição técnica de como o ERP foi construído — dá pra colar direto num Claude Code novo).<br><strong>Restaurar backup (.json)</strong> faz o caminho de volta: lê o arquivo, mostra quantos registros de cada módulo vão entrar e grava por cima dos que tiverem o mesmo código — nada é apagado. Os usuários voltam com a senha que tinham; o histórico não é restaurado. Aceita os dois arquivos: o <strong>.json</strong> baixado aqui e o que chega por e-mail no backup automático diário.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn btn-primary btn-sm" id="btn-backup-zip" onclick="baixarBackupZip()">📦 Baixar backup completo (.zip)</button><span style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">ou baixe separado:</span><button class="btn btn-ghost btn-sm" onclick="exportData()">📥 JSON</button><button class="btn btn-ghost btn-sm" onclick="exportDataExcel()">📊 Excel</button><button class="btn btn-ghost btn-sm" onclick="gerarBackupCompletoPdf()">📄 PDF</button><button class="btn btn-ghost btn-sm" onclick="gerarBackupArquitetura()">🏛️ Arquitetura</button><button class="btn btn-ghost btn-sm" id="btn-restaurar-backup" onclick="document.getElementById('backup-json-input').click()">📤 Restaurar backup (.json)</button><input type="file" id="backup-json-input" accept=".json,application/json" style="display:none" onchange="restaurarBackupJson(event)"><button class="btn btn-danger btn-sm" onclick="confirmReset()">🗑️ Resetar Dados</button></div></div>
+      <div class="config-card"><div class="config-title">⚙️ Dados & Backup</div><div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:14px">Baixa um arquivo único com todos os dados do ERP (clientes, orçamentos, pedidos, financeiro, produção, etc.) direto do banco de dados. Guarde esse arquivo num lugar seguro (Google Drive, e-mail, HD externo) periodicamente. <strong>Atenção:</strong> o arquivo <strong>.json</strong> leva as senhas embaralhadas dos usuários, para que o restauro devolva os acessos — trate esse arquivo como confidencial e não mande por grupo de WhatsApp nem deixe em pasta compartilhada. A planilha e o PDF não levam senha nenhuma.<br>Use o <strong>JSON</strong> pra guardar/restaurar os dados; use a <strong>Planilha (Excel)</strong> se quiser abrir e conferir os dados numa planilha comum, com uma aba por módulo; use o <strong>PDF</strong> se quiser um documento pra ler ou imprimir, organizado e com a identidade visual do estúdio; O botão <strong>.zip</strong> baixa os quatro de uma vez, com um LEIA-ME explicando cada um. Se quiser só um deles, use os botões ao lado: use o <strong>Backup de Arquitetura</strong> se precisar recriar este sistema do zero um dia (não contém dados, só a descrição técnica de como o ERP foi construído — dá pra colar direto num Claude Code novo).<br><strong>Restaurar backup (.json)</strong> faz o caminho de volta: lê o arquivo, mostra quantos registros de cada módulo vão entrar e grava por cima dos que tiverem o mesmo código — nada é apagado. Os usuários voltam com a senha que tinham; o histórico não é restaurado. Aceita os dois arquivos: o <strong>.json</strong> baixado aqui e o que chega por e-mail no backup automático diário.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn btn-primary btn-sm" id="btn-backup-zip" onclick="baixarBackupZip()">📦 Baixar backup completo (.zip)</button><span style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">ou baixe separado:</span><button class="btn btn-ghost btn-sm" onclick="exportData()">📥 JSON</button><button class="btn btn-ghost btn-sm" onclick="exportDataExcel()">📊 Excel</button><button class="btn btn-ghost btn-sm" onclick="gerarBackupCompletoPdf()">📄 PDF</button><button class="btn btn-ghost btn-sm" onclick="gerarBackupArquitetura()">🏛️ Arquitetura</button><button class="btn btn-ghost btn-sm" id="btn-restaurar-backup" onclick="document.getElementById('backup-json-input').click()">📤 Restaurar backup (.json)</button><input type="file" id="backup-json-input" accept=".json,application/json" style="display:none" onchange="restaurarBackupJson(event)"><button class="btn btn-ghost btn-sm" onclick="confirmReset()" title="Apaga só a cópia guardada neste aparelho; o banco não é mexido">🧹 Limpar este aparelho</button></div></div>
     </div>
 
   </div>
@@ -3334,7 +3334,8 @@ function syncFullDatabase(){if(!guard())return;const url=DB.config.sheetsUrl;
 function desserializar(v){if(typeof v==='string'&&v.length&&(v[0]==='{'||v[0]==='[')){try{return JSON.parse(v);}catch(e){return v;}}return v;}
 function normalizarRegistros(arr){return (arr||[]).map(r=>{const o={};for(const k in r)o[k]=desserializar(r[k]);return o;});}
 function maiorNum(arr){return (arr||[]).reduce((m,r)=>Math.max(m,Number(r.num)||0),0);}
-const MAPA_ABA_DB={clientes:'clientes',insumos:'produtos',portfolio:'produtos',madeiras:'madeiras',vendas:'vendas',orcamentos:'orcamentos',entregas:'entregas',ferramentas:'ferramentas',financeiro:'financeiro',fornecedores:'fornecedores',compras:'compras',pcp:'producao'};
+/* a aba da planilha é "produtos" (é o nome que o syncSheets grava) */
+const MAPA_ABA_DB={clientes:'clientes',produtos:'produtos',madeiras:'madeiras',vendas:'vendas',orcamentos:'orcamentos',entregas:'entregas',ferramentas:'ferramentas',financeiro:'financeiro',fornecedores:'fornecedores',compras:'compras',pcp:'producao'};
 function carregarDaPlanilha(silencioso){
  const url=DB.config.sheetsUrl;if(!url)return Promise.resolve(false);
  return fetch(url).then(r=>r.json()).then(r=>{
@@ -3416,8 +3417,9 @@ function aplicarPermissoes(){
  const fechar=()=>{if(grupo)grupo.style.display=visiveis?'':'none';};
  filhos.forEach(el=>{
   if(el.classList.contains('nav-label')){fechar();grupo=el;visiveis=0;return;}
-  const m=(el.getAttribute('onclick')||'').match(/navigate\('([a-z]+)'\)/);
-  const ok=!m||podeVer(m[1]);
+  /* os modelos de Documentos abrem por abrirDocumento: valem as permissões da tela documentos */
+  const oc=el.getAttribute('onclick')||'',m=oc.match(/navigate\('([a-z]+)'\)/),sec=m?m[1]:/abrirDocumento\(/.test(oc)?'documentos':'';
+  const ok=!sec||podeVer(sec);
   el.style.display=ok?'':'none';if(ok)visiveis++;});
  fechar();}
 const cliName=id=>{const c=DB.clientes.find(x=>x.id===id);return c?c.nome:'—';};
@@ -3618,7 +3620,8 @@ function afterLogin(){document.body.classList.add('logado');
  aplicarPermissoes();
  navigate(secaoInicial());abrirRotaInicial();updateBadges();
  if(!DB.clientes.length&&!DB.produtos.length)toast('Bem-vindo! Carregue os dados de demonstração em Configurações.','info');
- if(DB.config.sheetsUrl)carregarDaPlanilha(true).then(ok=>{if(ok)toast('Dados atualizados a partir da planilha.','info');});
+ /* a planilha não é mais lida sozinha no login: o banco (Supabase) é quem manda, e a leitura da planilha, chegando
+    depois da do banco, punha por cima dados mais velhos. Continua o botão "Buscar atualizações" em Configurações */
  verificarColunaOrigem();verificarColunaObsFin();verificarColunaLigacaoFin();verificarColunaCompFin();verificarColunaAnexosVenda();verificarColunaPagsVenda();conferirColunaLixeiraVnd();
  const cargas=cargasDoBanco();cargas.forEach(p=>Promise.resolve(p).then(agendarRedesenho,agendarRedesenho));
  verificarCompartilhado();
@@ -5041,7 +5044,8 @@ async function enviarFila(){
  return ENVIO_EM_CURSO;}
 /* antes de criar documento numerado: confere a conexão e esvazia a fila, para o documento não ficar à frente de edições antigas */
 async function servidorResponde(){if(navigator.onLine===false)return false;
- return !ehFalhaDeRede(await comPrazoRede(supaFromDireto('config').select('id').limit(1),6000));}
+ /* config não tem coluna id (a chave é campo): select('id') dava erro 400 a cada minuto */
+ return !ehFalhaDeRede(await comPrazoRede(supaFromDireto('config').select('campo').limit(1),6000));}
 async function exigeConexao(acao,porque){
  if(await servidorResponde()){SEM_REDE=false;if(FILA.length)await enviarFila();atualizarAvisoFila();return true;}
  marcarSemRede();atualizarAvisoFila();
@@ -7032,7 +7036,7 @@ function renderVendas(){syncPerBar('vnd-per',PER_VND);
  const expandido=VND_EXPANDIDOS.has(v.id);
  const chevron=itens.length?'<button class="btn btn-ghost btn-sm" style="padding:3px 7px;margin-right:4px" title="'+(expandido?'Recolher itens':'Ver itens do pedido')+'" onclick="event.stopPropagation();toggleItensVenda(\''+v.id+'\')">'+(expandido?'▾':'▸')+'</button>':'<span style="display:inline-block;width:29px"></span>';
  const abrirPedido='if(event.target.closest(\'button,select,label,a,input,.status-drop\'))return;editVenda(\''+v.id+'\')';
- const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+plural(itens.length,'item','itens')+'</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+v.status+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="event.stopPropagation();abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
+ const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+plural(itens.length,'item','itens')+'</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+esc(v.status||'—')+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="event.stopPropagation();abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
  let linhasItens='';
  if(expandido&&itens.length){
   linhasItens=itens.map(it=>'<tr class="venda-item-row sub-row" style="background:var(--surface2);cursor:pointer" onclick="'+abrirPedido+'"><td></td><td></td><td></td><td colspan="2" style="padding:5px 14px;font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">• '+esc(it.desc||'—')+'</td><td class="mono" style="font-size:var(--t-mini,11px);font-weight:600;color:var(--text)">'+fmt((it.qty||1)*(it.preco||0))+'</td><td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+(it.qty||1)+' × '+fmt(it.preco||0)+'</td><td></td><td></td><td></td></tr>').join('');
@@ -7064,7 +7068,7 @@ function renderVendasCards(lista,vazio){
      return p?'<div class="pc-prazo'+(n?' prazo-atrasado':'')+'">Prazo <span class="mono">'+fmtD(p)+'</span>'+(n?' · '+textoAtraso(n):'')+e+'</div>':e?'<div class="pc-prazo">'+e+'</div>':'';})()
    +'<div class="pc-valor"><span class="pc-total">'+fmt(v.total)+'</span><span class="pc-pag">'+esc(v.pag||'—')+'</span></div>'
    +(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))
-   +'<div class="pc-status"><span class="badge badge-rs '+stB+'">'+v.status+'</span>'+statusPcpCelula(v)+seloFinPendente(v)+'</div>'
+   +'<div class="pc-status"><span class="badge badge-rs '+stB+'">'+esc(v.status||'—')+'</span>'+statusPcpCelula(v)+seloFinPendente(v)+'</div>'
    +btnItens+listaItens
    +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')
    +'</div>';}).join('');}
@@ -7807,7 +7811,7 @@ async function mudarStatusOrc(id,novo,el){
  if(novo==='Reprovado'){volta();
   toast('Reprovar ORC-'+pad(o.num)+' pede uma confirmação.','info',5000);
   rejeitarOrcamento(id);return;}
- if(anterior==='Aprovado'&&!await perguntar('ORC-'+pad(o.num)+' já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+novo+'".\n\nTrocar assim mesmo?')){
+ if(anterior==='Aprovado'&&!await perguntar(avisoSairDeAprovado(o,novo))){
   volta();
   toast('ORC-'+pad(o.num)+' continua Aprovado — a troca não foi confirmada.','info',6000);
   return;}
@@ -8155,7 +8159,7 @@ async function salvarHeaderOrc(irParaItem){if(!guard())return;
  let desvio='';
  if(id){const ant=(DB.orcamentos.find(x=>x.id===id)||{}).status;
   if(o.status!==ant&&(o.status==='Aprovado'||o.status==='Reprovado')){desvio=o.status;o.status=ant;}
-  else if(ant==='Aprovado'&&o.status!==ant&&!await perguntar('Este orçamento já foi aprovado. O pedido, os lançamentos no financeiro e a ordem de produção continuam existindo mesmo trocando o status para "'+o.status+'".\n\nTrocar assim mesmo?')){
+  else if(ant==='Aprovado'&&o.status!==ant&&!await perguntar(avisoSairDeAprovado(DB.orcamentos.find(x=>x.id===id),o.status))){
    o.status=ant;toast('O status continua Aprovado — a troca não foi confirmada. O resto do cabeçalho foi salvo.','info',7000);}}
  else o.status=statusNovoOrc();
  if(id){
@@ -8773,7 +8777,9 @@ async function salvarItemOrc(){if(!guard())return;const desc=$('orc-desc').value
  {const d=num('orc-desconto');
   if(d<0||d>100){toast('O desconto vai de 0 a 100%. Confira o número digitado.','error');$('orc-desconto').focus();return;}
   if(d===100&&!await perguntar('Desconto de 100%: este item vai para a proposta por R$ 0,00. Continuar?'))return;}
- if(!await garantirOrcamentoDoCabecalho())return;
+ /* o item que vai para o pedido não precisa de orçamento: sem esta ordem, um "novo orçamento" deixado aberto antes
+    era criado vazio ao salvar o item do pedido (a tela de catálogo já fazia assim) */
+ if(!ITEM_PARA_PEDIDO&&!await garantirOrcamentoDoCabecalho())return;
  if(ITEM_PARA_PEDIDO)return salvarItemCalculadoNoPedido(desc);
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o){toast('Orçamento não encontrado.','error');return;}
  const tipo=$('orc-tipo').value;const t=computeOrc();
@@ -11424,6 +11430,19 @@ function atualizarFichaDepoisAssist(vid){if(!fichaPedidoAberta(vid)){if(CUR==='v
 /* o pedido gerado do orçamento: o não cancelado que cita ORC-<número> (o mais novo, se houver mais de um) */
 function pedidoDoOrc(o){return DB.vendas.filter(v=>{if(v.status==='Cancelado')return false;const m=String(v.obs||'').match(/ORC-(\d+)/);return !!m&&Number(m[1])===Number(o.num);})
   .sort((a,b)=>b.num-a.num)[0]||null;}
+/* sair de Aprovado: o aviso lista o que continua existindo (o pedido, as contas dele e a OP). Antes dizia sempre que o
+   pedido existia, mesmo depois de ele ter sido excluído */
+function avisoSairDeAprovado(orc,novo){orc=orc||{};
+ const nome=orc.num?'ORC-'+pad(orc.num):'Este orçamento',v=orc.num?pedidoDoOrc(orc):null;
+ const nFin=v?(DB.financeiro||[]).filter(x=>x.status!=='Cancelado'&&!x.mescladoCom&&vendaIdDoFinEm(x,DB.vendas)===v.id).length:0;
+ const ops=(DB.producao||[]).filter(op=>(orc.id&&op.orcId===orc.id)||(v&&String(op.titulo||'').indexOf('V-'+pad(v.num))>-1));
+ const partes=[];
+ if(v)partes.push('o pedido V-'+pad(v.num));
+ if(nFin)partes.push(nFin===1?'1 lançamento no Financeiro':nFin+' lançamentos no Financeiro');
+ if(ops.length)partes.push(ops.length===1?'a OP-'+pad(ops[0].num):ops.length+' ordens de produção');
+ if(!partes.length)return nome+' estava aprovado, mas não tem mais pedido nem ordem de produção ligados (o pedido foi excluído).\n\nTrocar o status para "'+novo+'"?';
+ const lista=partes.length===1?partes[0]:partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1];
+ return nome+' já foi aprovado. Mesmo trocando o status para "'+novo+'", continuam existindo: '+lista+'.\n\nTrocar assim mesmo?';}
 /* "Aprovar e levar ao pedido": a ficha do pedido abre com o item a mais e o total novo. O dono acerta o pagamento da
    diferença e salva como sempre (o Financeiro segue a regra de qualquer edição). Só ao salvar o item vira Aprovado no
    orçamento; cancelar a ficha deixa tudo como estava */
@@ -13590,7 +13609,7 @@ function renderEntregas(){const t=today();
   const late=(e.status==='Agendada'&&e.data<t)?' style="color:var(--danger);font-weight:700"':'';
   const idx=ENT_ST.indexOf(e.status);
   const adv=(canEdit()&&idx<3)?'<button class="btn btn-ghost btn-sm" title="Avançar status" onclick="advEntrega(\''+e.id+'\')">'+ENT_ST[idx+1]+' →</button>':'';
-  return '<tr><td class="mono"'+late+'>'+fmtD(e.data)+'</td><td>'+esc(e.cliId?cliName(e.cliId):e.cliente||'—')+'</td><td><strong>'+esc(e.peca)+'</strong></td><td>'+esc(e.end||'—')+'</td><td>'+esc(e.resp||'—')+'</td><td><span class="badge '+stB+'">'+e.status+'</span></td><td><div class="row-actions">'+adv+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editEntrega(\''+e.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delEntrega(\''+e.id+'\')">🗑️</button>':'')+'</div></td></tr>';}).join('')||emptyRow(7,'Nenhuma entrega agendada');
+  return '<tr><td class="mono"'+late+'>'+fmtD(e.data)+'</td><td>'+esc(e.cliId?cliName(e.cliId):e.cliente||'—')+'</td><td><strong>'+esc(e.peca)+'</strong></td><td>'+esc(e.end||'—')+'</td><td>'+esc(e.resp||'—')+'</td><td><span class="badge '+stB+'">'+esc(e.status||'—')+'</span></td><td><div class="row-actions">'+adv+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editEntrega(\''+e.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delEntrega(\''+e.id+'\')">🗑️</button>':'')+'</div></td></tr>';}).join('')||emptyRow(7,'Nenhuma entrega agendada');
  renderEntregasCards();}
 /* mesma informação da tabela, empilhada; no celular o endereço abre no mapa e o cliente pode ser chamado direto */
 function renderEntregasCards(){const alvo=$('entregas-cards');if(!alvo)return;const t=today();
@@ -13606,7 +13625,7 @@ function renderEntregasCards(){const alvo=$('entregas-cards');if(!alvo)return;co
   const acoes=((canEdit()&&idx<3)?'<button class="btn btn-primary btn-sm" onclick="advEntrega(\''+e.id+'\')">'+ENT_ST[idx+1]+' →</button>':'')
    +(canEdit()?'<button class="btn btn-ghost btn-sm" title="Editar" onclick="editEntrega(\''+e.id+'\')">✏️</button><button class="btn btn-danger btn-sm" title="Excluir" onclick="delEntrega(\''+e.id+'\')">🗑️</button>':'');
   return '<div class="pedido-card">'
-   +'<div class="pc-topo"><span class="pc-data"'+(atrasada?' style="color:var(--danger);font-weight:700"':'')+'>'+(atrasada?'⚠ atrasada · ':'')+fmtD(e.data)+'</span><span class="badge '+stB+'">'+esc(e.status)+'</span></div>'
+   +'<div class="pc-topo"><span class="pc-data"'+(atrasada?' style="color:var(--danger);font-weight:700"':'')+'>'+(atrasada?'⚠ atrasada · ':'')+fmtD(e.data)+'</span><span class="badge '+stB+'">'+esc(e.status||'—')+'</span></div>'
    +'<div class="pc-cliente">'+esc(e.peca||'—')+'</div>'
    +'<div class="pc-pag">'+esc(e.cliId?cliName(e.cliId):e.cliente||'—')+(e.resp?' · '+esc(e.resp):'')+'</div>'
    +(e.end?'<div class="pc-pag">'+esc(e.end)+'</div>':'')
@@ -14431,7 +14450,7 @@ function linhaTabelaFin(f,ctx,soLer){const ro=soLer(f),stB=BADGE_ST_FIN[f.status
  return '<tr><td class="mono">'+fmtD(f.data)+'</td><td>'+(ehRepasseFin(f)?escCodV(f.desc):esc(f.desc))+extrasDescFin(f)+'</td><td>'+catCell+'</td><td>'+ccCell+'</td><td class="fin-obs">'+campoObsFin(f,ro)+'</td><td>'+tipoComOrigemFin(f)+'</td><td class="mono" style="font-weight:700;color:'+(f.tipo==='Entrada'?'var(--success)':'var(--danger)')+'">'+fmt(f.val)+'</td><td>'+celulaStatusFin(f,stB,ro)+'</td><td>'+acoesLinhaFin(f,ro)+'</td></tr>';}
 /* a situação na tabela: o selo e, embaixo dele, o 📎 dos comprovantes. Na coluna de ações, no fim da linha, ele ficava
    fora da tela no computador de 1366 px (a tabela é mais larga que a área e rola de lado) */
-function celulaStatusFin(f,stB,ro){return '<div class="fin-st"><span class="badge '+stB+'">'+f.status+'</span>'+botaoCompFin(f,ro)+'</div>';}
+function celulaStatusFin(f,stB,ro){return '<div class="fin-st"><span class="badge '+stB+'">'+esc(f.status||'—')+'</span>'+botaoCompFin(f,ro)+'</div>';}
 /* um cartão (celular): a mesma informação da tabela, empilhada; os seletores continuam editáveis */
 function cartaoFin(f,ctx,soLer){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BADGE_ST_FIN[f.status]||'badge-muted',id=esc(f.id);
  const selCC=!ro
@@ -14446,7 +14465,7 @@ function cartaoFin(f,ctx,soLer){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BAD
  /* o selo de origem vai ao lado da data */
  const selo=seloOrigemFin(f),dataC='<span class="pc-data">'+fmtD(f.data)+'</span>';
  return '<div class="pedido-card fin-card '+(ent?'ent':'sai')+'">'
-  +'<div class="pc-topo">'+(selo?'<span class="pc-topo-esq">'+dataC+selo+'</span>':dataC)+'<span class="badge '+stB+'">'+f.status+'</span></div>'
+  +'<div class="pc-topo">'+(selo?'<span class="pc-topo-esq">'+dataC+selo+'</span>':dataC)+'<span class="badge '+stB+'">'+esc(f.status||'—')+'</span></div>'
   +'<div class="fc-desc">'+(ehRepasseFin(f)?escCodV(f.desc):esc(f.desc))+extrasDescFin(f)+'</div>'
   +'<div class="fc-valor '+(ent?'ent':'sai')+'">'+(ent?'↑':'↓')+' '+fmt(f.val)+'</div>'
   +'<div class="fc-campos">'
@@ -17426,7 +17445,7 @@ function renderComprasCards(base){const alvo=$('compras-cards');if(!alvo)return;
   return '<div class="pedido-card">'
    +'<div class="pc-topo"><span class="pc-num">OC-'+pad(c.num)+'</span><span class="pc-data">'+fmtD(c.data)+'</span></div>'
    +'<div class="pc-cliente">'+esc(fornName(c.forId))+'</div>'
-   +'<div class="pc-valor"><span class="pc-total">'+fmt(c.total)+'</span><span class="pc-status"><span class="badge '+(COMPRA_STB[c.status]||'badge-muted')+'">'+esc(c.status)+'</span>'+(c.lancado?'<span class="badge badge-muted">💰 lançada</span>':'')+'</span></div>'
+   +'<div class="pc-valor"><span class="pc-total">'+fmt(c.total)+'</span><span class="pc-status"><span class="badge '+(COMPRA_STB[c.status]||'badge-muted')+'">'+esc(c.status||'—')+'</span>'+(c.lancado?'<span class="badge badge-muted">💰 lançada</span>':'')+'</span></div>'
    +(c.obs?'<div class="pc-itens-lista"><div class="pc-item">'+esc(c.obs)+'</div></div>':'')
    +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')
    +'</div>';}).join('');}
@@ -17439,7 +17458,7 @@ async function receberCompra(id){if(!guard())return;const c=DB.compras.find(x=>x
  toast('OC-'+pad(c.num)+' marcada como recebida.','success');}
 function renderCompras(){const listaOc=DB.compras.filter(c=>fcPassa('oc',c));renderComprasCards(listaOc);$('tb-compras').innerHTML=listaOc.map(c=>{const stB={'Pendente':'badge-warning','Confirmado':'badge-info','Recebido':'badge-success','Cancelado':'badge-danger'}[c.status]||'badge-muted';
  const lanc=(canEdit()&&!c.lancado&&c.status!=='Cancelado')?'<button class="btn btn-ghost btn-sm" title="Lançar no financeiro" onclick="lancarCompra(\''+c.id+'\')">💰</button>':'';
- return '<tr><td class="mono">OC-'+pad(c.num)+'</td><td class="mono">'+fmtD(c.data)+'</td><td>'+esc(fornName(c.forId))+'</td><td class="mono" style="font-weight:700">'+fmt(c.total)+'</td><td><span class="badge '+stB+'">'+c.status+'</span></td><td style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">'+esc(c.obs||'—')+'</td><td><div class="row-actions">'+lanc+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editCompra(\''+c.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delCompra(\''+c.id+'\')">🗑️</button>':'')+'</div></td></tr>';}).join('')||emptyRow(7,fcMsgVazia('oc','Nenhuma ordem de compra'));fcPintar('oc',listaOc);}
+ return '<tr><td class="mono">OC-'+pad(c.num)+'</td><td class="mono">'+fmtD(c.data)+'</td><td>'+esc(fornName(c.forId))+'</td><td class="mono" style="font-weight:700">'+fmt(c.total)+'</td><td><span class="badge '+stB+'">'+esc(c.status||'—')+'</span></td><td style="font-size:var(--t-rotulo,12px);color:var(--text-muted)">'+esc(c.obs||'—')+'</td><td><div class="row-actions">'+lanc+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editCompra(\''+c.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delCompra(\''+c.id+'\')">🗑️</button>':'')+'</div></td></tr>';}).join('')||emptyRow(7,fcMsgVazia('oc','Nenhuma ordem de compra'));fcPintar('oc',listaOc);}
 async function lancarCompra(id){if(!guard())return;const c=DB.compras.find(x=>x.id===id);
  await ligacaoFin();
  const finReg=comLigacaoFin({id:uid(),tipo:'Saída',data:c.data,desc:'OC-'+pad(c.num)+' — '+fornName(c.forId),cat:'Compras',val:c.total,status:c.status==='Recebido'?'Pago':'Pendente'},{origem:'compra',compraId:c.id});
@@ -17638,6 +17657,7 @@ async function setNivelUsuario(id,nivel){
  if(u.id===USER.id){USER.perfil=nivel;atualizarRotuloSessao();aplicarPermissoes();}}
 function openUsuario(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
  ['usr-id','usr-nome','usr-login','usr-senha','usr-pergunta','usr-resposta'].forEach(i=>$(i).value='');$('usr-senha').placeholder='Mínimo 6 caracteres';
+ $('usr-resposta').placeholder='Resposta (não diferencia maiúsculas)';
  $('usr-senha-box').style.display='';$('usr-reset-box').style.display='none';
  $('usr-nivel').innerHTML=opcoesNivel(NIVEL_PADRAO);atualizarHintNivel();
  $('usr-status').value='Ativo';$('mu-title').textContent='Novo Usuário';openModal('modal-usuarios');}
@@ -17647,7 +17667,8 @@ function editUsuario(id){if(!isAdmin())return;const u=DB.usuarios.find(x=>x.id==
  $('usr-senha-box').style.display='none';$('usr-reset-box').style.display='';
  $('usr-nivel').innerHTML=opcoesNivel(nivelDe(u));atualizarHintNivel();
  $('usr-status').value=u.status;
- $('usr-pergunta').value=u.pergunta||'';$('usr-resposta').value=u.resposta||'';
+ $('usr-pergunta').value=u.pergunta||'';$('usr-resposta').value='';
+ $('usr-resposta').placeholder=u.resposta?'Deixe vazio para manter a resposta atual':'Resposta (não diferencia maiúsculas)';
  $('mu-title').textContent='Editar Usuário';openModal('modal-usuarios');}
 /* Cria a conta no Supabase Auth usando um segundo cliente: o signUp
    autentica quem acabou de ser criado e derrubaria a sessão do admin.
@@ -17673,14 +17694,15 @@ async function saveUsuario(){if(!isAdmin())return;const nome=$('usr-nome').value
  if(!nome||!login){toast('Informe nome e login.','error');return;}
  const id=$('usr-id').value;
  if(!id&&senha.length<6){toast('Senha deve ter no mínimo 6 caracteres.','error');return;}
- if((pergunta&&!resposta)||(!pergunta&&resposta)){toast('Preencha a pergunta e a resposta juntas, ou deixe as duas vazias.','error');return;}
+ const uAnt=id?DB.usuarios.find(x=>x.id===id):null,mantemResp=!!(uAnt&&uAnt.resposta&&pergunta&&!resposta);
+ if((pergunta&&!resposta&&!mantemResp)||(!pergunta&&resposta)){toast('Preencha a pergunta e a resposta juntas, ou deixe as duas vazias.','error');return;}
  if(DB.usuarios.some(u=>u.login===login&&u.id!==id)){toast('Login já existe.','error');return;}
  if(id){const u=DB.usuarios.find(x=>x.id===id);
   const admins=DB.usuarios.filter(x=>nivelDe(x)==='Administrador'&&x.status==='Ativo');
   if(nivelDe(u)==='Administrador'&&admins.length===1&&($('usr-nivel').value!=='Administrador'||$('usr-status').value!=='Ativo')){toast('Não é possível remover o último administrador.','error');return;}
   const nivelAntes=nivelDe(u);
   u.nome=nome;u.login=login;if(senha)u.senha=await hashSegredo(senha);u.perfil=$('usr-nivel').value;u.status=$('usr-status').value;
-  u.pergunta=pergunta;u.resposta=resposta?await hashSegredo(normResposta(resposta)):'';
+  u.pergunta=pergunta;u.resposta=resposta?await hashSegredo(normResposta(resposta)):mantemResp?u.resposta:'';
   if(!await salvarUsuarioSupabase(u))return;
   if(u.id===USER.id&&u.perfil!==nivelAntes){USER.perfil=u.perfil;atualizarRotuloSessao();aplicarPermissoes();}
   commit('editar','Usuários',login);}
@@ -18839,8 +18861,8 @@ e não em CDN externo: no celular a página ficava em branco esperando
     Documentos (modelos) e Sistema) e, no rodapé, nome e nível do usuário
     logado com o botão Sair. aplicarPermissoes() esconde o link
     (navigate) que o nível não alcança e o grupo que fica vazio; os itens
-    de Documentos (abrirDocumento) ficam à vista e a própria tela recusa
-    quem não tem o nível. As seções Madeiras e Entregas continuam no HTML,
+    de Documentos (abrirDocumento) seguem a permissão da tela documentos
+    (desde 29/11/2026; antes ficavam à vista e a tela recusava). As seções Madeiras e Entregas continuam no HTML,
     mas não têm link no menu;
   - uma topbar com o botão de menu (só no celular), o aviso da fila de
     envio, o título da tela, a busca global e o botão "+ Novo" da tela
@@ -21002,8 +21024,8 @@ async function restaurarBackupJson(ev){
  else{commit('criar','Configurações','Backup restaurado ('+gravados+' registros, arquivo de '+quando+')');
   toast('Backup restaurado: '+gravados+' registro(s) gravados. Confira os módulos antes de seguir.','success',10000);}}
 async function confirmReset(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
- if(!await perguntar('⚠️ ATENÇÃO: todos os dados serão apagados. Continuar?',{sim:'Apagar tudo',perigo:true}))return;
- if(!await perguntar('Tem certeza? Esta ação não pode ser desfeita. Exporte um backup antes!',{sim:'Apagar tudo',perigo:true}))return;
+ /* só limpa a cópia do aparelho e a sessão: o banco não é mexido, e a fila de envio fica guardada */
+ if(!await perguntar('Limpar este aparelho?\n\nApaga só a cópia dos dados guardada neste aparelho e sai do ERP. Nada é apagado no banco: ao entrar de novo, tudo volta de lá. Alterações que ainda não foram enviadas continuam guardadas para envio.',{sim:'Limpar este aparelho'}))return;
  localStorage.removeItem(DKEY);localStorage.removeItem(SKEY);location.reload();}
 
 /* ================= DADOS DEMO ================= */
@@ -21081,13 +21103,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.13';
+const APP_VERSAO='2026-11-29.14';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=396;
+const APP_ATUALIZACAO=397;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

@@ -133,8 +133,8 @@ e não em CDN externo: no celular a página ficava em branco esperando
     Documentos (modelos) e Sistema) e, no rodapé, nome e nível do usuário
     logado com o botão Sair. aplicarPermissoes() esconde o link
     (navigate) que o nível não alcança e o grupo que fica vazio; os itens
-    de Documentos (abrirDocumento) ficam à vista e a própria tela recusa
-    quem não tem o nível. As seções Madeiras e Entregas continuam no HTML,
+    de Documentos (abrirDocumento) seguem a permissão da tela documentos
+    (desde 29/11/2026; antes ficavam à vista e a tela recusava). As seções Madeiras e Entregas continuam no HTML,
     mas não têm link no menu;
   - uma topbar com o botão de menu (só no celular), o aviso da fila de
     envio, o título da tela, a busca global e o botão "+ Novo" da tela
