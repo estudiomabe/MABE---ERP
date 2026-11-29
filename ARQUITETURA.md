@@ -750,6 +750,11 @@ e não numera nada.
   (anexo ou links) e Anexo do pedido. O cache só é apagado depois de guardado
   no destino. O manifest aceita qualquer imagem (image/*): o que não for
   PNG/JPEG vira JPEG antes de subir.
+- Lembrete "Verificar estoque" (29/11/2026): dia 30 às 17h (fevereiro: último
+  dia), só administradores. Janela #modal-lembrete-estoque (uma vez por
+  abertura; setInterval de 1 min), item no Calendário; "Já verifiquei" grava
+  config.lembreteEstoque {feitos:{AAAA-MM:{por,em}}} e o Histórico. Conta a
+  partir de 2026-11.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;

@@ -2636,6 +2636,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-nfe-info')">Entendi</button></div>
 </div></div>
 <div class="modal-overlay" id="modal-conciliacao"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">🧾 Conferência com o extrato</div><button class="modal-close" onclick="closeModal('modal-conciliacao')">✕</button></div><div class="modal-body" id="conc-corpo"></div><div class="modal-footer"><button class="btn btn-ghost" id="conc-desfazer" onclick="pedirDesfazerAjusteSaldoFin()">↩ Desfazer ajuste do saldo</button><button class="btn btn-primary" id="conc-ajustar" style="display:none" onclick="ajustarSaldoOfx()">Ajustar o saldo</button><button class="btn btn-primary" id="conc-fechar" onclick="closeModal('modal-conciliacao')">Entendi</button></div></div></div>
+<div class="modal-overlay" id="modal-lembrete-estoque"><div class="modal" style="max-width:460px"><div class="modal-header"><div><div class="modal-title">📦 Verificar estoque</div><div class="fop-sub">Lembrete do dia 30, às 17h</div></div><button class="modal-close" onclick="closeModal('modal-lembrete-estoque')">✕</button></div><div class="modal-body"><p id="lemb-texto" style="margin:0;font-size:var(--t-texto,15px);line-height:1.5"></p></div><div class="modal-footer"><button class="btn btn-ghost" id="lemb-depois" style="margin-right:auto" onclick="adiarLembreteEstoque()">Lembrar depois</button><button class="btn btn-ghost" onclick="abrirEstoqueDoLembrete()">Abrir o estoque</button><button class="btn btn-primary" id="lemb-feito" onclick="marcarEstoqueVerificado()">Já verifiquei</button></div></div></div>
 <div class="modal-overlay" id="modal-destino-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📥 Recebido pelo Compartilhar</div><div class="fop-sub">Chegou de outro aplicativo</div></div><button class="modal-close" onclick="fecharDestinoCompart()">✕</button></div><div class="modal-body">
 <div class="cpt-arqs" id="dcp-arqs"></div>
 <div class="cpt-pergunta" id="dcp-pergunta">Para onde vai?</div>
@@ -13412,6 +13413,83 @@ async function imprimirPcp(){
  doc.autoPrint();
  const w=window.open(doc.output('bloburl'),'_blank');
  if(!w){doc.save(nome);toast('O navegador bloqueou a janela de impressão — o PDF foi baixado para você imprimir.','info',7000);}}
+/* ================= LEMBRETE: VERIFICAR ESTOQUE =================
+   Pedido do dono (29/11/2026): todo dia 30 às 17h (em fevereiro, no último dia do mês) aparece, para os
+   administradores, uma janela lembrando de conferir o estoque; o lembrete também entra no Calendário.
+   "Já verifiquei" grava quem e quando na config (campo lembreteEstoque: {feitos:{'AAAA-MM':{por,em}}}) e no
+   Histórico. Enquanto ninguém marcar, a janela aparece uma vez a cada abertura do ERP (e na hora, se o ERP estiver
+   aberto às 17h). "Lembrar depois" traz de novo em 1 hora, só neste aparelho. Conta a partir de novembro/2026.
+   Com o app fechado o celular não toca nada: para isso, um evento repetido na Agenda do Google. */
+const LEMB_HORA=17,LEMB_INICIO='2026-11',LEMB_ADIA='mabe_lembrete_estoque_adiado';
+let LEMB_CONFIG_OK=false,LEMB_SESSAO='',LEMB_YM='';
+const diaLembreteEstoque=(ano,mes)=>Math.min(30,new Date(ano,mes+1,0).getDate());
+const isoLembrete=(ano,mes)=>ano+'-'+String(mes+1).padStart(2,'0')+'-'+String(diaLembreteEstoque(ano,mes)).padStart(2,'0');
+function lembreteEstoqueCfg(){const c=DB.config&&DB.config.lembreteEstoque;
+ return c&&typeof c==='object'&&c.feitos&&typeof c.feitos==='object'?c:{feitos:{}};}
+/* o último "dia 30 às 17h" que já chegou: o deste mês ou o do mês anterior */
+function lembreteEstoqueDevido(agora){agora=agora||new Date();let a=agora.getFullYear(),m=agora.getMonth();
+ if(agora<new Date(a,m,diaLembreteEstoque(a,m),LEMB_HORA,0,0)){m--;if(m<0){m=11;a--;}}
+ return {ym:a+'-'+String(m+1).padStart(2,'0'),ano:a,mes:m,iso:isoLembrete(a,m)};}
+/* TESTE pedido pelo dono em 29/11/2026: um aviso extra nesse dia às 17h, para ver a janela funcionando. Só vale nesse
+   dia; a marcação fica em "teste-2026-11-29" e não conta como o mês. Pode sair na próxima publicação. */
+const LEMB_TESTE='2026-11-29';
+function lembreteEstoquePendente(agora){if(!USER||!isAdmin())return null;
+ {const tt=agora||new Date(),iso=tt.getFullYear()+'-'+String(tt.getMonth()+1).padStart(2,'0')+'-'+String(tt.getDate()).padStart(2,'0');
+  if(iso===LEMB_TESTE&&tt.getHours()>=LEMB_HORA&&!lembreteEstoqueCfg().feitos['teste-'+LEMB_TESTE])return {ym:'teste-'+LEMB_TESTE,iso:LEMB_TESTE};}
+ const d=lembreteEstoqueDevido(agora);
+ if(d.ym<LEMB_INICIO||lembreteEstoqueCfg().feitos[d.ym])return null;
+ return d;}
+function adiadoLembreteAte(){try{return Number(localStorage.getItem(LEMB_ADIA))||0;}catch(e){return 0;}}
+/* roda quando a configuração chega do banco e a cada minuto: abre a janela uma vez por abertura do ERP, sem cobrir
+   outra janela que esteja aberta (espera ela fechar) */
+function conferirLembreteEstoque(agora){
+ if(!LEMB_CONFIG_OK)return;
+ const d=lembreteEstoquePendente(agora);if(!d||LEMB_SESSAO===d.ym)return;
+ if(Date.now()<adiadoLembreteAte())return;
+ if(document.querySelector('.modal-overlay.open'))return;
+ LEMB_SESSAO=d.ym;abrirLembreteEstoque(d.ym,agora);}
+setInterval(()=>conferirLembreteEstoque(),60000);
+function abrirLembreteEstoque(ym,agora){
+ if(String(ym).indexOf('teste-')===0){const feito=lembreteEstoqueCfg().feitos[ym];LEMB_YM=ym;
+  $('lemb-texto').innerHTML=feito?'Teste conferido por <b>'+esc(feito.por||'—')+'</b>. A partir de amanhã, o aviso de verdade vem todo dia 30 às 17h.'
+   :'<b>Teste do lembrete</b> (só hoje, às 17h): é assim que o aviso vai aparecer todo dia 30. Toque em "Já verifiquei" para testar a marcação.';
+  $('lemb-feito').style.display=feito?'none':'';$('lemb-depois').style.display=feito?'none':'';
+  openModal('modal-lembrete-estoque');return;}
+ const [a,m]=String(ym).split('-').map(Number);if(!a||!m)return;
+ const iso=isoLembrete(a,m-1),feito=lembreteEstoqueCfg().feitos[ym];
+ const hj=agora?agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0')+'-'+String(agora.getDate()).padStart(2,'0'):today();
+ LEMB_YM=ym;
+ $('lemb-texto').innerHTML=feito?'Estoque de '+MESES[m-1].toLowerCase()+' conferido por <b>'+esc(feito.por||'—')+'</b>'+(feito.em?' em '+esc(fmtDataHora(feito.em)):'')+'.'
+  :iso===hj?'Hoje é dia de conferir o estoque de material e insumos.'
+  :iso>hj?'Lembrete marcado para '+fmtD(iso)+', às 17h.'
+  :'O estoque de '+MESES[m-1].toLowerCase()+' ('+fmtD(iso)+') ainda não foi conferido.';
+ $('lemb-feito').style.display=feito?'none':'';
+ $('lemb-depois').style.display=feito||iso>hj?'none':'';
+ openModal('modal-lembrete-estoque');}
+/* relê a marcação no servidor antes de gravar: o outro administrador pode ter marcado outro mês nesse meio tempo */
+async function marcarEstoqueVerificado(){if(!isAdmin()){toast('Só administradores marcam o estoque como verificado.','error');return;}
+ const ym=LEMB_YM;if(!ym)return;const btn=$('lemb-feito');btn.disabled=true;
+ try{
+  const r=await comPrazoRede(supa.from('config').select('valor').eq('campo','lembreteEstoque').maybeSingle(),12000);
+  if(r.error)throw new Error(r.error.message||'sem resposta');
+  let c={feitos:{}};
+  if(r.data&&r.data.valor){try{const o=JSON.parse(r.data.valor);if(o&&typeof o==='object'&&o.feitos&&typeof o.feitos==='object')c=o;}catch(e){}}
+  c.feitos[ym]={por:(USER&&USER.nome)||'',em:new Date().toISOString()};
+  const valor=JSON.stringify(c);
+  const {error}=await supa.from('config').upsert({campo:'lembreteEstoque',valor});
+  if(error)throw new Error(error.message);
+  DB.config.lembreteEstoque=c;saveDB();
+  try{localStorage.removeItem(LEMB_ADIA);}catch(e){}
+  closeModal('modal-lembrete-estoque');
+  const [a,m]=ym.split('-').map(Number);
+  commit('editar','Estoque',ym.indexOf('teste-')===0?'Teste do lembrete de estoque conferido':'Estoque verificado ('+MESES[m-1].toLowerCase()+'/'+a+')');
+  toast('Anotado: estoque verificado.','success');}
+ catch(e){toast('Não consegui gravar: '+semJargaoDeRede(String(e&&e.message||e))+'. Tente de novo.','error',8000);}
+ finally{btn.disabled=false;}}
+function adiarLembreteEstoque(){try{localStorage.setItem(LEMB_ADIA,String(Date.now()+3600000));}catch(e){}
+ LEMB_SESSAO='';closeModal('modal-lembrete-estoque');toast('Lembro de novo daqui a 1 hora.','info');}
+function abrirEstoqueDoLembrete(){closeModal('modal-lembrete-estoque');navigate('insumos');}
+
 /* ================= CALENDÁRIO DE ENTREGAS ================= */
 let CAL={ano:new Date().getFullYear(),mes:new Date().getMonth()};
 function calMudarMes(delta){CAL.mes+=delta;if(CAL.mes<0){CAL.mes=11;CAL.ano--;}else if(CAL.mes>11){CAL.mes=0;CAL.ano++;}renderCalendario();}
@@ -13446,6 +13524,12 @@ function renderCalendario(){
   addAoDia(prox,{cliente:'🔧 '+f.nome,itemTxt:'Manutenção'+(f.tipo?' — '+f.tipo:''),cor,dashed:false,atrasa:atrasada,tag:atrasada?'Vencida':'Manutenção',
    title:'Manutenção preventiva — '+f.nome+(f.tipo?' ('+f.tipo+')':'')+' — prevista para '+fmtD(prox),
    onclick:"editFerramenta('"+f.id+"')"});});
+ if(isAdmin()&&CAL.ano+'-'+String(CAL.mes+1).padStart(2,'0')>=LEMB_INICIO){
+  const iso=isoLembrete(CAL.ano,CAL.mes),ym=iso.slice(0,7),feito=lembreteEstoqueCfg().feitos[ym],passou=iso<t;
+  addAoDia(iso,{cliente:'📦 Verificar estoque',itemTxt:feito?'Conferido por '+(feito.por||'—'):'Lembrete às 17h',
+   cor:feito?['var(--success)','rgba(61,107,79,0.12)']:passou?['var(--danger)','rgba(181,64,64,0.1)']:['var(--accent)','rgba(200,169,110,0.14)'],
+   dashed:false,atrasa:!feito&&passou,tag:feito?'Feito':passou?'Pendente':'Lembrete',
+   title:'Verificar estoque — '+fmtD(iso)+' às 17h'+(feito?' (conferido por '+(feito.por||'—')+')':''),onclick:"abrirLembreteEstoque('"+ym+"')"});}
  const primeiroDia=new Date(CAL.ano,CAL.mes,1).getDay();
  const totalDias=new Date(CAL.ano,CAL.mes+1,0).getDate();
  const MAX_VISIVEIS=2;
@@ -17936,6 +18020,7 @@ async function carregarConfigSupabase(){
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
   else if(campo==='agendaContas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.agendaContas=o;}catch(e){}}
+  else if(campo==='lembreteEstoque'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.lembreteEstoque=o;}catch(e){}}
   else if(campo==='turnosCfg'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.turnosCfg=o;}catch(e){}
    if(CUR==='pcp'&&PCP_FASE==='turnos')renderPCP();}
   else if(campo==='empresaInfo'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.empresa=obj;}catch(e){}}
@@ -17943,7 +18028,8 @@ async function carregarConfigSupabase(){
   else if(campo==='saldoBancoOfx'){try{const o=JSON.parse(valor);if(o&&typeof o==='object')DB.config.saldoBancoOfx=o;}catch(e){}}
   else if(DB.config.cf[campo]!==undefined)DB.config.cf[campo]=Number(valor)||0;});
  saveDB();
- if(CUR==='configuracoes'&&!CFG_EDITANDO)renderConfig();}
+ if(CUR==='configuracoes'&&!CFG_EDITANDO)renderConfig();
+ LEMB_CONFIG_OK=true;conferirLembreteEstoque();if(CUR==='calendario')renderCalendario();}
 /* A tela guarda só os 400 registros mais recentes do histórico — o banco guarda todos.
    Antes de montar qualquer backup, busca a lista inteira e deixa aqui; os montadores
    usam esta lista quando ela existe. */
@@ -19377,6 +19463,11 @@ e não numera nada.
   (anexo ou links) e Anexo do pedido. O cache só é apagado depois de guardado
   no destino. O manifest aceita qualquer imagem (image/*): o que não for
   PNG/JPEG vira JPEG antes de subir.
+- Lembrete "Verificar estoque" (29/11/2026): dia 30 às 17h (fevereiro: último
+  dia), só administradores. Janela #modal-lembrete-estoque (uma vez por
+  abertura; setInterval de 1 min), item no Calendário; "Já verifiquei" grava
+  config.lembreteEstoque {feitos:{AAAA-MM:{por,em}}} e o Histórico. Conta a
+  partir de 2026-11.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20803,6 +20894,7 @@ function linhasConfigDoBackup(cfg){
  põe('linksProdutos',JSON.stringify(cfg.linksProdutos||{}));
  põe('fretesProdutos',JSON.stringify(cfg.fretesProdutos||{}));
  if(cfg.turnosCfg)põe('turnosCfg',JSON.stringify(cfg.turnosCfg));
+ if(cfg.lembreteEstoque)põe('lembreteEstoque',JSON.stringify(cfg.lembreteEstoque));
  if(cfg.ultimaImportacaoOfx)põe('ultimaImportacaoOfx',cfg.ultimaImportacaoOfx);
  if(cfg.saldoBancoOfx)põe('saldoBancoOfx',JSON.stringify(cfg.saldoBancoOfx));
  return linhas;}
@@ -20996,13 +21088,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.11';
+const APP_VERSAO='2026-11-29.12';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=394;
+const APP_ATUALIZACAO=395;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
