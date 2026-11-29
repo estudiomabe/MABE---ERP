@@ -43,6 +43,7 @@
         {
           "name": "arquivos",
           "accept": [
+            "image/*",
             "image/png",
             "image/jpeg",
             "application/pdf",

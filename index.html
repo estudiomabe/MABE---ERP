@@ -336,6 +336,14 @@ body.sem-valores .orc-resumo-valor, body.sem-valores .orc-resumo-sep, body.sem-v
 .cpt-arq b { display:block;font-size:var(--t-apoio,13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px; }
 .cpt-arq small { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
 .cpt-pergunta { font-size:var(--t-texto,15px);font-weight:700;margin-bottom:8px; }
+/* "Para onde vai?": um cartão por destino */
+.dcp-opcoes { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+.dcp-op { display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:68px;cursor:pointer;font-family:var(--font);color:var(--text); }
+.dcp-op:hover { border-color:var(--text-muted); }
+.dcp-ico { font-size:24px;flex:none;width:32px;text-align:center; }
+.dcp-op b { display:block;font-size:var(--t-corpo,14px); }
+.dcp-op small { display:block;font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-top:2px;line-height:1.35; }
+@media (max-width:860px) { .dcp-opcoes { grid-template-columns:1fr; } }
 .cpt-filtros { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0; }
 .cpt-sem { display:flex;align-items:center;gap:6px;font-size:var(--t-apoio,13px);color:var(--text-muted);cursor:pointer; }
 .cpt-lista { display:flex;flex-direction:column;gap:6px; }
@@ -2628,6 +2636,12 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-nfe-info')">Entendi</button></div>
 </div></div>
 <div class="modal-overlay" id="modal-conciliacao"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">🧾 Conferência com o extrato</div><button class="modal-close" onclick="closeModal('modal-conciliacao')">✕</button></div><div class="modal-body" id="conc-corpo"></div><div class="modal-footer"><button class="btn btn-ghost" id="conc-desfazer" onclick="pedirDesfazerAjusteSaldoFin()">↩ Desfazer ajuste do saldo</button><button class="btn btn-primary" id="conc-ajustar" style="display:none" onclick="ajustarSaldoOfx()">Ajustar o saldo</button><button class="btn btn-primary" id="conc-fechar" onclick="closeModal('modal-conciliacao')">Entendi</button></div></div></div>
+<div class="modal-overlay" id="modal-destino-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📥 Recebido pelo Compartilhar</div><div class="fop-sub">Chegou de outro aplicativo</div></div><button class="modal-close" onclick="fecharDestinoCompart()">✕</button></div><div class="modal-body">
+<div class="cpt-arqs" id="dcp-arqs"></div>
+<div class="cpt-pergunta" id="dcp-pergunta">Para onde vai?</div>
+<div class="dcp-opcoes" id="dcp-opcoes"></div>
+<div id="dcp-passo2" style="display:none"><input type="search" class="form-control" id="dcp-busca" placeholder="Buscar cliente, número ou peça" autocomplete="off" oninput="pintarListaDestino()"><div class="cpt-lista" id="dcp-lista" style="margin-top:10px"></div></div>
+</div><div class="modal-footer"><button class="btn btn-danger" style="margin-right:auto" onclick="descartarDestinoCompart()">Descartar</button><button class="btn btn-ghost" id="dcp-voltar" style="display:none" onclick="voltarDestinoCompart()">Voltar</button><button class="btn btn-ghost" onclick="fecharDestinoCompart()">Agora não</button></div></div></div>
 <div class="modal-overlay" id="modal-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📎 Comprovante recebido</div><div class="fop-sub">Compartilhado de outro aplicativo</div></div><button class="modal-close" onclick="fecharCompart()">✕</button></div><div class="modal-body">
 <div class="cpt-arqs" id="cpt-arqs"></div>
 <div id="cpt-escolha"><div class="cpt-pergunta">Em qual lançamento guardar?</div>
@@ -3607,7 +3621,8 @@ function afterLogin(){document.body.classList.add('logado');
  verificarColunaOrigem();verificarColunaObsFin();verificarColunaLigacaoFin();verificarColunaCompFin();verificarColunaAnexosVenda();verificarColunaPagsVenda();conferirColunaLixeiraVnd();
  const cargas=cargasDoBanco();cargas.forEach(p=>Promise.resolve(p).then(agendarRedesenho,agendarRedesenho));
  verificarCompartilhado();
- Promise.allSettled(cargas).then(()=>{if($('modal-compart').classList.contains('open'))pintarListaCompart();});}
+ Promise.allSettled(cargas).then(()=>{if($('modal-compart').classList.contains('open'))pintarListaCompart();
+  if($('modal-destino-compart').classList.contains('open')&&DESTINO_COMPART.passo===2)pintarListaDestino();});}
 /* as treze cargas do banco, numa lista só: o login dispara e o gesto de
    puxar para atualizar repete */
 function cargasDoBanco(){
@@ -12583,6 +12598,7 @@ async function salvarFotoOP(){if(FOP.enviando||!guard())return;
   if($('modal-producao').classList.contains('open')&&$('op-id').value===id)pintarDiarioOP(o);
   FOP.enviando=false;closeModal('modal-foto-op');limparFotosFOP();FOP.opId=null;
   commit('editar','Produção',pecaDaOp(o,pedidoDaOp(o))+(o.num?' (OP-'+pad(o.num)+')':'')+' — registro do dia'+(subidas.length?' com '+subidas.length+' foto'+(subidas.length>1?'s':''):''));
+  if(COMPART_PCP&&COMPART_PCP.opId===id){apagarCompartilhados(COMPART_PCP.chaves);COMPART_PCP=null;}
   toast('Registro salvo no PCP!','success');
  }catch(e){desfazer();toast('Erro ao salvar o registro: '+(e&&e.message||e),'error',8000);}
  finally{FOP.enviando=false;$('fop-salvar').disabled=false;$('fop-voltar').disabled=false;$('fop-progresso').textContent='';}}
@@ -16687,7 +16703,13 @@ async function verificarCompartilhado(){
  const chegouAgora=/[?&]compartilhado=/.test(location.search);
  if(chegouAgora){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
  const {itens,textos}=await lerCompartilhados();
- /* chegou só texto (o app mandou um link em vez do arquivo): avisa o que veio e não guarda */
+ /* chegou um texto com link (o WhatsApp, o navegador, o Instagram mandam assim): sem arquivo junto, ele vira
+    referência — a janela "para onde vai" oferece os links do orçamento */
+ if(textos.length&&!itens.length){const m=textos.map(t=>t.texto).join(' ').match(/https?:\/\/[^\s<>"']+/i);
+  const href=m?linkDeReferenciaValido(m[0]):null;
+  if(href){const resto=textos.map(t=>t.texto).join(' ').replace(m[0],'').replace(/\s+/g,' ').trim();
+   DESTINO_COMPART.link={url:href,nome:resto.slice(0,80),chaves:textos.map(t=>t.chave)};COMPART.itens=[];abrirDestinoCompart();return;}}
+ /* chegou só texto, sem link (o app mandou uma mensagem em vez do arquivo): avisa o que veio e não guarda */
  if(textos.length){toast('Chegou só um texto, sem arquivo: "'+textos.map(t=>t.texto).join(' ').slice(0,140)+'". No outro aplicativo, procure a opção de compartilhar o comprovante como PDF ou imagem.','info',12000);
   await apagarCompartilhados(textos.map(t=>t.chave));}
  if(!itens.length)return;
@@ -16695,8 +16717,102 @@ async function verificarCompartilhado(){
  const hora=it=>{const m=String((it.chave&&it.chave.url)||it.chave||'').match(/__compartilhado\/(\d+)-/);return m?Number(m[1]):0;};
  const ult=Math.max(...itens.map(hora)),doLote=itens.filter(it=>ult-hora(it)<=10000),velhos=itens.filter(it=>ult-hora(it)>10000);
  if(velhos.length&&chegouAgora){await apagarCompartilhados(velhos.map(x=>x.chave));
-  toast((velhos.length>1?'Os comprovantes que tinham ficado sem salvar ('+velhos.map(x=>x.file.name).join(', ')+') foram deixados de lado.':'O comprovante que tinha ficado sem salvar ('+velhos[0].file.name+') foi deixado de lado.')+' Se ainda precisar, compartilhe de novo.','info',10000);}
- COMPART.itens=doLote;abrirLancCompart();}
+  toast((velhos.length>1?'Os arquivos que tinham ficado sem salvar ('+velhos.map(x=>x.file.name).join(', ')+') foram deixados de lado.':'O arquivo que tinha ficado sem salvar ('+velhos[0].file.name+') foi deixado de lado.')+' Se ainda precisar, compartilhe de novo.','info',10000);}
+ COMPART.itens=doLote;DESTINO_COMPART.link=null;abrirDestinoCompart();}
+/* ----- "Para onde vai?" (desde 29/11/2026) -----
+   O que chega pelo Compartilhar pode ir para: o Financeiro (comprovante: lê o PDF ou a imagem e preenche o lançamento,
+   o caminho de antes), a Produção (foto da peça: vira o registro do dia de uma ordem do PCP, com o texto escrito na
+   hora), o orçamento (arquivo de referência ou, se chegou um link, os links de referência) ou o pedido (anexo).
+   O arquivo só sai do aparelho (cache "mabe-compartilhado") depois de guardado no destino: "Agora não", fechar ou um
+   erro deixam ele lá, e a pergunta volta na próxima abertura do ERP. */
+const DESTINO_COMPART={passo:1,alvo:'',link:null};
+let COMPART_PCP=null;
+const ehImagemCompart=f=>/^image\//.test((f&&f.type)||'');
+function opcoesDestinoCompart(){
+ const arqs=COMPART.itens.map(x=>x.file),link=DESTINO_COMPART.link,op=[];
+ if(arqs.length)op.push({id:'fin',ico:'💰',tit:'Financeiro',sub:'Lê o comprovante e preenche o lançamento'});
+ if(arqs.length||link)op.push({id:'orc',ico:'📝',tit:'Orçamento',sub:arqs.length?'Escolha o orçamento':'Escolha o orçamento: vai para os links de referência'});
+ if(arqs.length)op.push({id:'vnd',ico:'🛒',tit:'Pedido',sub:'Escolha o pedido'});
+ if(arqs.some(ehImagemCompart))op.push({id:'pcp',ico:'🪚',tit:'Produção (PCP)',sub:'Escolha o item que está no PCP'});
+ return op;}
+function abrirDestinoCompart(){
+ if(!canEdit()){if(COMPART.itens.length)abrirCompart();else toast('Seu nível de acesso não permite guardar o que chegou pelo Compartilhar.','info',7000);return;}
+ DESTINO_COMPART.passo=1;DESTINO_COMPART.alvo='';$('dcp-busca').value='';
+ pintarDestinoCompart();openModal('modal-destino-compart');}
+function pintarDestinoCompart(){
+ const link=DESTINO_COMPART.link,p1=DESTINO_COMPART.passo===1;
+ $('dcp-arqs').innerHTML=COMPART.itens.length?htmlArqsCompart()
+  :link?'<div class="cpt-arq"><div class="cpt-pdf">🔗</div><div style="min-width:0"><b title="'+esc(link.url)+'">'+esc(link.nome||nomeCurtoDoLink(link.url))+'</b><small>'+esc(nomeCurtoDoLink(link.url))+'</small></div></div>':'';
+ $('dcp-opcoes').style.display=p1?'':'none';$('dcp-passo2').style.display=p1?'none':'';$('dcp-voltar').style.display=p1?'none':'';
+ $('dcp-pergunta').textContent=p1?'Para onde vai?':({pcp:'Qual item do PCP?',orc:'Qual orçamento?',vnd:'Qual pedido?'}[DESTINO_COMPART.alvo]||'');
+ if(p1)$('dcp-opcoes').innerHTML=opcoesDestinoCompart().map(o=>'<button type="button" class="dcp-op" onclick="escolherDestinoCompart(\''+o.id+'\')"><span class="dcp-ico">'+o.ico+'</span><span><b>'+o.tit+'</b><small>'+o.sub+'</small></span></button>').join('');
+ else pintarListaDestino();}
+function escolherDestinoCompart(id){
+ if(id==='fin'){closeModal('modal-destino-compart');abrirLancCompart();return;}
+ if(id==='pcp'&&!COLUNA_DIARIO_OP){avisoDiarioOP();return;}
+ if(id==='orc'&&!COMPART.itens.length&&!COLUNA_LINKS){toast(paraAdmin('Links de referência: falta a coluna no banco (o SQL está na seção do orçamento).','Links indisponíveis no momento — avise o administrador.'),'error',8000);return;}
+ DESTINO_COMPART.passo=2;DESTINO_COMPART.alvo=id;$('dcp-busca').value='';pintarDestinoCompart();}
+function voltarDestinoCompart(){DESTINO_COMPART.passo=1;pintarDestinoCompart();}
+const normDcp=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const nomeCliDcp=id=>{const n=cliName(id);return n==='—'?'Sem cliente':n;};
+/* as listas: ordens em andamento (por prazo), orçamentos e pedidos (os mais novos primeiro) */
+function itensDestino(){const a=DESTINO_COMPART.alvo,porNum=(x,y)=>Number(y.num)-Number(x.num);
+ const pecas=it=>(it||[]).map(i=>i&&i.desc).filter(Boolean).slice(0,2).join(', ');
+ if(a==='pcp')return DB.producao.filter(o=>!opFinalizada(o)).sort(porPrazo).map(o=>{const ped=pedidoDaOp(o);
+  return {id:o.id,l1:pecaDaOp(o,ped),dir:o.num?'OP-'+pad(o.num):'',l2:[o.cliId?nomeCliDcp(o.cliId):'',ped?'V-'+pad(ped.num):'',semEmoji(ETAPAS[Number(o.etapa)||0]||'')].filter(Boolean).join(' · ')};});
+ if(a==='orc')return DB.orcamentos.slice().sort(porNum).map(o=>({id:o.id,l1:nomeCliDcp(o.cliId),dir:'ORC-'+pad(o.num),l2:[o.status,fmtD(o.data),pecas(itensOrc(o))].filter(x=>x&&x!=='—').join(' · ')}));
+ if(a==='vnd')return DB.vendas.filter(v=>v.status!=='Cancelado').sort(porNum).map(v=>({id:v.id,l1:nomeCliDcp(v.cliId),dir:'V-'+pad(v.num),l2:[v.status,fmtD(v.data),pecas(v.itens)].filter(x=>x&&x!=='—').join(' · ')}));
+ return [];}
+function pintarListaDestino(){const el=$('dcp-lista');if(!el)return;
+ const q=normDcp($('dcp-busca').value.trim());
+ let l=itensDestino();if(q)l=l.filter(x=>normDcp(x.l1+' '+x.dir+' '+x.l2).includes(q));
+ const tot=l.length;l=l.slice(0,40);
+ el.innerHTML=l.length?l.map(x=>'<button type="button" class="cpt-item" onclick="aplicarDestinoCompart(\''+esc(x.id)+'\',this)"><div class="cpt-l1"><span class="cpt-desc">'+esc(x.l1)+'</span><span class="cpt-val">'+esc(x.dir)+'</span></div>'
+   +(x.l2?'<div class="cpt-l2">'+esc(x.l2)+'</div>':'')+'</button>').join('')+(tot>40?'<div class="cpt-mais">Mostrando 40 de '+tot+'. Busque para achar os outros.</div>':'')
+  :'<div class="cpt-vazio">'+(q?'Nada encontrado com essa busca.':({pcp:'Nenhuma ordem em andamento no PCP.',orc:'Nenhum orçamento cadastrado.',vnd:'Nenhum pedido cadastrado.'}[DESTINO_COMPART.alvo]||''))+'</div>';}
+/* o orçamento e o pedido guardam PNG, JPEG e PDF: outra imagem (WebP, por exemplo) vira JPEG antes de subir */
+async function arquivosParaAnexo(files){const out=[];
+ for(const file of files){
+  if(['image/png','image/jpeg','application/pdf'].includes(file.type)||!ehImagemCompart(file)){out.push(file);continue;}
+  const b=await fotoParaJpeg(file);
+  out.push(b?new File([b],String(file.name||'imagem').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):file);}
+ return out;}
+async function aplicarDestinoCompart(id,btn){
+ const a=DESTINO_COMPART.alvo,itens=COMPART.itens.slice(),link=DESTINO_COMPART.link;
+ if(btn)btn.disabled=true;
+ closeModal('modal-destino-compart');
+ /* PCP: abre o registro do dia da ordem com as fotos já postas; o texto e o Salvar ficam com quem compartilhou */
+ if(a==='pcp'){const imgs=itens.filter(x=>ehImagemCompart(x.file));
+  navigate('pcp');abrirFotoOP(id);
+  if(!$('modal-foto-op').classList.contains('open'))return;
+  COMPART_PCP={opId:id,chaves:imgs.map(x=>x.chave)};
+  await fotosEscolhidasOP({files:imgs.map(x=>x.file),value:''});
+  if(imgs.length<itens.length)toast('O PDF não vai para o PCP (só fotos): ele continua guardado e aparece de novo na próxima vez que abrir o ERP.','info',8000);
+  COMPART.itens=[];return;}
+ if(a==='orc'){const o=DB.orcamentos.find(x=>x.id===id);if(!o)return;
+  navigate('orcamentos');abrirDetalheOrc(id);await new Promise(r=>setTimeout(r,80));
+  if(itens.length){const antes=(o.anexos||[]).length;
+   await enviarAnexosOrc(await arquivosParaAnexo(itens.map(x=>x.file)));
+   if((o.anexos||[]).length>antes){await apagarCompartilhados(itens.map(x=>x.chave));COMPART.itens=[];}}
+  else if(link){const campo=$('orc-link-url'),nome=$('orc-link-nome');if(!campo)return;
+   const ja=(o.links||[]).some(l=>l.url===link.url);
+   campo.value=link.url;if(nome)nome.value=link.nome||'';
+   await adicionarLinkOrc();
+   if(ja||(o.links||[]).some(l=>l.url===link.url)){await apagarCompartilhados(link.chaves);DESTINO_COMPART.link=null;}}
+  return;}
+ if(a==='vnd'){const v=DB.vendas.find(x=>x.id===id);if(!v)return;
+  navigate('vendas');editVenda(id);await new Promise(r=>setTimeout(r,80));
+  const antes=(v.anexos||[]).length;
+  await enviarAnexosPedido(await arquivosParaAnexo(itens.map(x=>x.file)));
+  if((v.anexos||[]).length>antes){await apagarCompartilhados(itens.map(x=>x.chave));COMPART.itens=[];}
+  return;}}
+function fecharDestinoCompart(){closeModal('modal-destino-compart');}
+async function descartarDestinoCompart(){
+ const chaves=COMPART.itens.map(x=>x.chave).concat(DESTINO_COMPART.link?DESTINO_COMPART.link.chaves:[]);
+ if(!chaves.length){closeModal('modal-destino-compart');return;}
+ if(!await perguntar('Descartar o que chegou pelo Compartilhar?\n\nNada é guardado no ERP. Se precisar, é só compartilhar de novo.',{sim:'Descartar',perigo:true}))return;
+ await apagarCompartilhados(chaves);COMPART.itens=[];DESTINO_COMPART.link=null;
+ closeModal('modal-destino-compart');toast('Descartado.','info');}
 const tamanhoArqTxt=n=>n>=1048576?fmtN(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 /* os cartões dos arquivos recebidos (miniatura da imagem; PDF com o ícone) */
 function htmlArqsCompart(){
@@ -19254,6 +19370,13 @@ e não numera nada.
   em texto, no papel do Contrato (pdfPapelMabe; DOCS_EXTRA liga aba, título
   e montador). O termo repete prazo e exclusões da Cláusula 8 do Contrato —
   mudou um, mude o outro.
+- Compartilhar → Mabe ERP: "Para onde vai?" (29/11/2026). O que chega (fotos,
+  PDF ou um link) abre #modal-destino-compart: Financeiro (comprovante, o
+  caminho antigo abrirLancCompart), Foto da produção (registro do dia de uma
+  OP em andamento, abrirFotoOP com as fotos postas), Referência no orçamento
+  (anexo ou links) e Anexo do pedido. O cache só é apagado depois de guardado
+  no destino. O manifest aceita qualquer imagem (image/*): o que não for
+  PNG/JPEG vira JPEG antes de subir.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20873,13 +20996,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.10';
+const APP_VERSAO='2026-11-29.11';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=393;
+const APP_ATUALIZACAO=394;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

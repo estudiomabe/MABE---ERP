@@ -743,6 +743,13 @@ e não numera nada.
   em texto, no papel do Contrato (pdfPapelMabe; DOCS_EXTRA liga aba, título
   e montador). O termo repete prazo e exclusões da Cláusula 8 do Contrato —
   mudou um, mude o outro.
+- Compartilhar → Mabe ERP: "Para onde vai?" (29/11/2026). O que chega (fotos,
+  PDF ou um link) abre #modal-destino-compart: Financeiro (comprovante, o
+  caminho antigo abrirLancCompart), Foto da produção (registro do dia de uma
+  OP em andamento, abrirFotoOP com as fotos postas), Referência no orçamento
+  (anexo ou links) e Anexo do pedido. O cache só é apagado depois de guardado
+  no destino. O manifest aceita qualquer imagem (image/*): o que não for
+  PNG/JPEG vira JPEG antes de subir.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
