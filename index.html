@@ -1550,6 +1550,8 @@ body.lucro-oculto #orc-detalhe-view thead th:nth-child(5), body.lucro-oculto #tb
   #orc-detalhe-view .olho-lucro { margin-left:auto;width:44px;height:44px; }
   .doc-abas { display:flex; }
   .doc-abas .per-tab { flex:1;min-height:44px;padding:6px 4px;font-size:var(--t-apoio,13px); }
+  .doc-abas { flex-wrap:wrap;row-gap:4px; }
+  .doc-abas .per-tab { flex:1 1 30%; }
   .dica-x { width:44px;height:44px;margin:-10px -12px -10px 0;font-size:var(--t-texto,15px); }
   .login-entrar { min-height:48px;font-size:var(--t-texto,15px); }
   .login-esqueci { display:inline-flex;align-items:center;min-height:44px;padding:0 12px; }
@@ -1806,6 +1808,8 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
     <div class="nav-item" onclick="abrirDocumento('recibo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>Recibo do Pedido</div>
     <div class="nav-item" onclick="abrirDocumento('contrato')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 17c1.5-2 3-2 4 0s2.5 2 4 0"/><line x1="8" y1="12" x2="14" y2="12"/></svg>Contrato</div>
     <div class="nav-item" onclick="abrirDocumento('ficha')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l4-4 14 14-4 4z"/><line x1="8" y1="6" x2="10" y2="8"/><line x1="11" y1="9" x2="13" y2="11"/><line x1="14" y1="12" x2="16" y2="14"/></svg>Ficha Técnica</div>
+    <div class="nav-item" onclick="abrirDocumento('cuidados')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg>Manual de Cuidados</div>
+    <div class="nav-item" onclick="abrirDocumento('garantia')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Termo de Garantia</div>
     <span class="nav-label">Sistema</span>
     <div class="nav-item" id="nav-usuarios" onclick="navigate('usuarios')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Usuários</div>
     <div class="nav-item" onclick="navigate('historico')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4"/><polyline points="3 3 3 7 7 7"/></svg>Histórico</div>
@@ -2022,6 +2026,8 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <button type="button" class="per-tab" role="tab" data-modo="recibo" onclick="trocarDocumento('recibo')">Recibo</button>
         <button type="button" class="per-tab" role="tab" data-modo="contrato" onclick="trocarDocumento('contrato')">Contrato</button>
         <button type="button" class="per-tab" role="tab" data-modo="ficha" onclick="trocarDocumento('ficha')">Ficha</button>
+        <button type="button" class="per-tab" role="tab" data-modo="cuidados" onclick="trocarDocumento('cuidados')">Cuidados</button>
+        <button type="button" class="per-tab" role="tab" data-modo="garantia" onclick="trocarDocumento('garantia')">Garantia</button>
       </div>
       <div class="config-card">
         <div class="config-title" id="doc-modelo-titulo">📄 Modelo do Orçamento</div>
@@ -12320,6 +12326,147 @@ function montarPdfContrato(o){
   doc.text('Página '+pg+' de '+n,R,RODAPE_Y+5.5,{align:'right'});}
  return doc;}
 
+/* ================= MANUAL DE CUIDADOS E TERMO DE GARANTIA =================
+   Dois documentos para entregar ao cliente com o móvel, no mesmo papel do Contrato (fundo creme, marca, Helvetica,
+   rodapé com página). O termo repete os prazos e as exclusões da Cláusula 8 do Contrato (90 dias da garantia legal
+   + 12 meses contratuais): se um mudar, o outro precisa mudar junto. Saem com linhas em branco para preencher à mão. */
+function pdfPapelMabe(tituloTxt,subTxt,rodapePadrao){
+ const {jsPDF}=window.jspdf;const doc=new jsPDF();
+ const DARK=[26,23,20],ACCENT=[200,169,110],MUTED=[122,111,98],CREAM=[245,240,232];
+ const emp=DB.config.empresa||{},M=20,R=190,RODAPE_Y=280;
+ const fundo=()=>{doc.setFillColor(...CREAM);doc.rect(0,0,210,297,'F');};
+ fundo();
+ const larguraMarca=46,alturaMarca=larguraMarca/MARCA_PROP;
+ doc.addImage(MARCA_PNG,'PNG',M,16,larguraMarca,alturaMarca,'marca','SLOW');
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
+ let cy=18.5;
+ [enderecoEstudio(emp),emp.telefone,emp.email].filter(Boolean).forEach(t=>{doc.text(String(t),R,cy,{align:'right'});cy+=4.1;});
+ const P={doc,emp,M,R,DARK,MUTED,ACCENT,y:Math.max(16+alturaMarca,cy)+14,vazio:'____________'};
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...DARK);doc.text(tituloTxt,M,P.y);
+ P.y+=6.5;doc.setFontSize(10);doc.setTextColor(...MUTED);doc.text(subTxt,M,P.y);
+ P.y+=4;doc.setDrawColor(...ACCENT);doc.setLineWidth(0.8);doc.line(M,P.y,R,P.y);P.y+=10;
+ /* tamanho da letra, entrelinha e respiros: o termo usa um pouco menos, para caber numa folha só */
+ P.tam=9;P.entre=1.45;P.respItem=1.4;P.respTit=4;P.respBloco=3;
+ P.novaPag=()=>{doc.addPage();fundo();P.y=24;};
+ P.cabe=h=>{if(P.y+h>RODAPE_Y-8)P.novaPag();};
+ /* texto corrido com quebra de página; "marca" põe um marcador na 1ª linha, com o texto recuado */
+ P.bloco=(texto,op)=>{op=op||{};
+  const tam=op.tam||P.tam,estilo=op.estilo||'normal',cor=op.cor||DARK,recuo=op.recuo||0,depois=op.depois===undefined?P.respBloco:op.depois;
+  doc.setFont('helvetica',estilo);doc.setFontSize(tam);
+  const linhas=doc.splitTextToSize(String(texto),R-M-recuo),alt=tam*0.352778*P.entre;
+  P.y+=op.antes||0;
+  if(P.y+Math.min(linhas.length,3)*alt>RODAPE_Y-8)P.novaPag();
+  linhas.forEach((l,i)=>{if(P.y>RODAPE_Y-8)P.novaPag();
+   if(i===0&&op.marca){doc.setTextColor(...ACCENT);doc.setFont('helvetica','bold');doc.text(op.marca,M+recuo-4.2,P.y);doc.setFont('helvetica',estilo);}
+   doc.setTextColor(...cor);doc.text(l,M+recuo,P.y);P.y+=alt;});
+  P.y+=depois;};
+ /* título de seção não fica sozinho no pé da página */
+ P.titulo=t=>{P.cabe(20);P.bloco(t,{tam:P.tam+0.5,estilo:'bold',antes:P.respTit,depois:2});};
+ P.item=t=>P.bloco(t,{recuo:5,marca:'•',depois:P.respItem});
+ /* campo para preencher à mão: rótulo e linha até a largura pedida */
+ P.campo=(rot,x,ate)=>{doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTED);doc.text(rot,x,P.y);
+  doc.setDrawColor(...MUTED);doc.setLineWidth(0.2);doc.line(x+doc.getTextWidth(rot)+2,P.y+0.8,ate,P.y+0.8);};
+ P.fechar=()=>{const n=doc.internal.getNumberOfPages();let rodape='';
+  doc.setFont('helvetica','normal');doc.setFontSize(7);
+  for(const parte of [enderecoEstudio(emp),emp.telefone,emp.email].filter(Boolean)){
+   const tent=rodape?rodape+'   ·   '+parte:String(parte);if(doc.getTextWidth(tent)<=(R-M)-30)rodape=tent;else break;}
+  for(let pg=1;pg<=n;pg++){doc.setPage(pg);
+   doc.setDrawColor(...ACCENT);doc.setLineWidth(0.4);doc.line(M,RODAPE_Y,R,RODAPE_Y);
+   doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...MUTED);
+   doc.text(rodape||rodapePadrao,M,RODAPE_Y+5.5);doc.text('Página '+pg+' de '+n,R,RODAPE_Y+5.5,{align:'right'});}
+  return doc;};
+ return P;}
+/* "telefone/WhatsApp 21 9...., e-mail ..." do cadastro do estúdio; sem eles, linha em branco */
+function contatoEstudioTxt(P){const e=P.emp,partes=[];
+ if(e.telefone)partes.push('telefone/WhatsApp '+e.telefone);if(e.email)partes.push('e-mail '+e.email);
+ return partes.length?partes.join(' ou '):P.vazio;}
+function montarPdfCuidados(){
+ const P=pdfPapelMabe('MANUAL DE CUIDADOS','MÓVEIS EM MADEIRA MACIÇA','Manual de cuidados com o móvel de madeira');
+ P.bloco('Seu móvel foi feito à mão, em madeira maciça, para durar muitos anos. Com alguns cuidados simples ele envelhece bonito e ganha história com o tempo. Guarde este manual junto com o Termo de Garantia.',{tam:9.5,cor:P.MUTED,depois:3});
+ P.titulo('1. A MADEIRA É UM MATERIAL VIVO');
+ P.item('A madeira acompanha a umidade e a temperatura do ambiente. Pequenas variações de medida, leves estalos nos primeiros meses e o ajuste de portas e gavetas às estações são normais.');
+ P.item('Cor, veios e nós mudam de uma peça para outra, e com a luz a madeira muda de tom aos poucos. Isso faz parte da beleza do material e não é defeito.');
+ P.titulo('2. LIMPEZA DO DIA A DIA');
+ P.item('Tire o pó com pano macio e seco ou com espanador.');
+ P.item('Para limpar, use pano macio levemente úmido, só com água ou com algumas gotas de sabão neutro, e seque em seguida com pano seco.');
+ P.item('Líquido derramado: absorva na hora com pano seco, sem esfregar.');
+ P.titulo('3. O QUE EVITAR');
+ P.item('Álcool, solventes, água sanitária, limpadores multiuso, desengordurantes, produtos abrasivos e lustra-móveis com silicone.');
+ P.item('Esponja áspera, palha de aço e panos que soltam fiapos duros.');
+ P.item('Encharcar a madeira ou deixar água parada sobre ela, inclusive vasos de planta sem prato.');
+ P.item('Panela, travessa ou xícara quente e copo gelado direto na superfície: use descanso e porta-copos.');
+ P.item('Arrastar objetos pesados sobre o tampo ou arrastar o móvel pelo chão: levante sempre.');
+ P.item('Peso além do uso normal em prateleiras, portas e gavetas.');
+ P.titulo('4. O LUGAR CERTO');
+ P.item('Evite sol direto: ele resseca e desbota a madeira. Nas horas de sol forte, use cortina ou persiana.');
+ P.item('Mantenha o móvel longe de aquecedor, lareira, saída de ar-condicionado, janela que pega chuva e parede com infiltração ou mofo.');
+ P.item('Ambiente ventilado conserva melhor. Deixe um pequeno espaço entre o móvel e a parede para o ar circular.');
+ P.item('Casa fechada por muito tempo: ao voltar, abra e ventile, e confira se não há umidade.');
+ P.titulo('5. MANUTENÇÃO DO ACABAMENTO');
+ P.item('Acabamento em óleo ou cera: quando a madeira ficar opaca ou com aspecto seco, reaplique o produto indicado pelo estúdio, em geral uma vez por ano (mesas e tampos de uso intenso, a cada seis meses). Passe uma camada fina com pano macio, espere alguns minutos e retire todo o excesso.');
+ P.item('Acabamento em verniz ou laca: não precisa de óleo nem de cera, só da limpeza com pano úmido. Desgaste ou risco fundo no verniz pede reparo profissional.');
+ P.item('Antes de usar qualquer produto novo, teste numa parte escondida do móvel.');
+ P.titulo('6. PORTAS, GAVETAS E FERRAGENS');
+ P.item('Abra e feche sem forçar e não se apoie em portas e gavetas abertas.');
+ P.item('Com o uso, uma dobradiça pode desalinhar ou um parafuso pode soltar: um ajuste resolve. Fale com a gente antes de desmontar qualquer parte.');
+ P.item('Cadeiras: evite se balançar sobre os pés de trás. Mesas e cadeiras: confira os encaixes de tempos em tempos.');
+ P.titulo('7. RISCOS, MANCHAS E PEQUENOS DANOS');
+ P.item('Em acabamento a óleo, marcas leves costumam sumir com nova aplicação do óleo.');
+ P.item('Risco fundo, mancha branca de calor ou de água, lasca ou trinca: não tente lixar nem colar em casa. Fale com o estúdio, que avalia e, muitas vezes, resolve com um reparo simples.');
+ P.titulo('8. MUDANÇA E TRANSPORTE');
+ P.item('Esvazie o móvel, tire tampos e prateleiras soltos e proteja quinas e cantos com manta.');
+ P.item('Levante, nunca arraste. Sempre que possível, chame o estúdio para desmontar e montar.');
+ P.item('Desmontagem, reparo ou transporte feitos por terceiros podem danificar o móvel e não são cobertos pela garantia.');
+ P.cabe(24);
+ P.bloco('Ficou alguma dúvida? Fale com a gente: '+contatoEstudioTxt(P)+'.',{tam:9.5,estilo:'bold',antes:6,depois:2});
+ P.bloco('Estúdio Mabe · marcenaria · madeira maciça',{tam:8,cor:P.MUTED});
+ return P.fechar();}
+function montarPdfGarantia(){
+ const P=pdfPapelMabe('TERMO DE GARANTIA','MOBILIÁRIO SOB MEDIDA EM MADEIRA MACIÇA','Termo de garantia do mobiliário');
+ const {M,R}=P,meio=M+(R-M)*0.62;
+ P.tam=8.2;P.entre=1.36;P.respItem=0.7;P.respTit=2.4;P.respBloco=1.8;P.y-=5;
+ /* dados da entrega, para preencher à mão */
+ P.campo('Cliente:',M,meio-6);P.campo('CPF/CNPJ:',meio,R);P.y+=7;
+ P.campo('Pedido nº:',M,meio-6);P.campo('Entrega:',meio,R);P.y+=7;
+ P.campo('Peça(s):',M,R);P.y+=7;
+ P.campo('Local de instalação:',M,R);P.y+=5;
+ P.titulo('1. PRAZO');
+ P.bloco('1.1. Além da garantia legal de 90 dias prevista no art. 26 do Código de Defesa do Consumidor, o Estúdio Mabe concede garantia contratual de 12 (doze) meses, contados da data da entrega, ao mobiliário descrito acima. A garantia contratual é complementar à legal, nos termos do art. 50 do mesmo Código.');
+ P.titulo('2. O QUE A GARANTIA COBRE');
+ P.item('Defeitos de fabricação: colagens, encaixes, estrutura e peças fabricadas pelo estúdio.');
+ P.item('Falhas de montagem e de instalação feitas pela equipe do estúdio.');
+ P.item('Defeitos das ferragens fornecidas pelo estúdio: dobradiças, corrediças, puxadores e fechos.');
+ P.bloco('2.1. Constatado o defeito, o estúdio fará o reparo e, quando o reparo não for possível, a troca da peça ou do componente, sem custo para o cliente.',{antes:2});
+ P.titulo('3. O QUE NÃO É COBERTO');
+ P.item('Danos causados por umidade excessiva, infiltração, vazamento ou exposição direta ao sol e à chuva.');
+ P.item('Riscos, manchas, queimaduras, impactos e mau uso.');
+ P.item('Limpeza com produtos abrasivos, solventes ou álcool, ou em desacordo com o Manual de Cuidados.');
+ P.item('Sobrecarga das peças e uso diferente daquele para o qual o móvel foi feito.');
+ P.item('Alterações, reparos, desmontagem ou transporte feitos por terceiros.');
+ P.item('Desgaste natural pelo uso, inclusive do acabamento em óleo, cera ou verniz.');
+ P.item('As variações próprias da madeira: cor, veios, nós, mudança de tom com a luz e pequenas movimentações com a umidade e a temperatura.');
+ P.titulo('4. COMO ACIONAR A GARANTIA');
+ P.bloco('4.1. Avise o estúdio pelo '+contatoEstudioTxt(P)+', informando o número do pedido, o problema e, se possível, fotos.');
+ P.bloco('4.2. O atendimento será agendado em até 5 dias úteis do aviso e feito no local ou na oficina do estúdio, conforme a natureza do reparo.');
+ P.bloco('4.3. Guarde este termo junto com o Manual de Cuidados entregue com o móvel: seguir as orientações do manual é condição para o atendimento em garantia.');
+ /* recebimento e assinaturas: sempre inteiros na mesma página */
+ P.cabe(42);
+ P.bloco('Declaro que recebi o mobiliário descrito acima, conferido e em perfeito estado, junto com este Termo de Garantia e o Manual de Cuidados.',{antes:3,depois:6});
+ const {doc,emp,MUTED,DARK,vazio}=P;
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUTED);
+ doc.text(([emp.cidade,emp.estado].filter(Boolean).join(' - ')||vazio)+', '+vazio+' de '+vazio+' de '+vazio+'.',M,P.y);
+ P.y+=14;
+ const meia=(R-M-14)/2;
+ doc.setDrawColor(...MUTED);doc.setLineWidth(0.2);doc.line(M,P.y,M+meia,P.y);doc.line(R-meia,P.y,R,P.y);
+ doc.setFontSize(8);doc.setTextColor(...DARK);doc.text('ESTÚDIO MABE',M,P.y+5);doc.text('CLIENTE',R-meia,P.y+5);
+ return P.fechar();}
+/* os documentos de texto da seção Documentos: aba, título, explicação e o montador do PDF */
+const DOCS_EXTRA={
+ cuidados:{nome:'Manual de Cuidados',titulo:'🪵 Manual de Cuidados',montar:montarPdfCuidados,
+  sub:'Para entregar ao cliente junto com o móvel: a madeira como material vivo, limpeza, o que evitar, o lugar certo, manutenção do óleo e da cera, ferragens, pequenos danos e mudança. No fim, o telefone e o e-mail do estúdio (Configurações).'},
+ garantia:{nome:'Termo de Garantia',titulo:'🛡️ Termo de Garantia',montar:montarPdfGarantia,
+  sub:'Termo para entregar e assinar na entrega do móvel. Os prazos e o que não é coberto são os mesmos da Cláusula 8 do Contrato: 90 dias da garantia legal mais 12 meses de garantia do estúdio. Cliente, pedido e peças saem como linha para preencher. É um modelo: vale passar pelo seu advogado antes de usar.'}};
+
 /* ================= PRODUÇÃO (PCP) ================= */
 const ETAPAS=['📋 Planejamento','🪚 Corte & Usinagem','🔨 Montagem','🎨 Acabamento','🔁 Retrabalho','📦 Pronto','🚚 Entregue'];
 const ETAPA_FINAL=ETAPAS.length-1;
@@ -16884,11 +17031,22 @@ function trocarDocumento(modo){if(modo===DOC_MODO)return;DOC_MODO=modo;marcarMen
 function marcarMenuDocumento(){
  document.querySelectorAll('.nav-item').forEach(n=>{const o=n.getAttribute('onclick')||'';
   if(o.indexOf('abrirDocumento')>-1)n.classList.toggle('active',o.indexOf("'"+DOC_MODO+"'")>-1);});}
-function tituloDocumento(){return 'Documentos — '+(DOC_MODO==='ficha'?'Modelo de Ficha Técnica':DOC_MODO==='contrato'?'Modelo de Contrato':DOC_MODO==='recibo'?'Modelo do Recibo':'Modelo do Orçamento');}
+function tituloDocumento(){const ex=DOCS_EXTRA[DOC_MODO];if(ex)return 'Documentos — '+ex.nome;
+ return 'Documentos — '+(DOC_MODO==='ficha'?'Modelo de Ficha Técnica':DOC_MODO==='contrato'?'Modelo de Contrato':DOC_MODO==='recibo'?'Modelo do Recibo':'Modelo do Orçamento');}
 async function verModeloDocumento(){
  const aviso=$('doc-modelo-aviso'),frame=$('doc-modelo-frame');if(!aviso)return;
  document.querySelectorAll('#doc-abas .per-tab').forEach(b=>{const ativa=b.dataset.modo===DOC_MODO;
   b.classList.toggle('active',ativa);b.setAttribute('aria-selected',ativa?'true':'false');});
+ /* os documentos que só têm texto (manual de cuidados, termo de garantia) vêm da tabela DOCS_EXTRA */
+ const ex=DOCS_EXTRA[DOC_MODO];
+ if(ex){$('doc-modelo-titulo').textContent=ex.titulo;$('doc-modelo-sub').textContent=ex.sub;
+  aviso.textContent='Montando o modelo...';
+  if(!await libPronta('jspdf')){aviso.textContent='Não consegui carregar o gerador de PDF.';return;}
+  const doc=ex.montar();
+  if(MODELO_URL)URL.revokeObjectURL(MODELO_URL);
+  MODELO_URL=doc.output('bloburl').toString();
+  frame.src=MODELO_URL;frame.style.display='block';
+  aviso.textContent=ex.nome+' · '+doc.internal.getNumberOfPages()+' página(s)';return;}
  const recibo=DOC_MODO==='recibo',contrato=DOC_MODO==='contrato',ficha=DOC_MODO==='ficha';
  $('doc-modelo-titulo').textContent=ficha?'📐 Modelo de Ficha Técnica':contrato?'📝 Modelo de Contrato':recibo?'🧾 Modelo do Recibo do Pedido':'📄 Modelo do Orçamento';
  $('doc-modelo-sub').textContent=ficha
@@ -19108,6 +19266,10 @@ e não numera nada.
   as ordens em andamento do pedido ficam com o responsável = quem trabalhou
   nele no dia mais recente com turno ("A e B"; respPelosTurnos). Pedido sem
   turno não mexe no responsável.
+- Documentos › Manual de Cuidados e Termo de Garantia (29/11/2026): modelos
+  em texto, no papel do Contrato (pdfPapelMabe; DOCS_EXTRA liga aba, título
+  e montador). O termo repete prazo e exclusões da Cláusula 8 do Contrato —
+  mudou um, mude o outro.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20727,13 +20889,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.7';
+const APP_VERSAO='2026-11-29.8';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=390;
+const APP_ATUALIZACAO=391;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

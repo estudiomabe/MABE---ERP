@@ -739,6 +739,10 @@ e não numera nada.
   as ordens em andamento do pedido ficam com o responsável = quem trabalhou
   nele no dia mais recente com turno ("A e B"; respPelosTurnos). Pedido sem
   turno não mexe no responsável.
+- Documentos › Manual de Cuidados e Termo de Garantia (29/11/2026): modelos
+  em texto, no papel do Contrato (pdfPapelMabe; DOCS_EXTRA liga aba, título
+  e montador). O termo repete prazo e exclusões da Cláusula 8 do Contrato —
+  mudou um, mude o outro.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
