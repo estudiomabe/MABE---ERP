@@ -735,6 +735,10 @@ e não numera nada.
   horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
   orçado × gasto, somados, e o lucro previsto × real, com o que está na
   ficha agora (itens e horas ainda não salvos também contam).
+- Responsável da OP pelos turnos (29/11/2026): ao lançar ou repetir turnos,
+  as ordens em andamento do pedido ficam com o responsável = quem trabalhou
+  nele no dia mais recente com turno ("A e B"; respPelosTurnos). Pedido sem
+  turno não mexe no responsável.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;

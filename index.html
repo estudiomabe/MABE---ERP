@@ -6389,6 +6389,30 @@ function gravarTurnosVenda(vid,mudar){
   const v=DB.vendas.find(x=>x.id===vid);if(v)v.turnos=nova;saveDB();
   return {ok:true};});}
 const erroTurno=e=>semJargaoDeRede(String((e&&e.message)||e||'erro desconhecido'));
+/* O responsável da ordem de produção acompanha os turnos (pedido do dono, 29/11/2026): é quem está trabalhando no
+   pedido no dia mais recente com turno lançado nele até hoje — um nome, ou "Fulano e Beltrano" se cada um pegou um
+   turno. Vale só para as ordens em andamento do pedido. Lançar um dia esquecido, mais antigo, não mexe; pedido sem
+   turno nenhum fica com o responsável que tinha. Trocar o responsável à mão continua valendo até o próximo turno
+   lançado naquele pedido. */
+const juntarNomes=l=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
+function respDosTurnos(v){const ts=turnosDe(v);if(!ts.length)return '';
+ /* o dia que vale é o de hoje ou o último antes dele; um dia já planejado à frente só conta se não houver nenhum até hoje */
+ const hj=today(),dias=[...new Set(ts.map(t=>t.data))].sort(),ate=dias.filter(d=>d<=hj);
+ const ult=ate.length?ate[ate.length-1]:dias[0];
+ const nomes=[];
+ ts.filter(t=>t.data===ult).sort((a,b)=>String(a.turno).localeCompare(String(b.turno)))
+  .forEach(t=>{const n=String(t.nome||'').trim();if(n&&!nomes.includes(n))nomes.push(n);});
+ return juntarNomes(nomes);}
+async function respPelosTurnos(vids){
+ for(const vid of new Set(vids)){
+  const v=DB.vendas.find(x=>x.id===vid);if(!v)continue;
+  const resp=respDosTurnos(v);if(!resp)continue;
+  for(const o of DB.producao.filter(o=>!opFinalizada(o)&&(pedidoDaOp(o)||{}).id===v.id)){
+   if((o.resp||'')===resp)continue;
+   const antes=o.resp||'';o.resp=resp;
+   const {error}=await supa.from('producao').update({resp}).eq('id',o.id);
+   if(error){o.resp=antes;continue;}
+   syncSheets('producao','upsert',o);}}}
 async function definirTurno(pessoaId,turno,vid,sel){
  const dia=TURNO_DIA||today();
  const mesmo=t=>t&&t.data===dia&&t.pessoa===pessoaId&&t.turno===turno;
@@ -6409,6 +6433,7 @@ async function definirTurno(pessoaId,turno,vid,sel){
  if(erro){toast('O turno não foi salvo: '+erroTurno(erro)+'.','error',8000);renderTurnosPcp();return;}
  const v=vid&&DB.vendas.find(x=>x.id===vid);
  const det=p.nome+', '+rotTurno(turno).toLowerCase()+' de '+fmtD(dia)+': '+(v?'V-'+pad(v.num):'sem pedido');
+ await respPelosTurnos(comEle.concat(vid?[vid]:[]));
  commit('editar','Produção','Turno — '+det);
  toast(det,'success',2500);}
 async function repetirTurnos(btn){
@@ -6421,6 +6446,7 @@ async function repetirTurnos(btn){
   const igual=t=>novos.some(x=>x.data===t.data&&x.pessoa===t.pessoa&&x.turno===t.turno);
   const r=await gravarTurnosVenda(vid,l=>l.filter(t=>!igual(t)).concat(novos));
   if(r.error)falhas.push(erroTurno(r.error));else feitos+=novos.length;}
+ if(feitos)await respPelosTurnos([...plano.porVenda.keys()]);
  if(feitos)commit('editar','Produção','Turnos de '+fmtD(dia)+': repetidos de '+fmtD(plano.ult)+' ('+plural(feitos,'turno','turnos')+')');
  else renderTurnosPcp();
  if(falhas.length)toast('Parte dos turnos não foi salva: '+falhas[0]+'. Confira o quadro.','error',8000);
@@ -6466,7 +6492,7 @@ function renderTurnosPcp(){const el=$('pcp-turnos');if(!el)return;
   +[...porPed.values()].sort((a,b)=>b.h-a.h).map(x=>'<div class="tn-resumo-linha"><span>V-'+pad(x.v.num)+' · '+esc(cliName(x.v.cliId))+'</span><span>'+plural(x.n,'turno','turnos')+' · '+fmtHoras(x.h)+'</span></div>').join('')
   +(porPed.size>1?'<div class="tn-resumo-linha tot"><span>Total</span><span>'+plural(totN,'turno','turnos')+' · '+fmtHoras(totH)+'</span></div>':'')
   +'</div>';
- h+='<div class="tn-dica">Toque no quadrinho para escolher o pedido. Cada turno conta '+fmtHoras(cfg.manha)+' de manhã e '+fmtHoras(cfg.tarde)+' à tarde, e as horas entram no pedido, em “Horas trabalhadas neste projeto”, e na Análise de pedidos.</div>';
+ h+='<div class="tn-dica">Toque no quadrinho para escolher o pedido. Cada turno conta '+fmtHoras(cfg.manha)+' de manhã e '+fmtHoras(cfg.tarde)+' à tarde, e as horas entram no pedido, em “Horas trabalhadas neste projeto”, e na Análise de pedidos. O responsável da ordem de produção do pedido passa a ser quem está no turno.</div>';
  el.innerHTML=h;}
 /* dentro do pedido: os turnos que o quadro lançou, por pessoa, com o dia a dia recolhido */
 function pintarTurnosDoPedido(v){const el=$('vnd-turnos');if(!el)return;
@@ -19078,6 +19104,10 @@ e não numera nada.
   horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
   orçado × gasto, somados, e o lucro previsto × real, com o que está na
   ficha agora (itens e horas ainda não salvos também contam).
+- Responsável da OP pelos turnos (29/11/2026): ao lançar ou repetir turnos,
+  as ordens em andamento do pedido ficam com o responsável = quem trabalhou
+  nele no dia mais recente com turno ("A e B"; respPelosTurnos). Pedido sem
+  turno não mexe no responsável.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20697,13 +20727,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.5';
+const APP_VERSAO='2026-11-29.6';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=388;
+const APP_ATUALIZACAO=389;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
