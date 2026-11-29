@@ -1,6 +1,6 @@
 # Arquitetura do ERP — Estúdio Mabe
 
-Documento técnico gerado automaticamente pelo próprio sistema em 28/11/2026.
+Documento técnico gerado automaticamente pelo próprio sistema em 29/11/2026.
 Descreve COMO este ERP foi projetado e construído — tecnologias, banco de dados,
 módulos e regras de negócio — para que o sistema possa ser recriado do zero,
 mesmo sem acesso ao código-fonte original.
@@ -701,6 +701,17 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 1 (28/11/2026): R24 — no celular o PDF pronto
+  abre "PDF pronto" com Compartilhar (navigator.share com o arquivo: WhatsApp,
+  e-mail...) e Baixar (entregarPdf; no computador baixa como sempre; o
+  Imprimir do celular vai pela mesma janela). R10 — janela ou ficha (pedido,
+  orçamento, item) com algo digitado pergunta "Descartar o que você mudou e
+  ainda não salvou?" ao fechar pelo ✕, Cancelar, ← Voltar, tocando fora ou
+  pelo voltar do Android (marcarSujo/podeDescartar; salvar fecha direto). R14
+  — no celular todo alvo de toque com pelo menos 44px (medidos 66 tipos
+  abaixo); o "i", a etiqueta de status e o "▸ itens" ganham área de toque
+  invisível. R23 — campo de número com o teclado certo (inputmode decimal ou
+  numeric, tecladoCertoNosNumeros).
 - Auditoria "app de ponta", item 5 (28/11/2026): escala de letras com
   nome (--t-micro 10 · --t-mini 11 · --t-rotulo 12 · --t-apoio 13 ·
   --t-corpo 14 · --t-texto 15 · --t-campo 16 · --t-titulo 18; no celular
@@ -1959,4 +1970,4 @@ são as partes mais complexas do sistema.
 
 
 ---
-Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 28/11/2026.
+Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 29/11/2026.

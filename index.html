@@ -1518,6 +1518,22 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #fin-per-bar .per-tab { min-height:44px;padding:6px 14px;font-size:var(--t-apoio,13px); }
   #fin-per-bar select { min-height:52px; }
 }
+/* R14 (auditoria do celular): no celular todo alvo de toque tem pelo menos 44px de altura (o mínimo do iOS e do
+   Android). Medido antes: 66 tipos abaixo disso — ✏️/🗑️ dos cartões (40), Aprovar/Reprovar (26), botões das barras (25),
+   Mês/Ano/Tudo (27), o "i" (18). Onde crescer desarrumaria a linha (o "i", a etiqueta de status, o "▸ 1 item"), cresce só
+   a área de toque, por baixo, sem mudar o desenho. */
+@media (max-width:860px) {
+  /* !important: os cartões e a Produção têm regras próprias, mais fortes, que fixavam 37–40px */
+  .btn, .btn-sm, .per-tab, .pc-link, select, .ordem-cel, .olho-lucro, .btn-olho, .pcp-aba, .pcp-etapa-btn, summary { min-height:44px !important; }
+  .modal-close { min-width:44px !important;min-height:44px !important; }
+  .btn, .btn-sm { display:inline-flex;align-items:center; }
+  #topbar .btn-ghost { min-width:44px;justify-content:center; }
+  .pc-link { display:inline-flex;align-items:center; }
+  .como-btn, .status-drop, .pc-itens-btn { position:relative; }
+  .como-btn::after { content:'';position:absolute;inset:-13px; }
+  .status-drop::after { content:'';position:absolute;inset:-9px -4px; }
+  .pc-itens-btn::after { content:'';position:absolute;inset:-13px -6px; }
+}
 </style>
 </head>
 <body class="sem-origem sem-fin-obs">
@@ -2333,6 +2349,14 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   </div>
   <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-reprovar-orc')">Cancelar</button><button class="btn btn-danger" onclick="confirmarReprovarOrc()">✗ Reprovar</button></div>
 </div></div>
+<div class="modal-overlay" id="modal-pdf-pronto"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><div class="modal-title">📄 PDF pronto</div><button class="modal-close" onclick="closeModal('modal-pdf-pronto')">✕</button></div>
+  <div class="modal-body"><div id="pdfp-nome" style="font-weight:600;overflow-wrap:anywhere;margin-bottom:14px"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button type="button" class="btn btn-primary" style="justify-content:center;min-height:48px" onclick="compartilharPdfPronto()">📤 Compartilhar (WhatsApp, e-mail…)</button>
+      <button type="button" class="btn btn-ghost" style="justify-content:center;min-height:48px" onclick="baixarPdfPronto()">⬇️ Baixar no celular</button>
+    </div></div>
+</div></div>
 <div class="modal-overlay" id="modal-nfe-info"><div class="modal" style="max-width:520px">
   <div class="modal-header"><div class="modal-title">📋 Nota Fiscal Eletrônica</div><button class="modal-close" onclick="closeModal('modal-nfe-info')">✕</button></div>
   <div class="modal-body" style="font-size:var(--t-apoio,13px);line-height:1.7;color:var(--text)">
@@ -2541,6 +2565,23 @@ async function libPronta(nome){const ok=await carregarLib(nome);
  if(!ok)toast('Não consegui carregar a biblioteca '+LIB_NOMES[nome]+'. Verifique sua conexão e tente de novo.','error',7000);
  return ok;}
 
+/* ================= R24. PDF DIRETO NO WHATSAPP =================
+   No celular (toque, com o Compartilhar do sistema que aceita arquivo), o PDF pronto abre uma janela com
+   "Compartilhar" — a lista do Android com WhatsApp, e-mail, Drive... — e "Baixar". O Compartilhar precisa de um toque
+   recente, e a geração (fontes, imagens) pode passar disso: por isso a janela, que dá um toque novo. No computador,
+   ou sem o Compartilhar, baixa como sempre. Devolve true quando baixou direto (quem chama avisa "confira os downloads"). */
+let PDF_PRONTO=null;
+function entregarPdf(doc,nome){
+ if(!window.matchMedia('(hover:none)').matches||!navigator.canShare){doc.save(nome);return true;}
+ let file=null;try{file=new File([doc.output('blob')],nome,{type:'application/pdf'});}catch(e){}
+ if(!file||!navigator.canShare({files:[file]})){doc.save(nome);return true;}
+ PDF_PRONTO={doc,nome,file};$('pdfp-nome').textContent=nome;openModal('modal-pdf-pronto');return false;}
+async function compartilharPdfPronto(){const p=PDF_PRONTO;if(!p)return;
+ try{await navigator.share({files:[p.file],title:p.nome});closeModal('modal-pdf-pronto');}
+ catch(e){if(e&&e.name==='AbortError')return;
+  p.doc.save(p.nome);closeModal('modal-pdf-pronto');toast('Não deu para compartilhar daqui: o PDF foi baixado. Abra pelo WhatsApp (anexar → documento).','info',8000);}}
+function baixarPdfPronto(){const p=PDF_PRONTO;if(!p)return;p.doc.save(p.nome);closeModal('modal-pdf-pronto');toast('PDF baixado — está na pasta Downloads.','success');}
+
 /* ================= HELPERS ================= */
 const $=id=>document.getElementById(id);
 /* 8. "1 pedido", "3 pedidos" — no lugar do "pedido(s)" */
@@ -2659,9 +2700,32 @@ function toast(msg,type,ms){const c=$('toast-container');
  if(!fixo)setTimeout(()=>fecharToast(t),ms||3200);
  return t;}
 function fecharToast(t){if(!t||!t.parentNode)return;t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);}
-function openModal(id){const m=$(id),ja=m.classList.contains('open');m.classList.add('open');if(!ja)marcarPassoVoltar();}
-function closeModal(id){$(id).classList.remove('open');}
-document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function openModal(id){tecladoCertoNosNumeros($(id));const m=$(id),ja=m.classList.contains('open');if(!ja)delete m.dataset.sujo;m.classList.add('open');if(!ja)marcarPassoVoltar();}
+/* R23: campo de número abre o teclado certo — com vírgula para dinheiro e medidas, só dígitos para quantidade e dias.
+   Feito na hora de desenhar (as fichas montam campos novos), só onde ainda não foi dito. */
+function tecladoCertoNosNumeros(raiz){(raiz||document).querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>{
+ const passo=i.getAttribute('step')||'',chave=(i.id+' '+i.className).toLowerCase();
+ const inteiro=!/[.,]/.test(passo)&&/(qty|qtd|est\b|min\b|dias|dia|horas?|prazo|hmes|tempo|int\b|umidade)/.test(chave);
+ i.setAttribute('inputmode',inteiro?'numeric':'decimal');if(!i.getAttribute('enterkeyhint'))i.setAttribute('enterkeyhint','done');});}
+function closeModal(id){const m=$(id);m.classList.remove('open');delete m.dataset.sujo;}
+/* ================= R10. "DESCARTAR ALTERAÇÕES?" =================
+   O que se digita numa janela (ou na ficha do pedido / do orçamento e do item) marca ela como "mexida". Fechar pelo ✕,
+   pelo Cancelar, pelo ← Voltar, tocando fora ou pelo voltar do Android pergunta antes de jogar fora. Salvar fecha
+   direto (pelo código, sem passar por aqui). Campo de busca não conta. */
+const FICHAS_SUJAVEIS=['vendas-form-view','orc-form-view','orc-header-view','orc-catalogo-view'];
+function marcarSujo(e){const t=e.target;if(!t||!t.closest||t.type==='search'||/busca/i.test(t.id||'')||t.closest('[data-nao-suja]'))return;
+ const m=t.closest('.modal-overlay.open');if(m){m.dataset.sujo='1';return;}
+ const v=FICHAS_SUJAVEIS.map(id=>$(id)).find(el=>el&&el.contains(t));if(v)v.dataset.sujo='1';}
+document.addEventListener('input',marcarSujo,true);document.addEventListener('change',marcarSujo,true);
+function podeDescartar(el){if(!el||el.dataset.sujo!=='1')return true;
+ if(!confirm('Descartar o que você mudou e ainda não salvou?'))return false;delete el.dataset.sujo;return true;}
+/* ✕, Cancelar e ← Voltar: pergunta antes; se a pessoa quiser continuar, o clique não chega ao botão */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
+ const txt=b.textContent.trim();let alvo=null;
+ if(b.classList.contains('modal-close')||(b.closest('.modal-footer')&&/^(Cancelar|Fechar)$/.test(txt)))alvo=b.closest('.modal-overlay');
+ else if(/^←\s*Voltar/.test(txt))alvo=FICHAS_SUJAVEIS.map(id=>$(id)).find(el=>el&&el.contains(b));
+ if(alvo&&!podeDescartar(alvo)){e.stopPropagation();e.preventDefault();}},true);
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&podeDescartar(m))m.classList.remove('open');}));
 
 /* ================= DATABASE ================= */
 const DKEY='erp_mabe_db_v2', SKEY='erp_mabe_session', LASTSEC_KEY='erp_mabe_last_section';
@@ -3167,7 +3231,9 @@ function abrirRotaInicial(){let guardada='';try{guardada=localStorage.getItem(LA
  const tenta=r=>{if(!r||!/^#\//.test(r))return false;if(r===rotaAtual())return true;return abrirRota(r);};
  if(!tenta(location.hash))tenta(guardada);
  atualizarRota();}
-function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;atualizarRota();if(antes===view)return;
+function trocarVista(sec,view){const antes=VISTA[sec];VISTA[sec]=view;atualizarRota();
+ {const v=$((sec==='orcamentos'?'orc-':'vendas-')+view+'-view');if(v&&antes!==view)delete v.dataset.sujo;}
+ if(antes===view)return;
  if(view!=='lista')marcarPassoVoltar();
  const c=$('content');if(!c)return;
  if(antes==='lista')POS_LISTA[sec]=c.scrollTop;
@@ -3249,7 +3315,7 @@ function navigate(sec){
  if(sec==='vendas'&&!ITEM_PARA_PEDIDO)vndShow('lista');
  /* a Agenda tem rolagem própria (vai para hoje logo abaixo) */
  if(!mesmaAba)irAoTopo();else if(naLista&&sec!=='calendario')irAoTopo(true);
- renderSection(sec);
+ renderSection(sec);tecladoCertoNosNumeros($('section-'+sec));
  /* 3. volta para a altura em que estava na lista (quem chamou o navigate pode rolar para outro lugar depois) */
  if(!mesmaAba&&sec!=='calendario'&&POS_SEC[sec]&&(!(sec in VISTA)||VISTA[sec]==='lista')){const c=$('content');if(c)c.scrollTop=POS_SEC[sec];}
  atualizarRota();
@@ -4201,8 +4267,7 @@ async function gerarPdfDashboard(){if(!guardValores())return;
   doc.text('Estúdio Mabe — Relatório gerado em '+fmtD(today()),marginX,290);
   doc.text('Página '+p+' de '+totalPaginas,196,290,{align:'right'});}
 
- doc.save('Relatorio-Dashboard-Mabe-'+today()+'.pdf');
- toast('Relatório em PDF gerado! Confira sua pasta de downloads.','success');}
+ if(entregarPdf(doc,'Relatorio-Dashboard-Mabe-'+today()+'.pdf'))toast('Relatório em PDF gerado! Confira sua pasta de downloads.','success');}
 
 /* ================= SUPABASE ================= */
 const SUPA_URL='https://fzlkuceflazohljpnkgi.supabase.co';
@@ -6248,7 +6313,7 @@ async function executarImpressaoPedido(v,imagens,semValores){
     o sufixo "oficina", que diz para que ela serve. */
  const nome=(MODO_IMPRESSAO==='recibo'?'Recibo-V-':'Pedido-V-')+pad(v.num)+'-'+textoParaArquivo(cliName(v.cliId))+(semValores?'-oficina':'')+'.pdf';
  /* no celular um PDF aberto em aba não imprime: entrega o arquivo, que abre no leitor com a opção de imprimir */
- if(window.matchMedia('(hover:none)').matches){doc.save(nome);toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
+ if(window.matchMedia('(hover:none)').matches){if(entregarPdf(doc,nome))toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
  doc.autoPrint();
  const w=window.open(doc.output('bloburl'),'_blank');
  if(!w){doc.save(nome);toast('O navegador bloqueou a janela de impressão — o PDF foi baixado para você imprimir.','info',7000);}}
@@ -6260,8 +6325,7 @@ async function gerarReciboVenda(id){if(!guardValores())return;const v=DB.vendas.
  await carregarFontesPdf();
  const doc=montarPdfRecibo(v);
  const nomeArquivoCli=cliName(v.cliId).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/(^-|-$)/g,'');
- doc.save('Recibo-V-'+pad(v.num)+'-'+nomeArquivoCli+'.pdf');
- toast('Recibo em PDF gerado! Confira sua pasta de downloads.','success');}
+ if(entregarPdf(doc,'Recibo-V-'+pad(v.num)+'-'+nomeArquivoCli+'.pdf'))toast('Recibo em PDF gerado! Confira sua pasta de downloads.','success');}
 /* mesma montagem usada pela pré-visualização em Documentos */
 /* modo 'pedido' = a folha do pedido (o que foi combinado); modo 'recibo' = o comprovante.
    Mesmo desenho da proposta ("editorial com filetes", EB Garamond + Josefin Sans): muda o título,
@@ -7985,8 +8049,7 @@ async function gerarFichaTecnicaProduto(){if(!FICHA_PROD_ID)return;
  const prod=DB.produtos.find(x=>x.id===FICHA_PROD_ID);if(!prod)return;
  if(!await libPronta('jspdf'))return;
  const nome='Ficha-Tecnica-'+prod.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/(^-|-$)/g,'')+'.pdf';
- montarPdfFichaTecnica(null,prod).save(nome);
- toast('Ficha técnica gerada! Confira sua pasta de downloads — as medidas e os encaixes ficam em branco para preencher na bancada.','success',7000);}
+ if(entregarPdf(montarPdfFichaTecnica(null,prod),nome))toast('Ficha técnica gerada! Confira sua pasta de downloads — as medidas e os encaixes ficam em branco para preencher na bancada.','success',7000);}
 /* nome, categoria, unidade, estoque e tempo de produção continuam no cadastro */
 function editarCadastroDaFicha(){if(FICHA_PROD_ID)editProduto(FICHA_PROD_ID);}
 /* abrir um item do portfólio: a ficha de preço dele, para consultar e ajustar */
@@ -10873,9 +10936,9 @@ async function gerarPdfOrcamento(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUA
  await carregarFontesPdf();
  const itens=itensOrc(o).filter(it=>idsSelecionados.includes(it.id));
  const refs=await referenciasParaPdf(o);
- montarPdfOrcamento(o,itens,refs).save(nomePdfOrcamento(o));
+ const baixou=entregarPdf(montarPdfOrcamento(o,itens,refs),nomePdfOrcamento(o));
  closeModal('modal-pdf-orc');
- toast('PDF gerado! Confira sua pasta de downloads.','success');}
+ if(baixou)toast('PDF gerado! Confira sua pasta de downloads.','success');}
 /* o arquivo sai como Proposta-ORC-…: e assim que o cliente recebe. Dentro do PDF o
    titulo da pagina 2 e "Proposta", com o numero ORC- ao lado. */
 function nomePdfOrcamento(o){return 'Proposta-ORC-'+pad(o.num)+'-'+cliName(o.cliId).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/(^-|-$)/g,'')+'.pdf';}
@@ -11072,7 +11135,7 @@ async function imprimirOrcamento(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUA
  await carregarFontesPdf();
  const doc=montarPdfOrcamento(o,itens,await referenciasParaPdf(o));
  /* no celular um PDF aberto em aba não imprime: entrega o arquivo, que abre no leitor com a opção de imprimir */
- if(window.matchMedia('(hover:none)').matches){doc.save(nomePdfOrcamento(o));toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
+ if(window.matchMedia('(hover:none)').matches){if(entregarPdf(doc,nomePdfOrcamento(o)))toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
  doc.autoPrint();
  const w=window.open(doc.output('bloburl'),'_blank');
  if(!w){doc.save(nomePdfOrcamento(o));toast('O navegador bloqueou a janela de impressão — o PDF foi baixado para você imprimir.','info',7000);}}
@@ -11248,8 +11311,7 @@ async function gerarContratoOrcamento(){if(!guard()||!guardValores())return;
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  if(!cliName(o.cliId)||cliName(o.cliId)==='—'){toast('Escolha o cliente do orçamento antes de gerar o contrato.','error');return;}
  if(!await libPronta('jspdf'))return;
- montarPdfContrato(o).save(nomePdfContrato(o));
- toast('Contrato em PDF gerado! Confira sua pasta de downloads — prazo, multas e data ficam em branco para preencher.','success',7000);}
+ if(entregarPdf(montarPdfContrato(o),nomePdfContrato(o)))toast('Contrato em PDF gerado! Confira sua pasta de downloads — prazo, multas e data ficam em branco para preencher.','success',7000);}
 function montarPdfContrato(o){
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF();
@@ -12225,8 +12287,7 @@ async function gerarPdfDetalhamentoOrc(){
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  if(!itensOrc(o).length){toast('Este orçamento ainda não tem itens.','info');return;}
  if(!await libPronta('jspdf'))return;
- montarPdfDetalhamentoOrc(o).save('Detalhamento-ORC-'+pad(o.num)+'-'+textoParaArquivo(cliName(o.cliId))+'.pdf');
- toast('PDF do detalhamento gerado — é documento interno, com custo e margem.','success',6000);}
+ if(entregarPdf(montarPdfDetalhamentoOrc(o),'Detalhamento-ORC-'+pad(o.num)+'-'+textoParaArquivo(cliName(o.cliId))+'.pdf'))toast('PDF do detalhamento gerado — é documento interno, com custo e margem.','success',6000);}
 /* ================= PRODUÇÃO EM PDF =================
    O quadro do PCP não cabe no papel: são sete colunas lado a lado, que a folha corta.
    Aqui ele vira uma folha em pé, com todas as ordens numa lista só, por prazo, e a
@@ -12338,7 +12399,7 @@ async function imprimirPcp(){
  const doc=montarPdfPcp();
  const nome='Producao-PCP-'+today()+'.pdf';
  /* no celular um PDF aberto em aba não imprime: entrega o arquivo, que abre no leitor */
- if(window.matchMedia('(hover:none)').matches){doc.save(nome);toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
+ if(window.matchMedia('(hover:none)').matches){if(entregarPdf(doc,nome))toast('PDF baixado — abra o arquivo para imprimir.','info',6000);return;}
  doc.autoPrint();
  const w=window.open(doc.output('bloburl'),'_blank');
  if(!w){doc.save(nome);toast('O navegador bloqueou a janela de impressão — o PDF foi baixado para você imprimir.','info',7000);}}
@@ -16361,8 +16422,7 @@ async function gerarPdfRelatorio(){
   doc.text('Estúdio Mabe — Relatório gerado em '+fmtD(today()),marginX,290);
   doc.text('Página '+p+' de '+totalPaginas,196,290,{align:'right'});}
 
- doc.save('Relatorio-Mabe-'+today()+'.pdf');
- toast('Relatório em PDF gerado! Confira sua pasta de downloads.','success');}
+ if(entregarPdf(doc,'Relatorio-Mabe-'+today()+'.pdf'))toast('Relatório em PDF gerado! Confira sua pasta de downloads.','success');}
 
 /* ================= USUÁRIOS ================= */
 function opcoesNivel(sel){return Object.keys(NIVEIS).map(n=>'<option value="'+n+'"'+(n===sel?' selected':'')+'>'+n+'</option>').join('');}
@@ -18156,6 +18216,17 @@ e não numera nada.
   ({contas:{chave:{chega,vence,busca}}, folha:{id:{dia}}}); chave das
   contas fixas = o nome do campo do custo fixo (aluguel...), dos extras =
   'x:'+id. Cada mudança grava na hora e entra no Histórico.
+- Auditoria do celular, lote 1 (28/11/2026): R24 — no celular o PDF pronto
+  abre "PDF pronto" com Compartilhar (navigator.share com o arquivo: WhatsApp,
+  e-mail...) e Baixar (entregarPdf; no computador baixa como sempre; o
+  Imprimir do celular vai pela mesma janela). R10 — janela ou ficha (pedido,
+  orçamento, item) com algo digitado pergunta "Descartar o que você mudou e
+  ainda não salvou?" ao fechar pelo ✕, Cancelar, ← Voltar, tocando fora ou
+  pelo voltar do Android (marcarSujo/podeDescartar; salvar fecha direto). R14
+  — no celular todo alvo de toque com pelo menos 44px (medidos 66 tipos
+  abaixo); o "i", a etiqueta de status e o "▸ itens" ganham área de toque
+  invisível. R23 — campo de número com o teclado certo (inputmode decimal ou
+  numeric, tecladoCertoNosNumeros).
 - Auditoria "app de ponta", item 5 (28/11/2026): escala de letras com
   nome (--t-micro 10 · --t-mini 11 · --t-rotulo 12 · --t-apoio 13 ·
   --t-corpo 14 · --t-texto 15 · --t-campo 16 · --t-titulo 18; no celular
@@ -19747,13 +19818,13 @@ function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-28.13';
+const APP_VERSAO='2026-11-29.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=383;
+const APP_ATUALIZACAO=384;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
