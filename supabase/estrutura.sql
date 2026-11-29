@@ -242,6 +242,7 @@ create table if not exists public.vendas (
   itens       jsonb default '[]'::jsonb,   -- [{ prodId, desc, qty, preco }], preco por unidade
   anexos      jsonb default '[]'::jsonb,   -- arquivos de referência: { path, nome, url }
   horas       jsonb default '[]'::jsonb,   -- horas trabalhadas: { data, tipoId, horas, valor, obs }
+  turnos      jsonb default '[]'::jsonb,   -- turnos do quadro da Produção: { id, data, turno, pessoa, nome, tipoId, horas, valor, valorHora, por, em }
   pags        jsonb default '[]'::jsonb,   -- linhas de pagamento (ver acima)
   lixeira     jsonb default '[]'::jsonb,   -- itens tirados do pedido: { item, pos, em, por }
   total       numeric default 0,

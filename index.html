@@ -467,6 +467,60 @@ tr:last-child td { border-bottom:none; } tr:hover td { background:rgba(26,23,20,
 .anx-pcp-op { font-weight:600;color:var(--text); }
 .anx-pcp-vazio { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
 .pcp-stats { display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px; }
+/* Produção › Turnos: o quadro do dia ocupa a tela inteira da seção; o resto (filtros, números, kanban, lista) some */
+#section-pcp.pcp-modo-turnos > :not(#pcp-fase-abas):not(#pcp-turnos) { display:none !important; }
+#section-pcp:not(.pcp-modo-turnos) > #pcp-turnos { display:none; }
+#pcp-turnos { max-width:760px; }
+.tn-topo { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px; }
+.tn-seta { min-width:44px;min-height:40px;font-size:20px;line-height:1;justify-content:center; }
+.tn-dia { position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:700;font-size:var(--t-texto,15px);cursor:pointer; }
+.tn-dia input { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0; }
+.tn-repetir { margin-left:auto; }
+.tn-grade { display:grid;grid-template-columns:minmax(78px,0.9fr) minmax(0,2fr) minmax(0,2fr);gap:8px; }
+.tn-cab { font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;align-self:end;padding:0 2px; }
+.tn-cab span { text-transform:none;font-weight:600;letter-spacing:0; }
+.tn-pessoa { display:flex;flex-direction:column;justify-content:center;min-width:0; }
+.tn-pessoa strong { font-size:var(--t-texto,15px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.tn-pessoa span { font-size:var(--t-rotulo,12px);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.tn-cel { position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);cursor:pointer; }
+.tn-cel.vazia { background:transparent;border:1px dashed var(--border); }
+.tn-cel.so-ver { cursor:default; }
+.tn-cel:focus-within { outline:2px solid var(--accent);outline-offset:2px; }
+.tn-cel select { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0; }
+.tn-cel select:disabled { cursor:default; }
+.tn-ped { font-family:var(--mono);font-weight:700;font-size:var(--t-texto,15px); }
+.tn-cli { font-size:var(--t-rotulo,12px);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.tn-livre { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.tn-resumo { margin-top:16px;background:var(--surface2);border-radius:10px;padding:12px 14px; }
+.tn-resumo-tit { font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px; }
+.tn-resumo-linha { display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:var(--t-apoio,13px);border-top:1px solid var(--border); }
+.tn-resumo-linha:first-of-type { border-top:0; }
+.tn-resumo-linha span:last-child { font-family:var(--mono);white-space:nowrap; }
+.tn-resumo-linha.tot { font-weight:700; }
+.tn-dica { margin-top:10px;font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.5; }
+.tn-aviso { font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:12px; }
+.tn-vazio { background:var(--surface);border:1px dashed var(--border);border-radius:10px;padding:18px;text-align:center;font-size:var(--t-apoio,13px);color:var(--text-muted);line-height:1.6; }
+/* os turnos dentro do pedido, no quadro de horas trabalhadas */
+#vnd-turnos { margin-bottom:10px; }
+.tn-ped-tit { font-size:var(--t-rotulo,12px);font-weight:700;margin-bottom:4px; }
+.tn-ped-tipo { font-weight:400;color:var(--text-muted); }
+.tn-ped-dias { margin-top:4px;font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.tn-ped-dias summary { cursor:pointer;padding:4px 0;color:var(--text); }
+.tn-ped-dias div { padding:2px 0; }
+.eq-linha { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) 120px 40px;gap:8px;align-items:end; }
+.eq-valor { display:flex;flex-direction:column;gap:2px;margin:0; }
+.eq-valor span { font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em; }
+@media (max-width:860px) {
+  /* no celular cada pessoa vira um cartão: nome e remover em cima, mão de obra e valor do turno embaixo */
+  .eq-linha { grid-template-columns:minmax(0,1fr) 120px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px; }
+  .eq-linha .eq-nome { grid-column:1;grid-row:1; }
+  .eq-linha .btn-danger { grid-column:2;grid-row:1;justify-self:end;width:64px;justify-content:center; }
+  .eq-linha .eq-tipo { grid-column:1;grid-row:2;align-self:end; }
+  .eq-linha .eq-valor { grid-column:2;grid-row:2; }
+  /* três abas numa linha: cada uma do tamanho do nome, sem quebrar "Em andamento" */
+  #pcp-fase-abas .per-tab { flex:1 1 auto;white-space:nowrap;padding:6px 8px; }
+  .tn-repetir { margin-left:0;flex:1 1 100%;justify-content:center; }
+}
 .pcp-stat { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.04); }
 .pcp-stat-val { font-size:22px;font-weight:800;font-family:var(--mono); }
 .pcp-stat-label { font-size:var(--t-micro,10px);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px; }
@@ -1024,13 +1078,19 @@ body.sem-valores .lix-valor { display:none; }
 .hp-dif { font-weight:700;border-top:1px solid var(--border);margin-top:5px;padding-top:7px; }
 /* Painel — análise dos últimos pedidos entregues: orçado × real, em gastos e em mão de obra */
 .an-nota { padding:10px 18px;font-size:var(--t-rotulo,12px);color:var(--text-muted);border-bottom:1px solid var(--border);line-height:1.5; }
-#dash-analise-box table { min-width:990px; }
+#dash-analise-box .an-nota { display:none; }
+#dash-analise-box.como-aberto .an-nota, body.dash-contas #dash-analise-box .an-nota { display:block; }
+#dash-analise-box table { min-width:1040px; }
+#dash-analise-box th, #dash-analise-box td { padding-left:7px;padding-right:7px; }
+#dash-analise-box td.an-v { font-size:var(--t-rotulo,12px); }
+#dash-analise-box th.an-n { font-size:var(--t-micro,10px);letter-spacing:0; }
+#dash-analise-box td.an-v .an-nada { white-space:normal; }
 #dash-analise-box th.an-tempo-th { text-align:right;vertical-align:bottom;border-left:1px solid var(--border);white-space:normal;width:110px;line-height:1.35; }
 #dash-analise-box td.an-tempo { border-left:1px solid var(--border);font-weight:700; }
 #dash-analise-box td.an-tempo small { font-weight:400;font-family:var(--font); }
 /* com a coluna nova a tabela passava da largura: os avisos embaixo do lucro quebram linha e o pedido não espreme */
-#dash-analise-box td.an-lucro small { white-space:normal;min-width:120px; }
-#dash-analise-box td.an-ped { min-width:150px; }
+#dash-analise-box td.an-lucro small { white-space:normal;min-width:96px; }
+#dash-analise-box td.an-ped { min-width:110px; }
 #dash-analise-box th.an-lucro-th { text-align:right;vertical-align:bottom;border-left:1px solid var(--border); }
 #dash-analise-box td.an-lucro { border-left:1px solid var(--border);font-weight:700; }
 #dash-analise-box td.an-lucro small { font-weight:400;font-family:var(--font); }
@@ -1805,10 +1865,10 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <div class="chart-card" id="dash-chart-status"><div class="chart-title"><span>Pedidos em Andamento<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button></span> <span id="dash-and-sub" style="font-size:var(--t-micro,10px);color:var(--text-muted);font-weight:400"></span></div><div class="kpi-como" id="como-andamento"></div><div class="pa-lista" id="dash-andamento"></div></div>
       </div>
       <div>
-        <div class="table-wrapper" id="dash-analise-box"><div class="table-toolbar"><div class="table-toolbar-title">Análise dos Últimos Pedidos Entregues <span id="dash-analise-sub" style="font-size:var(--t-micro,10px);color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0"></span></div></div>
-          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais e serviços:</strong> o que a ficha dos itens do orçamento previu × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas apontadas no pedido. Vermelho é acima do orçado; verde, abaixo. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais e serviços gastos − mão de obra trabalhada − imposto (o % da configuração). Sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o aviso fica embaixo do valor.</div>
-          <table><thead><tr><th rowspan="2">Pedido</th><th colspan="3" class="an-g">Materiais e serviços</th><th colspan="3" class="an-g">Mão de obra</th><th rowspan="2" class="an-tempo-th">Tempo entre pedido e entrega</th><th rowspan="2" class="an-lucro-th">Lucro real</th></tr>
-          <tr><th class="an-n an-sep">Orçado</th><th class="an-n">Gasto</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçada</th><th class="an-n">Trabalhada</th><th class="an-n">Diferença</th></tr></thead>
+        <div class="table-wrapper" id="dash-analise-box"><div class="table-toolbar"><div class="table-toolbar-title">Análise dos Últimos Pedidos Entregues<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button> <span id="dash-analise-sub" style="font-size:var(--t-micro,10px);color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0"></span></div></div>
+          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais e serviços:</strong> o que a ficha dos itens do orçamento previu × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas trabalhadas no pedido (turnos da Produção e horas apontadas). <strong>Custo fixo da oficina:</strong> o rateio do orçamento (aluguel, IPTU, contas e os outros custos fixos, por hora) × as horas trabalhadas vezes o custo por hora de hoje. Vermelho é acima do orçado; verde, abaixo. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais e serviços gastos − mão de obra trabalhada − custo fixo da oficina − imposto (o % da configuração). Sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o aviso fica embaixo do valor.</div>
+          <table><thead><tr><th rowspan="2">Pedido</th><th colspan="3" class="an-g">Materiais e serviços</th><th colspan="3" class="an-g">Mão de obra</th><th colspan="3" class="an-g">Custo fixo da oficina</th><th rowspan="2" class="an-tempo-th">Tempo entre pedido e entrega</th><th rowspan="2" class="an-lucro-th">Lucro real</th></tr>
+          <tr><th class="an-n an-sep">Orçado</th><th class="an-n">Gasto</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçada</th><th class="an-n">Trabalhada</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçado</th><th class="an-n">Real</th><th class="an-n">Diferença</th></tr></thead>
           <tbody id="dash-analise"></tbody><tfoot id="dash-analise-pe"></tfoot></table></div>
       </div>
     </div>
@@ -1848,7 +1908,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 <div id="vnd-pags-soma" style="font-size:var(--t-rotulo,12px);margin-top:8px;font-weight:600"></div>
 <div id="vnd-pags-aviso" style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:4px"></div>
 <div id="vnd-pags-sql" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px"><div class="so-admin">Para guardar os comprovantes, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists pags jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Comprovantes indisponíveis no momento — avise o administrador.</div></div>
-</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido".</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div></div></div>
+</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido".</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div id="vnd-turnos" style="display:none"></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div></div></div>
         <div class="config-card orc-anexos-zona" id="vnd-anexos-zona" style="margin-top:14px" ondragenter="anexoPedidoArrastando(event,true)" ondragover="anexoPedidoArrastando(event,true)" ondragleave="anexoPedidoArrastando(event,false)" ondrop="anexoPedidoSolto(event)">
           <div class="orc-anexos-aviso">Solte os arquivos para anexar</div>
           <div class="table-toolbar" style="padding:0 0 10px"><div class="table-toolbar-title">📎 Anexos de Referência<span class="orc-anexos-dica"> — ou arraste os arquivos para cá</span></div><button class="btn btn-ghost btn-sm" id="vnd-anexo-btn" onclick="document.getElementById('vnd-anexo-input').click()">+ Anexar Arquivo</button></div>
@@ -2259,7 +2319,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
       </div>
     </div>
 
-    <div class="section" id="section-pcp"><div class="per-tabs fin-abas" id="pcp-fase-abas" role="tablist" aria-label="Produção"><button type="button" class="per-tab active" role="tab" aria-selected="true" data-fase="andamento" onclick="trocarFasePcp('andamento')">Em andamento<span class="vnd-aba-n" id="pcp-n-andamento"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="finalizadas" onclick="trocarFasePcp('finalizadas')">Finalizadas<span class="vnd-aba-n" id="pcp-n-finalizadas"></span></button></div><div class="period-bar"><select class="form-control" id="pcp-prio-filter" style="width:auto;min-width:150px" onchange="renderPCP()"><option value="">Todas as prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option></select><div class="per-tabs" id="pcp-modo-tabs"><button class="per-tab" id="pcp-modo-kanban" onclick="definirModoPcp('kanban')">▦ Kanban</button><button class="per-tab" id="pcp-modo-lista" onclick="definirModoPcp('lista')">☰ Lista</button></div><span id="pcp-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span><button class="btn btn-ghost btn-sm" onclick="imprimirPcp()">🖨️ Imprimir PCP</button></div><div class="pcp-stats" id="pcp-stats"></div><div class="pcp-abas" id="pcp-abas"></div><div class="kanban-board" id="pcp-kanban"></div><div id="pcp-lista-view" style="display:none"><div id="pcp-lista-cards"></div><div class="table-wrapper" id="pcp-lista-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Ordens de Produção</div></div><table><thead><tr><th>Pedido</th><th>Peça / Projeto</th><th>Cliente</th><th>Status</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Na fila</th><th>Ações</th></tr></thead><tbody id="tb-pcp-lista"></tbody></table></div></div></div>
+    <div class="section" id="section-pcp"><div class="per-tabs fin-abas" id="pcp-fase-abas" role="tablist" aria-label="Produção"><button type="button" class="per-tab active" role="tab" aria-selected="true" data-fase="andamento" onclick="trocarFasePcp('andamento')">Em andamento<span class="vnd-aba-n" id="pcp-n-andamento"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="finalizadas" onclick="trocarFasePcp('finalizadas')">Finalizadas<span class="vnd-aba-n" id="pcp-n-finalizadas"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="turnos" onclick="trocarFasePcp('turnos')">Turnos</button></div><div class="period-bar"><select class="form-control" id="pcp-prio-filter" style="width:auto;min-width:150px" onchange="renderPCP()"><option value="">Todas as prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option></select><div class="per-tabs" id="pcp-modo-tabs"><button class="per-tab" id="pcp-modo-kanban" onclick="definirModoPcp('kanban')">▦ Kanban</button><button class="per-tab" id="pcp-modo-lista" onclick="definirModoPcp('lista')">☰ Lista</button></div><span id="pcp-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span><button class="btn btn-ghost btn-sm" onclick="imprimirPcp()">🖨️ Imprimir PCP</button></div><div class="pcp-stats" id="pcp-stats"></div><div class="pcp-abas" id="pcp-abas"></div><div class="kanban-board" id="pcp-kanban"></div><div id="pcp-lista-view" style="display:none"><div id="pcp-lista-cards"></div><div class="table-wrapper" id="pcp-lista-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Ordens de Produção</div></div><table><thead><tr><th>Pedido</th><th>Peça / Projeto</th><th>Cliente</th><th>Status</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Na fila</th><th>Ações</th></tr></thead><tbody id="tb-pcp-lista"></tbody></table></div></div><div id="pcp-turnos" role="tabpanel" aria-label="Turnos da oficina"></div></div>
 
     <div class="section" id="section-usuarios"><div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">Usuários do Sistema</div></div><table><thead><tr><th>Login</th><th>Nome</th><th>Nível de Acesso</th><th title="Registrado por dispositivo: mostra o último acesso feito neste navegador">Último acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-usuarios"></tbody></table></div><div class="table-wrapper" style="margin-top:14px"><div class="table-toolbar"><div class="table-toolbar-title">O que cada nível enxerga</div></div><div class="niveis-legenda" id="usr-legenda"></div></div></div>
     <div class="section" id="section-historico"><div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">Histórico de Edições</div><button class="btn btn-danger btn-sm" onclick="clearHistorico()">🗑️ Limpar</button></div><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Detalhe</th></tr></thead><tbody id="tb-historico"></tbody></table></div></div>
@@ -2334,6 +2394,13 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
           <div id="cfg-mdo-tipos" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
           <div style="display:flex;gap:10px"><button class="btn btn-ghost btn-sm" onclick="addMdoTipoConfig()">+ Adicionar Tipo</button><button class="btn btn-primary btn-sm" onclick="saveMdoTipos()">💾 Salvar Tipos de Mão de Obra</button></div>
         </div>
+      </div>
+      <div class="config-card" id="cfg-turnos-card">
+        <div class="config-title">🕒 Equipe e Turnos</div>
+        <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:14px">Quem trabalha na oficina, quantas horas tem cada turno e quanto ele custa no pedido. É o que aparece no quadro de Turnos, em Produção. Sem o valor do turno, conta as horas × o valor da hora da mão de obra. Mudanças valem para os turnos lançados daqui em diante.</div>
+        <div class="form-grid form-2" style="margin-bottom:12px"><div class="form-group"><label class="form-label" for="cfg-turno-manha">Turno da manhã (horas)</label><input type="number" class="form-control" id="cfg-turno-manha" step="0.5" min="0.5" max="12" inputmode="decimal"></div><div class="form-group"><label class="form-label" for="cfg-turno-tarde">Turno da tarde (horas)</label><input type="number" class="form-control" id="cfg-turno-tarde" step="0.5" min="0.5" max="12" inputmode="decimal"></div></div>
+        <div id="cfg-equipe" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="addPessoaEquipe()">+ Adicionar Pessoa</button><button class="btn btn-primary btn-sm" onclick="saveEquipeTurnos()">💾 Salvar Equipe e Turnos</button></div>
       </div>
       <div class="config-card">
         <div class="config-title">💳 Condições de Pagamento</div>
@@ -3110,7 +3177,7 @@ function marcarTabelas(n){if(!n||n.nodeType!==1)return;
  n.querySelectorAll('table').forEach(x=>{if(x.matches(SEL))fila.add(x);});
  if(fila.size&&!marcarTabelas.agendado){marcarTabelas.agendado=true;
   requestAnimationFrame(()=>{marcarTabelas.agendado=false;const l=[...fila];fila.clear();l.forEach(rotularTabela);});}}
-function rotularTabela(t){const ths=[...t.querySelectorAll('thead tr:first-child th')];if(!ths.length)return;
+function rotularTabela(t){if(t.closest('#dash-analise-box'))return;const ths=[...t.querySelectorAll('thead tr:first-child th')];if(!ths.length)return;
  const nomes=[];ths.forEach(th=>{const txt=[...th.childNodes].filter(x=>x.nodeType===3||(x.nodeType===1&&!x.matches('button,svg'))).map(x=>x.textContent).join('').replace(/[↕⇅▲▼]/g,'').trim();
   const s=Number(th.getAttribute('colspan'))||1;for(let i=0;i<s;i++)nomes.push(txt);});
  t.classList.add('tab-lista');
@@ -4365,7 +4432,7 @@ function pintarDelta(id,atual,anterior,bom,emPontos){
 /* ================= COMO É CALCULADO =================
    O texto de cada "i" do painel, com os números do período. Um cartão abre sozinho (alternarComo); o "Ver as contas"
    abre todos (body.dash-contas, lembrado neste aparelho). */
-function alternarComo(b){const c=b&&b.closest('.kpi-card,.chart-card');if(c)c.classList.toggle('como-aberto');}
+function alternarComo(b){const c=b&&b.closest('.kpi-card,.chart-card,#dash-analise-box');if(c)c.classList.toggle('como-aberto');}
 function alternarContasPainel(liga){const on=liga===undefined?!document.body.classList.contains('dash-contas'):!!liga;
  document.body.classList.toggle('dash-contas',on);
  const b=$('dash-btn-contas');if(b)b.textContent=on?'📐 Esconder as contas':'📐 Ver as contas';
@@ -4617,7 +4684,7 @@ async function gerarPdfDashboard(){if(!guardValores())return;
    ['Custos dos Pedidos',fmt(MDash.custosPedidos.total)+'  (materiais e serviços '+fmt(MDash.custosPedidos.mat)+'; frete, comissão e maquininha '+fmt(MDash.custosPedidos.outros)+'; imposto '+fmt(MDash.custosPedidos.imp)
     +(MDash.custosPedidos.estimados?'; '+MDash.custosPedidos.estimados+' estimado(s) pela margem '+fmt(MDash.custosPedidos.est):'')+')'],
    ['Despesas Fixas',fmt(custoFixoMensalDash+folhaPagamentoDash)+'  (custo fixo '+fmt(custoFixoMensalDash)+' + folha '+fmt(folhaPagamentoDash)+(MDash.corrido.parcial?'; até hoje':'')+')'],
-   ['Lucro',(MDash.lucro<0?'- ':'')+fmt(Math.abs(MDash.lucro))+'  (faturamento − custos dos pedidos − despesas fixas)'],
+   ['Lucro',(MDash.lucro<0?'- ':'')+fmt(Math.abs(MDash.lucro))+'  (faturamento - custos dos pedidos - despesas fixas)'],
    ['A Receber',fmt(aReceberDash.total)+'  ('+textoAReceber(aReceberDash.lista.length)+')'],
    ['Margem',MDash.margemFichas.media===null?'—':fmtN(MDash.margemFichas.media,1)+'%  (média das margens das fichas de '+MDash.margemFichas.lista.length+' pedido(s))']
   ],theme:'plain',
@@ -4634,8 +4701,9 @@ async function gerarPdfDashboard(){if(!guardValores())return;
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...DARK);
   doc.text('Análise dos Últimos Pedidos Entregues',marginX,y);
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
-  doc.text(doc.splitTextToSize((linhas.length>1?'Os '+linhas.length+' pedidos entregues mais recentes, fora do período escolhido. ':'')
-   +'Materiais e serviços: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas apontadas. Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais e serviços gastos - mão de obra trabalhada - imposto (o % da configuração); sem gasto lançado ou sem horas apontadas, ele aparece maior do que foi.',182),marginX,y+5);
+  const notaAn=doc.splitTextToSize((linhas.length>1?'Os '+linhas.length+' pedidos entregues mais recentes, fora do período escolhido. ':'')
+   +'Materiais e serviços: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas trabalhadas (turnos e apontadas). Custo fixo da oficina: o rateio do orçamento x as horas trabalhadas vezes o custo por hora de hoje ('+fmt(custoFixoHoraAtual())+'/h). Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais e serviços gastos - mão de obra trabalhada - custo fixo da oficina - imposto (o % da configuração); sem gasto lançado ou sem horas apontadas, ele aparece maior do que foi.',182);
+  doc.text(notaAn,marginX,y+5);const iniAn=y+5+notaAn.length*3.1+2;
   const RED=[181,64,64],GREEN=[61,107,79];
   const nada=t=>({content:t,styles:{fontStyle:'italic',textColor:MUTED}});
   const sinal=d=>d>0.005?'+':d<-0.005?'-':'';
@@ -4647,26 +4715,28 @@ async function gerarPdfDashboard(){if(!guardValores())return;
    styles:{fontStyle:'bold',textColor:valor<-0.005?RED:GREEN}});
   const tempoC=t=>!t.ent?nada('sem data de entrega'):t.dias===null||t.dias<0?nada('datas trocadas')
    :{content:diasTxt(t.dias)+'\n'+fmtD(t.ini).slice(0,5)+' a '+fmtD(t.ent).slice(0,5),styles:{fontStyle:'bold'}};
-  const body=linhas.length?linhas.map(({v,o,quando,g,m,l,t})=>[
+  const body=linhas.length?linhas.map(({v,o,quando,g,m,c,l,t})=>[
    'V-'+pad(v.num)+' '+cliName(v.cliId)+'\nentregue em '+fmtD(quando)+(o?' · ORC-'+pad(o.num):''),
    g.aviso?nada(g.aviso):fmt(g.orc),g.lancado?fmt(g.real):nada('nada lançado'),g.compara?dif(g.real-g.orc):'—',
    m.aviso?nada(m.aviso):comH(m.orc,m.hOrc),m.lancado?comH(m.real,m.hReal):nada('nada apontado'),m.compara?dif(m.real-m.orc,m.hReal-m.hOrc):'—',
+   c.aviso?nada(c.aviso):comH(c.orc,c.hOrc),c.lancado?comH(c.real,c.hReal):nada('sem horas'),c.compara?dif(c.real-c.orc,c.hReal-c.hOrc):'—',
    tempoC(t),lucroC(l.valor,l.total,l.falta)])
-   :[[{content:'Nenhum pedido entregue ainda.',colSpan:9,styles:{textColor:MUTED}}]];
+   :[[{content:'Nenhum pedido entregue ainda.',colSpan:12,styles:{textColor:MUTED}}]];
   const negrito=c=>typeof c==='string'?{content:c,styles:{fontStyle:'bold'}}:c;
   const foot=linhas.length<2?[]:[['Soma\n(orçado x real: só os que têm o que comparar; tempo: a média; lucro: todos)',
    ...(T.ng?[fmt(T.go),fmt(T.gr),dif(T.gr-T.go)]:['—','—','—']).map(negrito),
    ...(T.nm?[comH(T.mo,T.ho),comH(T.mr,T.hr),dif(T.mr-T.mo,T.hr-T.ho)]:['—','—','—']).map(negrito),
+   ...(T.nc?[comH(T.co,T.hco),comH(T.cr,T.hcr),dif(T.cr-T.co,T.hcr-T.hco)]:['—','—','—']).map(negrito),
    {content:T.nt?diasTxt(Math.round(T.td/T.nt))+'\nem média':'—',styles:{fontStyle:'bold'}},lucroC(T.lv,T.lt,'')]];
-  doc.autoTable({startY:y+13,margin:{left:marginX,right:14},
-   head:[[{content:'Pedido',rowSpan:2,styles:{valign:'bottom'}},{content:'Materiais e serviços',colSpan:3,styles:{halign:'center'}},{content:'Mão de obra',colSpan:3,styles:{halign:'center'}},{content:'Tempo entre pedido e entrega',rowSpan:2,styles:{halign:'right',valign:'bottom'}},{content:'Lucro real',rowSpan:2,styles:{halign:'right',valign:'bottom'}}],
-    ['Orçado','Gasto','Diferença','Orçada','Trabalhada','Diferença'].map(t=>({content:t,styles:{halign:'right'}}))],
+  doc.autoTable({startY:iniAn,margin:{left:marginX,right:14},
+   head:[[{content:'Pedido',rowSpan:2,styles:{valign:'bottom'}},{content:'Materiais e serviços',colSpan:3,styles:{halign:'center'}},{content:'Mão de obra',colSpan:3,styles:{halign:'center'}},{content:'Custo fixo da oficina',colSpan:3,styles:{halign:'center'}},{content:'Tempo entre pedido e entrega',rowSpan:2,styles:{halign:'right',valign:'bottom'}},{content:'Lucro real',rowSpan:2,styles:{halign:'right',valign:'bottom'}}],
+    ['Orçado','Gasto','Diferença','Orçada','Trabalhada','Diferença','Orçado','Real','Diferença'].map(t=>({content:t,styles:{halign:'right'}}))],
    body,foot,showFoot:'lastPage',theme:'plain',rowPageBreak:'avoid',
-   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:7,fontStyle:'bold',cellPadding:{top:2,bottom:2,left:2.5,right:2.5}},
-   bodyStyles:{fontSize:7.5,textColor:DARK,cellPadding:{top:2.2,bottom:2.2,left:2.5,right:2.5},valign:'middle'},
-   footStyles:{fillColor:[236,229,218],textColor:DARK,fontSize:7.5,cellPadding:{top:2.2,bottom:2.2,left:2.5,right:2.5},valign:'middle'},
+   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:6.3,fontStyle:'bold',cellPadding:{top:1.8,bottom:1.8,left:1.4,right:1.4}},
+   bodyStyles:{fontSize:6.3,textColor:DARK,cellPadding:{top:2,bottom:2,left:1.4,right:1.4},valign:'middle'},
+   footStyles:{fillColor:[236,229,218],textColor:DARK,fontSize:6.3,cellPadding:{top:2,bottom:2,left:1.4,right:1.4},valign:'middle'},
    alternateRowStyles:{fillColor:[250,247,242]},
-   columnStyles:{0:{cellWidth:31},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right',cellWidth:21},8:{halign:'right',cellWidth:25}}});
+   columnStyles:{0:{cellWidth:24},1:{halign:'right',cellWidth:13.5},2:{halign:'right',cellWidth:13.5},3:{halign:'right',cellWidth:13.5},4:{halign:'right',cellWidth:13.5},5:{halign:'right',cellWidth:13.5},6:{halign:'right',cellWidth:13.5},7:{halign:'right',cellWidth:13.5},8:{halign:'right',cellWidth:13.5},9:{halign:'right',cellWidth:13.5},10:{halign:'right',cellWidth:16},11:{halign:'right',cellWidth:20}}});
   y=doc.lastAutoTable.finalY+8;}
 
  if(y>250){doc.addPage();y=20;}
@@ -5895,7 +5965,7 @@ async function confirmarImportNf(){
 /* ================= VENDAS ================= */
 function vendaParaSupabase(v){const o={id:v.id,cli_id:v.cliId||null,data:v.data||null,pag:v.pag||null,status:v.status||null,obs:v.obs||null,itens:v.itens||[],total:v.total||0,baixa:!!v.baixa};
  if(COLUNA_HORAS)o.horas=v.horas||[];if(PAGS_VENDA_NO_BANCO)o.pags=v.pags||[];if(COLUNA_LIXEIRA_VND)o.lixeira=(v.lixeira||[]).map(l=>({item:l.item,pos:l.pos,em:l.em,por:l.por}));if(v.num!==undefined&&v.num!==null)o.num=v.num;return comOrigem(comAnexosVenda(o,v),v);}
-function vendaDeSupabase(row){return{origem:row.origem||'',id:row.id,num:row.num,cliId:row.cli_id,data:row.data,pag:row.pag,status:row.status,obs:row.obs||'',itens:row.itens||[],anexos:row.anexos||[],horas:row.horas||[],pags:row.pags||[],lixeira:row.lixeira||[],total:row.total,baixa:row.baixa};}
+function vendaDeSupabase(row){return{origem:row.origem||'',id:row.id,num:row.num,cliId:row.cli_id,data:row.data,pag:row.pag,status:row.status,obs:row.obs||'',itens:row.itens||[],anexos:row.anexos||[],horas:row.horas||[],turnos:Array.isArray(row.turnos)?row.turnos:[],pags:row.pags||[],lixeira:row.lixeira||[],total:row.total,baixa:row.baixa};}
 async function carregarVendasSupabase(){
  /* uma gravação das linhas de pagamento (P2) no meio da leitura traria de volta a linha sem a foto nova: espera
     ela terminar e lê de novo se alguma aconteceu durante a leitura (até 3 vezes) */
@@ -5915,6 +5985,7 @@ async function carregarVendasSupabase(){
  const antesFin=CUR==='financeiro'?assinFin():'';
  DB.vendas=(data||[]).map(vendaDeSupabase);saveDB();
  conferirColunaHoras();
+ conferirColunaTurnos(data).then(()=>{if(CUR==='pcp'&&PCP_FASE==='turnos')renderPCP();});
  if(CUR==='vendas')renderVendas();
  if(CUR==='calendario')renderCalendario();
  if(CUR==='financeiro'&&assinFin()!==antesFin)renderFinanceiro();
@@ -6088,9 +6159,11 @@ function horasDoPedidoForm(){
 function calcHorasPedido(){
  const alvo=$('vnd-horas-total');if(!alvo)return;
  const cab=$('vnd-horas-cab');
- const linhas=horasDoPedidoForm();
+ const vAtual=DB.vendas.find(x=>x.id===$('vnd-id').value);
+ /* os turnos do quadro da Produção entram na mesma soma (não são editados aqui) */
+ const linhas=horasDoPedidoForm().concat(linhasDosTurnos(vAtual));
  if(cab)cab.style.display=document.querySelectorAll('#vnd-horas-corpo > .hp-linha').length?'':'none';
- const orcado=horasOrcadasDoPedido(DB.vendas.find(x=>x.id===$('vnd-id').value));
+ const orcado=horasOrcadasDoPedido(vAtual);
  /* sem nenhuma hora lançada o bloco de totais não existe, mas o comparativo
     ainda interessa: mostra de quanto é o orçado antes de começar a apontar */
  if(!linhas.length){alvo.innerHTML=orcado&&orcado.horas?comparativoHoras(0,0,orcado):'';return;}
@@ -6147,7 +6220,210 @@ function renderHorasPedido(v){
  const wrap=$('vnd-horas-corpo');if(!wrap)return;
  wrap.innerHTML='';
  ((v&&v.horas)||[]).forEach(l=>addLinhaHoras(l));
+ pintarTurnosDoPedido(v);
  pintarAvisoHoras();calcHorasPedido();limparHorasSujas();}
+/* ================= TURNOS DA OFICINA =================
+   O quadro do dia, em Produção › Turnos: cada pessoa da equipe, de manhã e de
+   tarde, em qual pedido. É o jeito prático de medir as horas de cada pedido sem
+   cronômetro: o turno vale as horas combinadas (Configurações › Equipe e
+   turnos) e o valor sai da mão de obra da pessoa. As horas e o valor/hora ficam
+   gravados no turno: mudar a configuração depois não mexe no que já passou.
+
+   Fica no próprio pedido, na coluna `turnos` (vendas.turnos), e o quadro de
+   horas do pedido e a Análise de pedidos somam os turnos com as horas
+   apontadas à mão. Só o quadro grava essa coluna: o Salvar Pedido não a envia
+   (vendaParaSupabase), então editar o pedido nunca apaga um turno. Cada
+   gravação relê a lista no servidor antes de mudar, na fila do pedido
+   (comFilaDaVenda): dois aparelhos lançando ao mesmo tempo não se apagam.
+   Só administradores lançam; os outros níveis veem o quadro. */
+let COLUNA_TURNOS=false,TURNO_DIA='';
+const TURNOS=[{id:'manha',rot:'Manhã'},{id:'tarde',rot:'Tarde'}];
+function cfgTurnos(){const c=(DB.config&&DB.config.turnosCfg)||{};
+ return {manha:Number(c.manha)>0?Number(c.manha):3,tarde:Number(c.tarde)>0?Number(c.tarde):3.5,
+  equipe:Array.isArray(c.equipe)?c.equipe.filter(p=>p&&p.id&&p.nome):[]};}
+async function conferirColunaTurnos(linhas){
+ if(linhas&&linhas.length){COLUNA_TURNOS='turnos' in linhas[0];return;}
+ try{const {error}=await supa.from('vendas').select('turnos').limit(1);COLUNA_TURNOS=!error;}catch(e){COLUNA_TURNOS=false;}}
+const turnosDe=v=>(v&&Array.isArray(v.turnos)?v.turnos:[]).filter(t=>t&&t.data&&t.pessoa&&t.turno);
+/* o turno vale o valor fixo da pessoa (Configurações › Equipe e turnos); sem ele, horas × valor da hora da mão de obra */
+const temValor=x=>x!=null&&x!==''&&isFinite(Number(x));
+const valorDoTurno=t=>Math.round((temValor(t.valor)?Number(t.valor):(Number(t.horas)||0)*(Number(t.valorHora)||0))*100)/100;
+/* os turnos no formato das linhas de horas, para as mesmas somas e o mesmo comparativo */
+const linhasDosTurnos=v=>turnosDe(v).map(t=>({data:t.data,tipoId:t.tipoId||'',horas:Number(t.horas)||0,valor:valorDoTurno(t),obs:''}));
+const rotTurno=id=>(TURNOS.find(x=>x.id===id)||{rot:id}).rot;
+const diaDaSemanaTurno=dia=>DIAS_SEMANA[new Date(dia+'T12:00:00').getDay()];
+/* quem está em cada pedido num dia: chave "pessoa|turno" */
+function turnosDoDia(dia){const m={};
+ DB.vendas.forEach(v=>turnosDe(v).forEach(t=>{if(t.data===dia)m[t.pessoa+'|'+t.turno]={v,t};}));return m;}
+function ultimoDiaComTurnos(antesDe){let m='';
+ DB.vendas.forEach(v=>turnosDe(v).forEach(t=>{if(t.data<antesDe&&t.data>m)m=t.data;}));return m;}
+const pedidoAbertoTurno=v=>v.status!=='Entregue'&&v.status!=='Cancelado';
+/* a lista do quadrinho: os pedidos em andamento primeiro; os entregues embaixo, para lançar um dia que ficou esquecido */
+function opcoesPedidoTurno(atualId){
+ const porNum=(a,b)=>Number(b.num)-Number(a.num);
+ const ab=DB.vendas.filter(pedidoAbertoTurno).sort(porNum);
+ const ent=DB.vendas.filter(v=>!pedidoAbertoTurno(v)&&(v.status==='Entregue'||v.id===atualId)).sort(porNum);
+ const op=v=>'<option value="'+esc(v.id)+'"'+(v.id===atualId?' selected':'')+'>V-'+pad(v.num)+' · '+esc(cliName(v.cliId))+'</option>';
+ return '<option value=""'+(atualId?'':' selected')+'>— Sem pedido —</option>'
+  +(ab.length?'<optgroup label="Em andamento">'+ab.map(op).join('')+'</optgroup>':'')
+  +(ent.length?'<optgroup label="Entregues">'+ent.map(op).join('')+'</optgroup>':'');}
+/* um turno novo leva as horas da configuração e o valor da pessoa, de hoje: o valor fixo do turno, ou (sem ele)
+   horas × valor/hora da mão de obra */
+function novoTurno(dia,turno,p){const cfg=cfgTurnos(),horas=cfg[turno]||0,valorHora=valorHoraMdo(p.tipoId);
+ const valor=Number(p.valorTurno)>0?Number(p.valorTurno):Math.round(horas*valorHora*100)/100;
+ return {id:uid(),data:dia,turno,pessoa:p.id,nome:p.nome,tipoId:p.tipoId||'',horas,valor,
+  valorHora,por:(USER&&USER.nome)||'',em:new Date().toISOString()};}
+/* "Repetir o último dia": quem estava num pedido em andamento continua nele, só nos quadrinhos ainda vazios */
+function planoRepetirTurnos(dia){
+ const ult=ultimoDiaComTurnos(dia);if(!ult)return {ult:'',porVenda:new Map(),n:0};
+ const cfg=cfgTurnos(),hoje=turnosDoDia(dia),porVenda=new Map();let n=0;
+ Object.values(turnosDoDia(ult)).forEach(({v,t})=>{
+  if(hoje[t.pessoa+'|'+t.turno]||!pedidoAbertoTurno(v))return;
+  const p=cfg.equipe.find(x=>x.id===t.pessoa);if(!p)return;
+  if(!porVenda.has(v.id))porVenda.set(v.id,[]);
+  porVenda.get(v.id).push(novoTurno(dia,t.turno,p));n++;});
+ return {ult,porVenda,n};}
+/* relê os turnos do pedido no servidor, aplica mudar(lista) e grava só a coluna turnos */
+function gravarTurnosVenda(vid,mudar){
+ return comFilaDaVenda(vid,async()=>{
+  const rl=await comPrazoRede(supa.from('vendas').select('id,turnos').eq('id',vid),12000);
+  if(rl.error||!Array.isArray(rl.data)||!rl.data.length)return {error:rl.error||{message:'o pedido não foi encontrado no servidor'}};
+  const nova=mudar(Array.isArray(rl.data[0].turnos)?rl.data[0].turnos:[]);
+  const w=await contarEscritaVnd(Promise.resolve(supa.from('vendas').update({turnos:nova}).eq('id',vid)));
+  if(w&&w.error)return {error:w.error};
+  const v=DB.vendas.find(x=>x.id===vid);if(v)v.turnos=nova;saveDB();
+  return {ok:true};});}
+const erroTurno=e=>semJargaoDeRede(String((e&&e.message)||e||'erro desconhecido'));
+async function definirTurno(pessoaId,turno,vid,sel){
+ const dia=TURNO_DIA||today();
+ const mesmo=t=>t&&t.data===dia&&t.pessoa===pessoaId&&t.turno===turno;
+ const atual=turnosDoDia(dia)[pessoaId+'|'+turno];const antes=atual?atual.v.id:'';
+ const volta=()=>{if(sel)sel.value=antes;};
+ if(!isAdmin()){toast('Só administradores lançam turnos.','error');volta();return;}
+ if(!COLUNA_TURNOS){toast('Falta a coluna dos turnos no banco: veja o aviso no quadro.','error');volta();return;}
+ if(vid===antes)return;
+ const p=cfgTurnos().equipe.find(x=>x.id===pessoaId)||(atual&&{id:pessoaId,nome:atual.t.nome,tipoId:atual.t.tipoId});
+ if(!p){volta();return;}
+ if(sel)sel.disabled=true;
+ let erro=null;
+ /* tira o quadrinho de todo pedido que o tiver (normalmente um só) e põe no escolhido */
+ const comEle=DB.vendas.filter(v=>v.id!==vid&&turnosDe(v).some(mesmo)).map(v=>v.id);
+ for(const id of comEle){const r=await gravarTurnosVenda(id,l=>l.filter(t=>!mesmo(t)));if(r.error){erro=r.error;break;}}
+ if(!erro&&vid){const novo=novoTurno(dia,turno,p);
+  const r=await gravarTurnosVenda(vid,l=>l.filter(t=>!mesmo(t)).concat([novo]));if(r.error)erro=r.error;}
+ if(erro){toast('O turno não foi salvo: '+erroTurno(erro)+'.','error',8000);renderTurnosPcp();return;}
+ const v=vid&&DB.vendas.find(x=>x.id===vid);
+ const det=p.nome+', '+rotTurno(turno).toLowerCase()+' de '+fmtD(dia)+': '+(v?'V-'+pad(v.num):'sem pedido');
+ commit('editar','Produção','Turno — '+det);
+ toast(det,'success',2500);}
+async function repetirTurnos(btn){
+ if(!isAdmin()||!COLUNA_TURNOS)return;
+ const dia=TURNO_DIA||today(),plano=planoRepetirTurnos(dia);
+ if(!plano.n){toast('Nada para repetir: os quadrinhos já estão preenchidos ou os pedidos do último dia foram entregues.','info',6000);return;}
+ if(btn){btn.disabled=true;btn.textContent='Repetindo...';}
+ let feitos=0;const falhas=[];
+ for(const [vid,novos] of plano.porVenda){
+  const igual=t=>novos.some(x=>x.data===t.data&&x.pessoa===t.pessoa&&x.turno===t.turno);
+  const r=await gravarTurnosVenda(vid,l=>l.filter(t=>!igual(t)).concat(novos));
+  if(r.error)falhas.push(erroTurno(r.error));else feitos+=novos.length;}
+ if(feitos)commit('editar','Produção','Turnos de '+fmtD(dia)+': repetidos de '+fmtD(plano.ult)+' ('+plural(feitos,'turno','turnos')+')');
+ else renderTurnosPcp();
+ if(falhas.length)toast('Parte dos turnos não foi salva: '+falhas[0]+'. Confira o quadro.','error',8000);
+ else toast(plural(feitos,'turno repetido','turnos repetidos')+' de '+diaDaSemanaTurno(plano.ult).toLowerCase()+' '+fmtD(plano.ult).slice(0,5)+'.','success');}
+function mudarDiaTurno(n){TURNO_DIA=addDays(TURNO_DIA||today(),n);renderTurnosPcp();}
+function irDiaTurno(d){if(/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))){TURNO_DIA=d;renderTurnosPcp();}}
+function renderTurnosPcp(){const el=$('pcp-turnos');if(!el)return;
+ if(!TURNO_DIA)TURNO_DIA=today();
+ const dia=TURNO_DIA,cfg=cfgTurnos(),mapa=turnosDoDia(dia),pode=isAdmin()&&COLUNA_TURNOS,hoje=dia===today();
+ const plano=pode?planoRepetirTurnos(dia):{n:0};
+ let h='<div class="tn-topo">'
+  +'<button type="button" class="btn btn-ghost btn-sm tn-seta" aria-label="Dia anterior" onclick="mudarDiaTurno(-1)">‹</button>'
+  +'<label class="tn-dia">'+(hoje?'Hoje, ':'')+diaDaSemanaTurno(dia)+' '+fmtD(dia).slice(0,5)
+   +'<input type="date" value="'+esc(dia)+'" aria-label="Escolher o dia" onclick="try{this.showPicker()}catch(e){}" onchange="irDiaTurno(this.value)"></label>'
+  +'<button type="button" class="btn btn-ghost btn-sm tn-seta" aria-label="Próximo dia" onclick="mudarDiaTurno(1)">›</button>'
+  +(hoje?'':'<button type="button" class="btn btn-ghost btn-sm" onclick="irDiaTurno(today())">Hoje</button>')
+  +(plano.n?'<button type="button" class="btn btn-ghost btn-sm tn-repetir" onclick="repetirTurnos(this)">↻ Repetir '+diaDaSemanaTurno(plano.ult).toLowerCase()+' '+fmtD(plano.ult).slice(0,5)+'</button>':'')
+  +'</div>';
+ if(!COLUNA_TURNOS)h+='<div class="tn-aviso"><div class="so-admin">Para guardar os turnos, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists turnos jsonb default \'[]\'::jsonb;</div></div><div class="so-equipe">Lançamento de turnos indisponível no momento — avise o administrador.</div></div>';
+ /* a equipe de hoje, mais quem já tem turno neste dia e saiu da equipe depois (o lançamento não some) */
+ const pessoas=cfg.equipe.slice();
+ Object.values(mapa).forEach(({t})=>{if(!pessoas.some(p=>p.id===t.pessoa))pessoas.push({id:t.pessoa,nome:t.nome||'—',tipoId:t.tipoId});});
+ if(!pessoas.length){
+  h+='<div class="tn-vazio">Cadastre a equipe da oficina para montar o quadro: o nome e a mão de obra de cada pessoa, e as horas de cada turno.'
+   +(isAdmin()?'<div style="margin-top:10px"><button type="button" class="btn btn-primary btn-sm" onclick="abrirEquipeConfig()">Cadastrar a equipe</button></div>':'<div>Peça a um administrador.</div>')+'</div>';
+  el.innerHTML=h;return;}
+ const cel=(p,tu)=>{const x=mapa[p.id+'|'+tu.id],v=x&&x.v;
+  return '<label class="tn-cel'+(v?'':' vazia')+(pode?'':' so-ver')+'">'
+   +(v?'<span class="tn-ped">V-'+pad(v.num)+'</span><span class="tn-cli">'+esc(cliName(v.cliId))+'</span>'
+      :'<span class="tn-livre">'+(pode?'+ Escolher pedido':'—')+'</span>')
+   +'<select aria-label="'+esc(p.nome+', '+tu.rot.toLowerCase())+'"'+(pode?'':' disabled')
+   +' onchange="definirTurno(\''+esc(p.id)+'\',\''+tu.id+'\',this.value,this)">'+opcoesPedidoTurno(v?v.id:'')+'</select></label>';};
+ h+='<div class="tn-grade"><div class="tn-cab"></div>'
+  +TURNOS.map(tu=>'<div class="tn-cab">'+tu.rot+' <span>· '+fmtHoras(cfg[tu.id])+'</span></div>').join('')
+  +pessoas.map(p=>'<div class="tn-pessoa"><strong>'+esc(p.nome)+'</strong><span>'+esc(p.tipoId?nomeMdo(p.tipoId):'')+'</span></div>'
+   +TURNOS.map(tu=>cel(p,tu)).join('')).join('')
+  +'</div>';
+ /* o dia por pedido: quantos turnos e quantas horas cada um recebeu */
+ const porPed=new Map();let totN=0,totH=0;
+ Object.values(mapa).forEach(({v,t})=>{if(!porPed.has(v.id))porPed.set(v.id,{v,n:0,h:0});
+  const x=porPed.get(v.id);x.n++;x.h+=Number(t.horas)||0;totN++;totH+=Number(t.horas)||0;});
+ if(porPed.size)h+='<div class="tn-resumo"><div class="tn-resumo-tit">Neste dia</div>'
+  +[...porPed.values()].sort((a,b)=>b.h-a.h).map(x=>'<div class="tn-resumo-linha"><span>V-'+pad(x.v.num)+' · '+esc(cliName(x.v.cliId))+'</span><span>'+plural(x.n,'turno','turnos')+' · '+fmtHoras(x.h)+'</span></div>').join('')
+  +(porPed.size>1?'<div class="tn-resumo-linha tot"><span>Total</span><span>'+plural(totN,'turno','turnos')+' · '+fmtHoras(totH)+'</span></div>':'')
+  +'</div>';
+ h+='<div class="tn-dica">Toque no quadrinho para escolher o pedido. Cada turno conta '+fmtHoras(cfg.manha)+' de manhã e '+fmtHoras(cfg.tarde)+' à tarde, e as horas entram no pedido, em “Horas trabalhadas neste projeto”, e na Análise de pedidos.</div>';
+ el.innerHTML=h;}
+/* dentro do pedido: os turnos que o quadro lançou, por pessoa, com o dia a dia recolhido */
+function pintarTurnosDoPedido(v){const el=$('vnd-turnos');if(!el)return;
+ const ts=turnosDe(v).slice().sort((a,b)=>(a.data+a.turno).localeCompare(b.data+b.turno));
+ if(!ts.length){el.innerHTML='';el.style.display='none';return;}
+ const por=new Map();
+ ts.forEach(t=>{if(!por.has(t.pessoa))por.set(t.pessoa,{nome:t.nome||'—',tipo:t.tipoId?nomeMdo(t.tipoId):'',n:0,h:0,v:0});
+  const x=por.get(t.pessoa);x.n++;x.h+=Number(t.horas)||0;x.v+=valorDoTurno(t);});
+ el.style.display='';
+ el.innerHTML='<div class="tn-ped-tit">Turnos lançados na Produção</div><div class="hp-totais">'
+  +[...por.values()].map(x=>'<div class="hp-tot-linha"><span class="hp-nome">'+esc(x.nome)+' <span class="tn-ped-tipo">· '+(x.tipo?esc(x.tipo)+' · ':'')+plural(x.n,'turno','turnos')+'</span></span>'
+   +'<span class="hp-nums"><span>'+fmtHoras(x.h)+'</span><span>'+fmt(x.v)+'</span></span></div>').join('')+'</div>'
+  +'<details class="tn-ped-dias"><summary>Ver dia a dia ('+plural(ts.length,'turno','turnos')+')</summary>'
+  +ts.map(t=>'<div>'+diaDaSemanaTurno(t.data)+' '+fmtD(t.data)+' · '+rotTurno(t.turno)+' · '+esc(t.nome||'—')+' · '+fmtHoras(Number(t.horas)||0)+'</div>').join('')
+  +'</details>';}
+/* Configurações › Equipe e turnos */
+function addPessoaEquipe(p){const wrap=$('cfg-equipe');if(!wrap)return;
+ const row=document.createElement('div');row.className='eq-linha';row.dataset.id=(p&&p.id)||uid();
+ row.innerHTML='<input type="text" class="form-control eq-nome" placeholder="Nome da pessoa" aria-label="Nome" value="'+esc(p?p.nome:'')+'">'
+  +'<select class="form-control eq-tipo" aria-label="Mão de obra">'+mdoTipoOptions(p?p.tipoId:'')+'</select>'
+  +'<label class="eq-valor"><span>R$ / turno</span><input type="number" class="form-control eq-vt mono" step="0.01" min="0" inputmode="decimal" placeholder="0,00" aria-label="Valor do turno (R$)" value="'+(p&&Number(p.valorTurno)>0?esc(String(p.valorTurno)):'')+'"></label>'
+  +'<button type="button" class="btn btn-danger btn-sm" title="Tirar da equipe" aria-label="Tirar da equipe" onclick="this.parentElement.remove()">✕</button>';
+ wrap.appendChild(row);}
+function renderEquipeConfig(){const wrap=$('cfg-equipe');if(!wrap)return;
+ const c=cfgTurnos();$('cfg-turno-manha').value=c.manha;$('cfg-turno-tarde').value=c.tarde;
+ wrap.innerHTML='';let eq=c.equipe;
+ /* primeira vez: sugere os nomes da folha de pagamento (só na tela; grava no Salvar, com a mão de obra escolhida) */
+ if(!eq.length&&!(DB.config.turnosCfg&&Array.isArray(DB.config.turnosCfg.equipe)))
+  eq=(DB.config.folhaPagamento||[]).filter(x=>x&&String(x.nome||'').trim()).map(x=>({id:uid(),nome:String(x.nome).trim(),tipoId:''}));
+ eq.forEach(addPessoaEquipe);if(!eq.length)addPessoaEquipe();}
+function abrirEquipeConfig(){navigate('configuracoes');
+ setTimeout(()=>{const c=$('cfg-turnos-card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});},150);}
+async function saveEquipeTurnos(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
+ const manha=parseFloat($('cfg-turno-manha').value),tarde=parseFloat($('cfg-turno-tarde').value);
+ if(!(manha>0&&manha<=12)||!(tarde>0&&tarde<=12)){toast('Informe as horas de cada turno (de 0,5 a 12).','error');return;}
+ const equipe=[];let falta='';
+ document.querySelectorAll('#cfg-equipe > .eq-linha').forEach(r=>{if(falta)return;
+  const nome=r.querySelector('.eq-nome').value.trim(),tipoId=r.querySelector('.eq-tipo').value;
+  const vt=parseFloat(r.querySelector('.eq-vt').value);
+  if(!nome&&!tipoId)return;
+  if(!nome){falta='Preencha o nome de cada pessoa (ou tire a linha).';return;}
+  if(!tipoId){falta='Escolha a mão de obra de '+nome+'.';return;}
+  const p={id:r.dataset.id,nome,tipoId};if(vt>0)p.valorTurno=Math.round(vt*100)/100;
+  equipe.push(p);});
+ if(falta){toast(falta,'error');return;}
+ const novo={manha,tarde,equipe},valor=JSON.stringify(novo);
+ const {error}=await supa.from('config').upsert({campo:'turnosCfg',valor});
+ if(error){toast('Erro ao salvar no Supabase: '+error.message,'error');return;}
+ DB.config.turnosCfg=novo;saveDB();
+ log('editar','Configurações','Equipe e turnos: manhã '+fmtHoras(manha)+', tarde '+fmtHoras(tarde)+', '+plural(equipe.length,'pessoa','pessoas'));
+ syncSheets('config','upsert',{campo:'turnosCfg',valor});
+ toast('Equipe e turnos salvos!','success');}
 /* ================= GASTOS DO PEDIDO =================
    Não se digita nada aqui: o gasto é lançado uma vez, no Financeiro, como saída
    com o pedido escolhido no campo "Pedido". O campo guarda "V-0031 — Cliente";
@@ -6260,13 +6536,27 @@ function renderPedidosAndamento(){const alvo=$('dash-andamento');if(!alvo)return
    +barraPagoHtml(v)+'</div>';}).join('');}
 const DASH_ANALISE_N=6;
 /* as contas, sem desenho: a tela e o PDF do painel mostram as mesmas */
+/* Custo fixo da oficina por hora: o mesmo rateio do orçamento (aluguel, IPTU, água, luz, contador, outros e os
+   extras da configuração, ÷ as horas/mês), com os valores de hoje */
+function custoFixoHoraAtual(){const cf=(DB.config&&DB.config.cf)||{};
+ const tot=['aluguel','iptu','agua','energia','contador','outros'].reduce((s,k)=>s+(Number(cf[k])||0),0)
+  +((DB.config&&DB.config.custosFixosExtras)||[]).reduce((s,c)=>s+(Number(c&&c.valor)||0),0);
+ return tot/(Number(cf.hmes)||1);}
+/* o custo fixo que o orçamento do pedido rateou: o de cada item (com os custos fixos do dia em que ele foi salvo,
+   composicaoDoItem) vezes a quantidade, e as horas do rateio */
+function custoFixoOrcadoDoPedido(v){const o=v?orcDoPedido(v):null;if(!o)return null;
+ let valor=0,horas=0;
+ itensOrc(o).forEach(it=>{const q=Number(it.qty)||1,c=composicaoDoItem(it);
+  valor+=(Number(c.cfRat)||0)*q;horas+=(Number(c.horasCf)||0)*q;});
+ return {orc:o,valor,horas};}
 function analiseEntregues(){
  const quando=v=>lerMarcaObs(v.obs,'Entregue em')||v.data||'';
  const lista=DB.vendas.filter(v=>v.status==='Entregue').sort((a,b)=>quando(b).localeCompare(quando(a))).slice(0,DASH_ANALISE_N);
- const T={go:0,gr:0,ng:0,mo:0,mr:0,ho:0,hr:0,nm:0,lt:0,lv:0,nl:0,td:0,nt:0};
+ const T={go:0,gr:0,ng:0,mo:0,mr:0,ho:0,hr:0,nm:0,co:0,cr:0,hco:0,hcr:0,nc:0,lt:0,lv:0,nl:0,td:0,nt:0};
+ const cfHora=custoFixoHoraAtual();
  const impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0;
  const linhas=lista.map(v=>{
-  const o=orcDoPedido(v),go=gastoOrcadoDoPedido(v),gs=gastosDoPedido(v),hs=Array.isArray(v.horas)?v.horas:[],ho=horasOrcadasDoPedido(v);
+  const o=orcDoPedido(v),go=gastoOrcadoDoPedido(v),gs=gastosDoPedido(v),hs=(Array.isArray(v.horas)?v.horas:[]).concat(linhasDosTurnos(v)),ho=horasOrcadasDoPedido(v);
   /* materiais e serviços; aviso = por que não dá para comparar */
   const g={orc:go?go.total:0,real:gs.reduce((s,x)=>s+(Number(x.val)||0),0),lancado:gs.length>0,
    aviso:!o?'sem orçamento':!go.total?'ficha sem materiais':''};
@@ -6277,9 +6567,16 @@ function analiseEntregues(){
    lancado:hs.length>0,aviso:!o?'sem orçamento':!(ho&&ho.horas)?'ficha sem horas':''};
   m.compara=!m.aviso&&m.lancado;
   if(m.compara){T.mo+=m.orc;T.mr+=m.real;T.ho+=m.hOrc;T.hr+=m.hReal;T.nm++;}
+  /* custo fixo da oficina: o rateio do orçamento × as horas trabalhadas (turnos + apontadas) vezes o custo por
+     hora de hoje — as mesmas horas de gente que o orçamento usa para ratear */
+  const co=custoFixoOrcadoDoPedido(v);
+  const c={orc:co?co.valor:0,hOrc:co?co.horas:0,real:m.hReal*cfHora,hReal:m.hReal,cfHora,lancado:m.lancado,
+   aviso:!o?'sem orçamento':!(co&&co.valor)?'ficha sem custo fixo':''};
+  c.compara=!c.aviso&&c.lancado;
+  if(c.compara){T.co+=c.orc;T.cr+=c.real;T.hco+=c.hOrc;T.hcr+=c.hReal;T.nc++;}
   /* lucro real: o que sobrou do valor do pedido depois do que saiu de verdade */
   const total=Number(v.total)||0,imp=total*impPct/100;
-  const l={total,gasto:g.real,mdo:m.real,impPct,imp,valor:total-g.real-m.real-imp,
+  const l={total,gasto:g.real,mdo:m.real,cf:c.real,impPct,imp,valor:total-g.real-m.real-c.real-imp,
    falta:!g.lancado&&!m.lancado?'sem gasto nem mão de obra lançados':!g.lancado?'sem gasto lançado':!m.lancado?'sem mão de obra apontada':''};
   l.pct=total>0?l.valor/total*100:null;
   T.lt+=total;T.lv+=l.valor;T.nl++;
@@ -6287,17 +6584,17 @@ function analiseEntregues(){
   const ent=lerMarcaObs(v.obs,'Entregue em'),ini=String(v.data||'').slice(0,10);
   const t={ini,ent,dias:ent&&ini?Math.round((new Date(ent+'T12:00:00')-new Date(ini+'T12:00:00'))/86400000):null};
   if(t.dias!==null&&t.dias>=0){T.td+=t.dias;T.nt++;}
-  return {v,o,quando:quando(v),g,m,l,t};});
+  return {v,o,quando:quando(v),g,m,c,l,t};});
  return {linhas,T};}
 /* "1 dia", "19 dias", "no mesmo dia" */
 const diasTxt=n=>n===0?'no mesmo dia':fmtN(n,n%1?1:0)+(Math.abs(n)===1?' dia':' dias');
 /* "Pedido R$ 4.800 − materiais e serviços R$ 1.200 − ..." (dica do valor na tela) */
-function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais e serviços '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
+function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais e serviços '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
 function renderAnaliseEntregues(){
  const corpo=$('dash-analise'),pe=$('dash-analise-pe');if(!corpo)return;
  const {linhas,T}=analiseEntregues();
- $('dash-analise-sub').textContent=linhas.length>1?'os '+linhas.length+' mais recentes':'';
- if(!linhas.length){corpo.innerHTML='<tr><td colspan="9" class="an-vazio" style="color:var(--text-muted)">Nenhum pedido entregue ainda.</td></tr>';pe.innerHTML='';return;}
+ $('dash-analise-sub').textContent=(linhas.length>1?'os '+linhas.length+' mais recentes · ':'')+'custo fixo hoje: '+fmt(custoFixoHoraAtual())+' por hora';
+ if(!linhas.length){corpo.innerHTML='<tr><td colspan="12" class="an-vazio" style="color:var(--text-muted)">Nenhum pedido entregue ainda.</td></tr>';pe.innerHTML='';return;}
  const nada=t=>'<span class="an-nada">'+t+'</span>';
  const sinal=d=>d>0.005?'+':d<-0.005?'−':'';
  const dif=(d,dh)=>'<span class="an-dif '+(d>0.005?'acima':d<-0.005?'abaixo':'')+'">'+sinal(d)+fmt(Math.abs(d))
@@ -6309,7 +6606,7 @@ function renderAnaliseEntregues(){
   +pctTxt(pct)+(falta?'<small class="an-falta">'+falta+'</small>':'')+'</span></td>';
  const tempoTd=t=>'<td class="mono an-v an-tempo" data-rot="Tempo entre pedido e entrega"'+(t.dias!==null&&t.dias>=0?' title="'+esc('Pedido em '+fmtD(t.ini)+', entregue em '+fmtD(t.ent))+'"':'')+'><span>'
   +(!t.ent?nada('sem data de entrega'):t.dias===null||t.dias<0?nada('datas trocadas'):diasTxt(t.dias)+'<small>'+fmtD(t.ini).slice(0,5)+' → '+fmtD(t.ent).slice(0,5)+'</small>')+'</span></td>';
- corpo.innerHTML=linhas.map(({v,o,quando,g,m,l,t})=>{
+ corpo.innerHTML=linhas.map(({v,o,quando,g,m,c,l,t})=>{
   const abre=canEdit()?' class="an-clica" title="Abrir o pedido" onclick="navigate(\'vendas\');editVenda(\''+v.id+'\')"':'';
   return '<tr'+abre+'><td class="an-ped"><strong class="mono">V-'+pad(v.num)+'</strong> '+esc(cliName(v.cliId))
    +'<small>entregue em '+fmtD(quando)+(o?' · ORC-'+pad(o.num):'')+'</small></td>'
@@ -6317,6 +6614,8 @@ function renderAnaliseEntregues(){
    +td('Orçado',g.aviso?nada(g.aviso):fmt(g.orc),'an-sep')+td('Gasto',g.lancado?fmt(g.real):nada('nada lançado'))+td('Diferença',g.compara?dif(g.real-g.orc):'—')
    +'<td class="an-rot">Mão de obra</td>'
    +td('Orçada',m.aviso?nada(m.aviso):comH(m.orc,m.hOrc),'an-sep')+td('Trabalhada',m.lancado?comH(m.real,m.hReal):nada('nada apontado'))+td('Diferença',m.compara?dif(m.real-m.orc,m.hReal-m.hOrc):'—')
+   +'<td class="an-rot">Custo fixo da oficina</td>'
+   +td('Orçado',c.aviso?nada(c.aviso):comH(c.orc,c.hOrc),'an-sep')+td('Real',c.lancado?comH(c.real,c.hReal):nada('sem horas'))+td('Diferença',c.compara?dif(c.real-c.orc,c.hReal-c.hOrc):'—')
    +tempoTd(t)+lucroTd(l.valor,l.pct,l.falta,contaLucroReal(l))
    +'</tr>';}).join('');
  /* soma só o que dá para comparar; com um pedido só, a soma repetiria a linha */
@@ -6327,6 +6626,8 @@ function renderAnaliseEntregues(){
   +(T.ng?td('Orçado',fmt(T.go),'an-sep')+td('Gasto',fmt(T.gr))+td('Diferença',dif(T.gr-T.go)):vazio)
   +'<td class="an-rot">Mão de obra</td>'
   +(T.nm?td('Orçada',comH(T.mo,T.ho),'an-sep')+td('Trabalhada',comH(T.mr,T.hr))+td('Diferença',dif(T.mr-T.mo,T.hr-T.ho)):vazio)
+  +'<td class="an-rot">Custo fixo da oficina</td>'
+  +(T.nc?td('Orçado',comH(T.co,T.hco),'an-sep')+td('Real',comH(T.cr,T.hcr))+td('Diferença',dif(T.cr-T.co,T.hcr-T.hco)):vazio)
   +'<td class="mono an-v an-tempo" data-rot="Tempo entre pedido e entrega (média)"'+(T.nt?' title="Média dos '+T.nt+' pedidos com data de entrega"':'')+'><span>'+(T.nt?diasTxt(Math.round(T.td/T.nt))+'<small>em média</small>':'—')+'</span></td>'
   +lucroTd(T.lv,T.lt>0?T.lv/T.lt*100:null,'','Soma do lucro real dos '+T.nl+' pedidos da lista')
   +'</tr>';}
@@ -12220,7 +12521,9 @@ function encherFiltroPrioPCP(){const s=$('pcp-prio-filter');if(!s)return;
    Finalizadas, a lista (a mais recente primeiro). A prioridade e os filtros valem nas duas */
 let PCP_FASE='andamento';
 const opFinalizada=o=>o.status==='Concluída'||Number(o.etapa)===ETAPA_FINAL;
-function trocarFasePcp(f){PCP_FASE=f==='finalizadas'?'finalizadas':'andamento';renderPCP();}
+function trocarFasePcp(f){PCP_FASE=f==='finalizadas'||f==='turnos'?f:'andamento';renderPCP();
+ /* os turnos podem ter sido lançados em outro aparelho: ao abrir o quadro, relê os pedidos */
+ if(PCP_FASE==='turnos')carregarVendasSupabase().then(()=>{if(CUR==='pcp'&&PCP_FASE==='turnos')renderPCP();});}
 const ordensDaFasePcp=base=>base.filter(o=>opFinalizada(o)===(PCP_FASE==='finalizadas'));
 function renderPCP(){const t=today();
  encherFiltroPrioPCP();
@@ -12229,6 +12532,9 @@ function renderPCP(){const t=today();
  const nFin=base.filter(opFinalizada).length;
  if($('pcp-n-andamento')){$('pcp-n-andamento').textContent=base.length-nFin;$('pcp-n-finalizadas').textContent=nFin;
   $('pcp-fase-abas').querySelectorAll('.per-tab').forEach(b=>{const a=b.dataset.fase===PCP_FASE;b.classList.toggle('active',a);b.setAttribute('aria-selected',a?'true':'false');});}
+ const modoTurnos=PCP_FASE==='turnos';
+ $('section-pcp').classList.toggle('pcp-modo-turnos',modoTurnos);
+ if(modoTurnos){renderTurnosPcp();return;}
  const fin=PCP_FASE==='finalizadas';
  const ativas=ordensDaFasePcp(base);
  fcPintar('pcp',ativas);
@@ -17005,6 +17311,7 @@ function renderConfig(){CFG_EDITANDO=false;$('sheets-url').value=DB.config.sheet
  renderCustosFixosExtrasConfig();
  renderFolhaConfig();
  renderMdoTiposConfig();
+ renderEquipeConfig();
  $('cfg-versao').textContent=APP_VERSAO;
  $('cfg-versao-data').textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO)+quandoDaVersao(APP_VERSAO);
  $('cfg-sw-estado').textContent=('serviceWorker' in navigator)?(navigator.serviceWorker.controller?'ativo':'ativa no próximo acesso'):'não suportado';
@@ -17250,6 +17557,8 @@ async function carregarConfigSupabase(){
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
   else if(campo==='agendaContas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.agendaContas=o;}catch(e){}}
+  else if(campo==='turnosCfg'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.turnosCfg=o;}catch(e){}
+   if(CUR==='pcp'&&PCP_FASE==='turnos')renderPCP();}
   else if(campo==='empresaInfo'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.empresa=obj;}catch(e){}}
   else if(campo==='ultimaImportacaoOfx'){DB.config.ultimaImportacaoOfx=valor||'';}
   else if(campo==='saldoBancoOfx'){try{const o=JSON.parse(valor);if(o&&typeof o==='object')DB.config.saldoBancoOfx=o;}catch(e){}}
@@ -18525,7 +18834,7 @@ linha de pagamento, pedido ou orçamento o usa.
 
 Colunas que nasceram depois: algumas colunas foram acrescentadas à mão no
 Supabase depois da primeira versão: orcamentos.origem e vendas.origem,
-financeiro.obs, vendas.anexos, vendas.horas, vendas.pags,
+financeiro.obs, vendas.anexos, vendas.horas, vendas.turnos, vendas.pags,
 vendas.lixeira, orcamentos.links, orcamentos.lixeira e as de origem e
 ligação do financeiro (estas pelo arquivo
 supabase/migracao-financeiro-origem.sql) e financeiro.comprovantes (pelo
@@ -18652,6 +18961,23 @@ e não numera nada.
   cartão mais justo; orçamento à espera da decisão: Aprovar, Reprovar e ⋮
   numa linha. R25 — o "Mais" abre #modal-mais, atalhos montados do menu
   lateral (abrirMenuMais).
+- Turnos da oficina (29/11/2026): Produção › aba Turnos. Quadro do dia com a
+  equipe (Configurações › Equipe e turnos, config campo turnosCfg
+  {manha, tarde, equipe:[{id, nome, tipoId, valorTurno}]}) e dois quadrinhos
+  por pessoa, manhã e tarde, cada um um pedido. Guardado em vendas.turnos
+  ([{id, data, turno 'manha'|'tarde', pessoa, nome, tipoId, horas, valor,
+  valorHora, por, em}]); horas e valor são os do momento do lançamento
+  (valor = valorTurno da pessoa; sem ele, horas × valor/hora da mão de
+  obra — valorDoTurno). Só o quadro grava a coluna (gravarTurnosVenda relê e grava na
+  fila do pedido); o Salvar Pedido não a envia. O quadro de horas do pedido
+  e a Análise de pedidos somam os turnos com as horas apontadas
+  (linhasDosTurnos). "Repetir" copia o último dia com turnos para os
+  quadrinhos vazios, só pedidos em andamento. Só administradores lançam.
+- Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
+  grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
+  (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
+  real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
+  (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
@@ -20053,7 +20379,8 @@ const TABELAS_RESTAURO=[
  {chave:'madeiras',tabela:'madeiras',rotulo:'Madeiras',conv:m=>({id:m.id,especie:m.especie,tipo:m.tipo||null,esp:Number(m.esp)||0,larg:Number(m.larg)||0,comp:Number(m.comp)||0,qtd:Number(m.qtd)||0,custo:Number(m.custo)||0,umidade:Number(m.umidade)||0,min:Number(m.min)||0,forn:m.forn||null})},
  {chave:'ferramentas',tabela:'ferramentas',rotulo:'Máquinas e ferramentas',conv:f=>ferramentaParaSupabase(f)},
  {chave:'orcamentos',tabela:'orcamentos',rotulo:'Orçamentos',conv:o=>orcParaSupabase(o)},
- {chave:'vendas',tabela:'vendas',rotulo:'Pedidos',conv:v=>vendaParaSupabase(v)},
+ /* os turnos do quadro da Produção voltam junto com o pedido (só se o banco já tiver a coluna) */
+ {chave:'vendas',tabela:'vendas',rotulo:'Pedidos',conv:v=>{const r=vendaParaSupabase(v);if(COLUNA_TURNOS&&Array.isArray(v.turnos)&&v.turnos.length)r.turnos=v.turnos;return r;}},
  {chave:'producao',tabela:'producao',rotulo:'Ordens de produção',conv:o=>{const r=opParaSupabase(o);if(COLUNA_DIARIO_OP&&Array.isArray(o.diario)&&o.diario.length)r.diario=o.diario;return r;}},
  {chave:'entregas',tabela:'entregas',rotulo:'Entregas',conv:e=>entregaParaSupabase(e)},
  {chave:'compras',tabela:'compras',rotulo:'Ordens de compra',conv:c=>compraParaSupabase(c)},
@@ -20076,6 +20403,7 @@ function linhasConfigDoBackup(cfg){
  põe('fichasProdutos',JSON.stringify(cfg.fichasProdutos||{}));
  põe('linksProdutos',JSON.stringify(cfg.linksProdutos||{}));
  põe('fretesProdutos',JSON.stringify(cfg.fretesProdutos||{}));
+ if(cfg.turnosCfg)põe('turnosCfg',JSON.stringify(cfg.turnosCfg));
  if(cfg.ultimaImportacaoOfx)põe('ultimaImportacaoOfx',cfg.ultimaImportacaoOfx);
  if(cfg.saldoBancoOfx)põe('saldoBancoOfx',JSON.stringify(cfg.saldoBancoOfx));
  return linhas;}
@@ -20152,6 +20480,8 @@ async function restaurarBackupJson(ev){
     linhas=linhas.map(l=>{const c=Object.assign({},l);FIN_LIGACAO_CAMPOS.forEach(([,col])=>delete c[col]);return c;});
    if(forma.cru&&t.chave==='financeiro'&&!FIN_COMP_NO_BANCO)
     linhas=linhas.map(l=>{if(!('comprovantes' in l))return l;const c=Object.assign({},l);delete c.comprovantes;return c;});
+   if(forma.cru&&t.chave==='vendas'&&!COLUNA_TURNOS)
+    linhas=linhas.map(l=>{if(!('turnos' in l))return l;const c=Object.assign({},l);delete c.turnos;return c;});
    /* cada bloco leva só as colunas que as suas linhas trazem: uma linha sem o campo, no mesmo envio de
       outra que tem, seria gravada com o campo vazio por cima do que o banco já tinha */
    const grupos=new Map();
@@ -20267,13 +20597,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.3';
+const APP_VERSAO='2026-11-29.4';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=386;
+const APP_ATUALIZACAO=387;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

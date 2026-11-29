@@ -586,7 +586,7 @@ linha de pagamento, pedido ou orçamento o usa.
 
 Colunas que nasceram depois: algumas colunas foram acrescentadas à mão no
 Supabase depois da primeira versão: orcamentos.origem e vendas.origem,
-financeiro.obs, vendas.anexos, vendas.horas, vendas.pags,
+financeiro.obs, vendas.anexos, vendas.horas, vendas.turnos, vendas.pags,
 vendas.lixeira, orcamentos.links, orcamentos.lixeira e as de origem e
 ligação do financeiro (estas pelo arquivo
 supabase/migracao-financeiro-origem.sql) e financeiro.comprovantes (pelo
@@ -713,6 +713,23 @@ e não numera nada.
   cartão mais justo; orçamento à espera da decisão: Aprovar, Reprovar e ⋮
   numa linha. R25 — o "Mais" abre #modal-mais, atalhos montados do menu
   lateral (abrirMenuMais).
+- Turnos da oficina (29/11/2026): Produção › aba Turnos. Quadro do dia com a
+  equipe (Configurações › Equipe e turnos, config campo turnosCfg
+  {manha, tarde, equipe:[{id, nome, tipoId, valorTurno}]}) e dois quadrinhos
+  por pessoa, manhã e tarde, cada um um pedido. Guardado em vendas.turnos
+  ([{id, data, turno 'manha'|'tarde', pessoa, nome, tipoId, horas, valor,
+  valorHora, por, em}]); horas e valor são os do momento do lançamento
+  (valor = valorTurno da pessoa; sem ele, horas × valor/hora da mão de
+  obra — valorDoTurno). Só o quadro grava a coluna (gravarTurnosVenda relê e grava na
+  fila do pedido); o Salvar Pedido não a envia. O quadro de horas do pedido
+  e a Análise de pedidos somam os turnos com as horas apontadas
+  (linhasDosTurnos). "Repetir" copia o último dia com turnos para os
+  quadrinhos vazios, só pedidos em andamento. Só administradores lançam.
+- Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
+  grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
+  (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
+  real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
+  (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
 - Auditoria do celular, lote 2 (29/11/2026): R18 — nenhuma pergunta usa mais
   o confirm do navegador: perguntar(texto,{sim,nao,perigo}) devolve uma
   Promise (folha que sobe de baixo no celular, caixa no meio no computador;
