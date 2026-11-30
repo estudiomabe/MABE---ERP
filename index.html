@@ -1809,6 +1809,18 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 .me-qtd input { min-height:52px;font-size:22px;font-weight:700;text-align:center;font-family:var(--mono); }
 .me-efeito { margin-top:12px;font-size:var(--t-texto,15px);color:var(--text); }
 .me-aviso { margin-top:6px;font-size:var(--t-apoio,13px);font-weight:600;color:var(--danger); }
+/* R31: Configurações em índice (só no celular) */
+@media (max-width:860px) {
+  #section-configuracoes > .config-card.r31-sec { padding:0;overflow:hidden;border-radius:12px;margin-bottom:10px; }
+  #section-configuracoes .r31-sec:not(.aberta) > :not(.r26-cab) { display:none !important; }
+  #section-configuracoes .r31-sec.aberta > :not(.r26-cab) { margin-left:14px;margin-right:14px; }
+  #section-configuracoes .r31-sec.aberta > .r26-cab { border-bottom:1px solid var(--border);margin-bottom:14px; }
+  #section-configuracoes .r31-sec.aberta > :last-child { margin-bottom:14px; }
+  #section-configuracoes .r31-sec.aberta > .r26-cab .r26-seta { transform:rotate(-135deg);margin-top:5px; }
+  #section-configuracoes .r31-sec > .config-title { display:none; }
+  #section-configuracoes .r31-sec .r26-tit { flex:1;min-width:0;display:flex;align-items:center;gap:8px;line-height:1.3; }
+  #section-configuracoes .r31-sec .r26-res { display:none; }
+}
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2486,7 +2498,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
     <div class="section" id="section-configuracoes">
       <div class="config-card">
         <div class="config-title">🔗 Conexão com Google Sheets</div>
-        <div class="info-box">Toda vez que você salvar algo no ERP (cliente, venda, orçamento...), ele grava numa aba correspondente da sua planilha. E toda vez que o ERP é aberto (login), ele busca a versão mais recente da planilha — assim, se alguém salvou algo em outro computador/celular, você já abre vendo os dados atualizados. <strong>Não é tempo real:</strong> se duas pessoas estiverem com o ERP aberto ao mesmo tempo, ainda pode haver conflito.</div>
+        <div class="info-box">Toda vez que você salvar algo no ERP (cliente, venda, orçamento...), ele grava numa aba correspondente da sua planilha. A planilha é uma cópia: quem manda são os dados do ERP (no banco). Ela não é lida sozinha ao abrir o ERP; para trazer o que está nela, use <strong>Buscar atualizações da planilha</strong>, que substitui os dados deste aparelho pelos da planilha.</div>
         <div class="step-list">
           <div class="step-item"><div class="step-num">1</div><div class="step-text">Abra a planilha <strong>Planilha_ERP_MABE.xlsx</strong> (ou faça upload dela no seu Google Drive) e converta para <strong>Google Sheets</strong> — ela precisa ter as abas: clientes, produtos, madeiras, vendas, orçamentos, pcp, entregas, ferramentas, financeiro, fornecedores, compras, historico e config</div></div>
           <div class="step-item"><div class="step-num">2</div><div class="step-text">Na planilha: <strong>Extensões → Apps Script</strong></div></div>
@@ -6836,7 +6848,7 @@ function renderEquipeConfig(){const wrap=$('cfg-equipe');if(!wrap)return;
   eq=(DB.config.folhaPagamento||[]).filter(x=>x&&String(x.nome||'').trim()).map(x=>({id:uid(),nome:String(x.nome).trim(),tipoId:''}));
  eq.forEach(addPessoaEquipe);if(!eq.length)addPessoaEquipe();}
 function abrirEquipeConfig(){navigate('configuracoes');
- setTimeout(()=>{const c=$('cfg-turnos-card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});},150);}
+ setTimeout(()=>{const c=$('cfg-turnos-card');if(c){alternarSecCfg(c,true);c.scrollIntoView({behavior:'smooth',block:'start'});}},150);}
 async function saveEquipeTurnos(){if(!isAdmin()){toast('Apenas administradores.','error');return;}
  const manha=parseFloat($('cfg-turno-manha').value),tarde=parseFloat($('cfg-turno-tarde').value);
  if(!(manha>0&&manha<=12)||!(tarde>0&&tarde<=12)){toast('Informe as horas de cada turno (de 0,5 a 12).','error');return;}
@@ -18162,7 +18174,27 @@ async function clearHistorico(){if(!isAdmin()){toast('Apenas administradores.','
    o que a pessoa esta digitando quando a resposta chega no meio do
    preenchimento — foi assim que um CEP ja digitado se perdeu. */
 let CFG_EDITANDO=false;
-function renderConfig(){CFG_EDITANDO=false;$('sheets-url').value=DB.config.sheetsUrl||'';const cf=DB.config.cf;
+/* ================= R31. CONFIGURAÇÕES EM ÍNDICE (CELULAR) =================
+   As Configurações eram uma página muito comprida no celular (12 cartões, do Google Sheets ao Backup). Cada
+   cartão ganha uma barra com o próprio título, que abre e fecha; todos começam fechados, e a tela vira o índice.
+   O conteúdo dos cartões não muda (os campos e os botões são os mesmos); no computador a barra não aparece. Quem
+   leva direto a uma parte (ex.: "Equipe e Turnos") abre o cartão antes de rolar até ele. */
+function montarSecoesCfg(){const s=$('section-configuracoes');if(!s)return;
+ /* no celular, os cartões que ficam dentro de Custos Fixos (Saldo inicial, Folha, Tipos de mão de obra) viram partes
+    próprias do índice, logo depois dele; no computador continuam dentro */
+ if(ehCelular())[...s.querySelectorAll(':scope > .config-card')].forEach(pai=>{let ref=pai;[...pai.querySelectorAll(':scope > .config-card')].forEach(fi=>{ref.after(fi);ref=fi;});});
+ /* roda a cada abertura: só põe a barra no cartão que ainda não tem */
+ [...s.querySelectorAll(':scope > .config-card:not(.r31-sec)')].forEach(card=>{const t=card.querySelector(':scope > .config-title');if(!t)return;
+  card.classList.add('r31-sec');
+  const b=document.createElement('button');b.type='button';b.className='r26-cab';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<span class="r26-tit"></span><span class="r26-res"></span><span class="r26-seta" aria-hidden="true"></span>';
+  b.querySelector('.r26-tit').innerHTML=t.innerHTML;
+  b.onclick=()=>alternarSecCfg(card);card.insertBefore(b,card.firstChild);});}
+function alternarSecCfg(card,abrir){if(!card)return;
+ const on=abrir===undefined?!card.classList.contains('aberta'):!!abrir;
+ card.classList.toggle('aberta',on);const b=card.querySelector(':scope > .r26-cab');if(b)b.setAttribute('aria-expanded',on?'true':'false');
+ if(on&&abrir===undefined)setTimeout(()=>{if(card.getBoundingClientRect().top<70)card.scrollIntoView({block:'start'});},0);}
+function renderConfig(){montarSecoesCfg();CFG_EDITANDO=false;$('sheets-url').value=DB.config.sheetsUrl||'';const cf=DB.config.cf;
  $('cfg-aluguel').value=cf.aluguel;$('cfg-iptu').value=cf.iptu;$('cfg-agua').value=cf.agua;$('cfg-energia').value=cf.energia;$('cfg-contador').value=cf.contador;$('cfg-outros').value=cf.outros;
  $('cfg-hmes').value=cf.hmes;if($('cfg-meta-mensal'))$('cfg-meta-mensal').value=metaMensal();$('cfg-imposto').value=cf.imposto;$('cfg-taxa-maquina').value=cf.taxaMaquina||0;$('cfg-markup').value=cf.markup;
  $('cfg-saldo-inicial').value=cf.saldoInicial||0;
@@ -21486,13 +21518,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.19';
+const APP_VERSAO='2026-11-29.20';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=402;
+const APP_ATUALIZACAO=403;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
