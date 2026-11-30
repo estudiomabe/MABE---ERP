@@ -1746,6 +1746,28 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #orc-form-view .r27-sec > .card-head { justify-content:flex-start !important; }
   #orc-form-view .r27-sec > .card-head > div { justify-content:flex-start !important; }
 }
+/* R28: Financeiro como extrato no celular (o cartão só é desenhado no celular; no computador é a tabela) */
+.fin-card.fin-x { background:none;border:0;box-shadow:none;padding:0;border-radius:0;gap:0;contain-intrinsic-size:auto 66px; }
+.fin-card.fin-x + .fin-card.fin-x { margin-top:6px; }
+.fx-dia { display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 4px 6px;
+  font-size:var(--t-rotulo,12px);font-weight:700;color:var(--text-muted); }
+.fx-dia-d { text-transform:uppercase;letter-spacing:.04em; }
+.fx-dia-t { display:flex;gap:10px;font-family:var(--mono);white-space:nowrap; }
+.fx-dia-t .ent { color:var(--success); } .fx-dia-t .sai { color:var(--danger); }
+.fx-caixa { background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden; }
+.fx-linha { display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;background:none;border:0;
+  text-align:left;font-family:var(--font);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent; }
+.fx-txt { flex:1;min-width:0;display:flex;flex-direction:column;gap:3px; }
+.fx-desc { font-size:var(--t-corpo,14px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.fx-sub { font-size:var(--t-rotulo,12px);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.fx-sub .fx-alerta { color:var(--danger);font-weight:600; }
+.fx-sub .fx-pend { color:var(--warning,#8a6d1f);font-weight:600; }
+.fx-val { flex:none;font-family:var(--mono);font-size:var(--t-campo,16px);font-weight:700;white-space:nowrap; }
+.fx-val.ent { color:var(--success); } .fx-val.sai { color:var(--danger); }
+.fin-x:not(.aberto) .fx-det { display:none; }
+.fin-x .fx-det { display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;border-top:1px solid var(--border); }
+.fin-x .fx-det .fc-campos { border-top:0;padding-top:0; }
+.fin-x.aberto .fx-caixa { border-color:var(--text-muted); }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -14641,7 +14663,28 @@ function linhaTabelaFin(f,ctx,soLer){const ro=soLer(f),stB=BADGE_ST_FIN[f.status
    fora da tela no computador de 1366 px (a tabela é mais larga que a área e rola de lado) */
 function celulaStatusFin(f,stB,ro){return '<div class="fin-st"><span class="badge '+stB+'">'+esc(f.status||'—')+'</span>'+botaoCompFin(f,ro)+'</div>';}
 /* um cartão (celular): a mesma informação da tabela, empilhada; os seletores continuam editáveis */
-function cartaoFin(f,ctx,soLer){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BADGE_ST_FIN[f.status]||'badge-muted',id=esc(f.id);
+/* R28: no celular o Financeiro é um extrato. Cada lançamento é uma linha curta (descrição; origem, pedido e centro; o
+   valor com o sinal) e, quando o dia muda em relação ao anterior (ant), vem antes o título do dia com o que entrou e
+   saiu nele (ctx.diaFin, contado na lista inteira, não só na parte desenhada). Tocar na linha abre o que o cartão
+   tinha: data, origem e situação, Pedido, Centro, observação e as ações. Aberto fica aberto nos redesenhos
+   (FIN_X_ABERTOS): classificar o Centro não fecha a linha antes de escolher o Pedido. */
+const FIN_X_ABERTOS=new Set();
+const DIAS_FX=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const diaDoFin=f=>String(f&&f.data||'').slice(0,10);
+function rotuloDiaFin(d){if(!d)return 'Sem data';const t=today();
+ const nome=d===t?'Hoje':d===addDays(t,-1)?'Ontem':d===addDays(t,1)?'Amanhã':DIAS_FX[new Date(d+'T12:00:00').getDay()]||'';
+ return nome+', '+fmtD(d);}
+/* o que entrou e saiu em cada dia da lista (sem os cancelados) */
+function totaisDiaFin(lista){const m=new Map();
+ lista.forEach(f=>{if(f.status==='Cancelado')return;const d=diaDoFin(f);const t=m.get(d)||{ent:0,sai:0};
+  if(f.tipo==='Entrada')t.ent+=Number(f.val)||0;else t.sai+=Number(f.val)||0;m.set(d,t);});
+ return m;}
+function alternarFinX(id){const on=!FIN_X_ABERTOS.has(id);if(on)FIN_X_ABERTOS.add(id);else FIN_X_ABERTOS.delete(id);
+ /* o registro do último desenho deixa de valer para esta linha: o próximo desenho a refaz já do jeito certo */
+ {const d=FIN_DESENHO;if(d&&Array.isArray(d.ids)&&Array.isArray(d.html)){const i=d.ids.indexOf(id);if(i>=0)d.html[i]='';}}
+ const card=[...document.querySelectorAll('#financeiro-cards .fin-x')].find(c=>c.dataset.fid===id);
+ if(card){card.classList.toggle('aberto',on);const b=card.querySelector('.fx-linha');if(b)b.setAttribute('aria-expanded',on?'true':'false');}}
+function cartaoFin(f,ctx,soLer,ant){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BADGE_ST_FIN[f.status]||'badge-muted',id=esc(f.id);
  const selCC=!ro
   ?'<select class="form-control'+(f.centroCusto?'':' pendente')+'" data-fin="'+id+'" data-campo="cc" onchange="setCentroCustoInline(\''+f.id+'\',this.value)">'
    +opcoesLista(SETORES_FIXOS,f.centroCusto,'⚠ Não classificado')+'</select>'
@@ -14653,16 +14696,36 @@ function cartaoFin(f,ctx,soLer){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BAD
  const acoes=botaoCompFin(f,ro)+actionBtns("editFin('"+f.id+"')","delFin('"+f.id+"')");
  /* o selo de origem vai ao lado da data */
  const selo=seloOrigemFin(f),dataC='<span class="pc-data">'+fmtD(f.data)+'</span>';
- return '<div class="pedido-card fin-card '+(ent?'ent':'sai')+'">'
-  +'<div class="pc-topo">'+(selo?'<span class="pc-topo-esq">'+dataC+selo+'</span>':dataC)+'<span class="badge '+stB+'">'+esc(f.status||'—')+'</span></div>'
-  +'<div class="fc-desc">'+(ehRepasseFin(f)?escCodV(f.desc):esc(f.desc))+extrasDescFin(f)+'</div>'
-  +'<div class="fc-valor '+(ent?'ent':'sai')+'">'+(ent?'↑':'↓')+' '+fmt(f.val)+'</div>'
-  +'<div class="fc-campos">'
-   +'<div class="fc-campo"><label>Pedido</label>'+selPed+'</div>'
-   +'<div class="fc-campo"><label>Centro</label>'+selCC+'</div>'
-   +'<div class="fc-campo fin-obs" style="grid-column:1 / -1"><label>Observações</label>'+campoObsFin(f,ro)+'</div>'
-  +'</div>'
-  +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')
+ /* o título do dia, quando o dia muda */
+ const dia=diaDoFin(f);let cab='';
+ if(!ant||diaDoFin(ant)!==dia){const t=ctx&&ctx.diaFin&&ctx.diaFin.get(dia);
+  cab='<div class="fx-dia"><span class="fx-dia-d">'+esc(rotuloDiaFin(dia))+'</span><span class="fx-dia-t">'
+   +(t&&t.ent>0.005?'<span class="ent">+'+fmt(t.ent)+'</span>':'')+(t&&t.sai>0.005?'<span class="sai">−'+fmt(t.sai)+'</span>':'')+'</span></div>';}
+ /* a linha: origem · pedido · centro (ou o aviso de que falta) · situação, quando não está paga */
+ const sub=[];
+ /* a situação vem primeiro (o fim da linha pode ser cortado) */
+ if(f.status==='Pendente')sub.push('<span class="fx-pend">'+(ent?'A receber':'A pagar')+'</span>');
+ else if(f.status&&f.status!=='Pago')sub.push(esc(f.status));
+ const org=ORIGEM_FIN[origemFin(f)];if(org)sub.push(esc(org));
+ const mp=String(f.cat||'').match(/^V-\d+/);if(mp)sub.push(esc(mp[0]));
+ sub.push(f.centroCusto?esc(f.centroCusto):'<span class="fx-alerta">⚠ Sem centro</span>');
+ if(finMesclou(f)||f.mescladoCom)sub.push('🔗');
+ const desc=ehRepasseFin(f)?escCodV(f.desc):esc(f.desc),aberto=FIN_X_ABERTOS.has(f.id);
+ return '<div class="pedido-card fin-card fin-x '+(ent?'ent':'sai')+(aberto?' aberto':'')+'" data-fid="'+id+'">'+cab
+  +'<div class="fx-caixa">'
+  +'<button type="button" class="fx-linha" aria-expanded="'+(aberto?'true':'false')+'" onclick="alternarFinX(\''+f.id+'\')">'
+   +'<span class="fx-txt"><span class="fx-desc">'+desc+'</span><span class="fx-sub">'+sub.join(' · ')+'</span></span>'
+   +'<span class="fx-val '+(ent?'ent':'sai')+'">'+(ent?'+':'−')+fmt(f.val)+'</span></button>'
+  +'<div class="fx-det">'
+   +'<div class="pc-topo">'+(selo?'<span class="pc-topo-esq">'+dataC+selo+'</span>':dataC)+'<span class="badge '+stB+'">'+esc(f.status||'—')+'</span></div>'
+   +'<div class="fc-desc">'+desc+extrasDescFin(f)+'</div>'
+   +'<div class="fc-campos">'
+    +'<div class="fc-campo"><label>Pedido</label>'+selPed+'</div>'
+    +'<div class="fc-campo"><label>Centro</label>'+selCC+'</div>'
+    +'<div class="fc-campo fin-obs" style="grid-column:1 / -1"><label>Observações</label>'+campoObsFin(f,ro)+'</div>'
+   +'</div>'
+   +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')
+  +'</div></div>'
   +'</div>';}
 /* o campo da lista que estava com o foco (seletor ou observação), para devolver depois de redesenhar: antes, mudar o
    Pedido ou o Centro deixava o foco no nada, e a volta da carga apagava a observação que estava sendo escrita.
@@ -14721,7 +14784,8 @@ function desenharListaFin(lista,soLer,assin,tabela){
  const n=Math.min(lista.length,Math.max(FIN_MOSTRAR,FIN_PASSO));
  const ctx=rotulosPedidosFin(),foco=focoNaListaFin();
  const tb=$('tb-financeiro'),cards=$('financeiro-cards'),tf=$('tf-financeiro');
- const parte=lista.slice(0,n),ids=parte.map(f=>f.id),html=parte.map(f=>tabela?linhaTabelaFin(f,ctx,soLer):cartaoFin(f,ctx,soLer));
+ if(!tabela)ctx.diaFin=totaisDiaFin(lista);
+ const parte=lista.slice(0,n),ids=parte.map(f=>f.id),html=parte.map((f,i)=>tabela?linhaTabelaFin(f,ctx,soLer):cartaoFin(f,ctx,soLer,i?parte[i-1]:null));
  const box=tabela?tb:cards;
  if(tabela){if(cards&&cards.firstChild)cards.innerHTML='';
   if(tb)atualizarLinhasFin(tb,html,ids,emptyRow(9,msgVaziaFin()));
@@ -14746,7 +14810,7 @@ function verMaisFin(){const d=FIN_DESENHO,tabela=!ehCelular();
  const ate=Math.min(d.lista.length,d.n+FIN_PASSO);if(ate<=d.n)return;
  const novos=d.lista.slice(d.n,ate);let html;
  COMP_PROPRIAS_MEMO=indiceCompProprias();VENDAS_POR_ID_MEMO=new Map(DB.vendas.map(v=>[v.id,v]));
- try{html=novos.map(f=>d.tabela?linhaTabelaFin(f,d.ctx,d.soLer):cartaoFin(f,d.ctx,d.soLer));}finally{COMP_PROPRIAS_MEMO=null;VENDAS_POR_ID_MEMO=null;}
+ try{html=novos.map((f,i)=>d.tabela?linhaTabelaFin(f,d.ctx,d.soLer):cartaoFin(f,d.ctx,d.soLer,i?novos[i-1]:d.lista[d.n-1]));}finally{COMP_PROPRIAS_MEMO=null;VENDAS_POR_ID_MEMO=null;}
  const alvo=$(d.tabela?'tb-financeiro':'financeiro-cards');if(alvo)alvo.insertAdjacentHTML('beforeend',html.join(''));
  /* o registro do desenho acompanha o que foi acrescentado (o próximo desenho compara linha a linha) */
  if(alvo===d.box&&Array.isArray(d.html)){novos.forEach((f,i)=>{d.ids.push(f.id);d.html.push(html[i]);});}else{d.ids=null;d.html=null;}
@@ -21292,13 +21356,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.16';
+const APP_VERSAO='2026-11-29.17';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=399;
+const APP_ATUALIZACAO=400;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
