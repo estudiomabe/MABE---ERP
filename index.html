@@ -1821,6 +1821,34 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #section-configuracoes .r31-sec .r26-tit { flex:1;min-width:0;display:flex;align-items:center;gap:8px;line-height:1.3; }
   #section-configuracoes .r31-sec .r26-res { display:none; }
 }
+/* R32: Relatórios e Centro de Custos no celular */
+.cc-cel { display:none; }
+.r32-todos { display:none; }
+@media (max-width:860px) {
+  .cc-cel { display:block;padding:2px 14px 14px; }
+  #section-centrocustos table.cc-tabela { display:none; }
+  .cc-l { padding:10px 0;border-bottom:1px solid var(--border); }
+  .cc-l-top { display:flex;justify-content:space-between;align-items:baseline;gap:10px; }
+  .cc-l-nome { font-weight:700;font-size:var(--t-corpo,14px);color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .cc-l.nc .cc-l-nome { color:var(--danger); }
+  .cc-l-val { font-family:var(--mono);font-weight:700;color:var(--danger);white-space:nowrap; }
+  .cc-l-barra { height:6px;border-radius:3px;background:var(--surface2);margin:6px 0 4px;overflow:hidden; }
+  .cc-l-barra span { display:block;height:100%;background:var(--accent);border-radius:3px; }
+  .cc-l.nc .cc-l-barra span { background:var(--danger); }
+  .cc-l-sub { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+  .cc-l-ent { color:var(--success);font-weight:600; }
+  .cc-l-sem, .cc-l-vazio { padding-top:10px;font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.5; }
+  #section-relatorios .r32-sec { padding:0;overflow:hidden;border-radius:12px; }
+  #section-relatorios .r32-sec > .table-toolbar { display:none; }
+  #section-relatorios .r32-sec:not(.aberta) > :not(.r26-cab) { display:none !important; }
+  #section-relatorios .r32-sec.aberta > .r26-cab { border-bottom:1px solid var(--border); }
+  #section-relatorios .r32-sec.aberta > .r26-cab .r26-seta { transform:rotate(-135deg);margin-top:5px; }
+  #section-relatorios .r32-sec .r26-tit { flex:1;min-width:0;display:flex;align-items:center;gap:8px;line-height:1.3; }
+  #section-relatorios .r32-sec .r26-res { flex:none; }
+  #section-relatorios .r32-sec:not(.todos) tbody tr:nth-child(n+6) { display:none !important; }
+  #section-relatorios .r32-todos { display:flex;justify-content:center;min-height:44px;margin:10px 14px 14px;width:calc(100% - 28px); }
+  #section-relatorios .r32-todos[hidden] { display:none !important; }
+}
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2142,7 +2170,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
         <div class="stat-box num-atalho" role="button" tabindex="0" title="Ver e classificar esses lançamentos no Financeiro" onclick="atalhoSemCentro()"><div class="stat-value" id="cc-nao-classif">0</div><div class="stat-label">Lançamentos sem Centro de Custo</div></div>
       </div>
       <div class="bottom-grid" style="margin-bottom:14px">
-        <div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">💰 Custos por Categoria</div></div><table><thead><tr><th>Categoria</th><th>Saídas</th><th>Entradas</th><th>% do Total</th></tr></thead><tbody id="tb-centrocustos"></tbody></table></div>
+        <div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">💰 Custos por Categoria</div></div><div id="cc-cel" class="cc-cel"></div><table class="cc-tabela"><thead><tr><th>Categoria</th><th>Saídas</th><th>Entradas</th><th>% do Total</th></tr></thead><tbody id="tb-centrocustos"></tbody></table></div>
         <div class="chart-card"><div class="chart-title">Distribuição dos Custos</div><canvas id="chart-cc" height="220"></canvas></div>
       </div>
     </div>
@@ -4495,6 +4523,18 @@ function renderCentroCustos(){syncPerBar('cc-per',CC);
  const catsVis=cats.filter(c=>(c[0]!=='Não classificado'||c[1].saidas>0||c[1].entradas>0)&&fcPassa('cc',c));
  $('tb-centrocustos').innerHTML=catsVis.map(([cat,v])=>{const pct=totalSaidas>0?v.saidas/totalSaidas*100:0;
   return '<tr><td><strong>'+(cat==='Não classificado'?'<span style="color:var(--danger)">⚠ '+esc(cat)+'</span>':esc(cat))+'</strong></td><td class="mono" style="color:var(--danger)">'+fmt(v.saidas)+'</td><td class="mono" style="color:var(--success)">'+fmt(v.entradas)+'</td><td class="mono">'+fmtN(pct,1)+'%</td></tr>';}).join('')||emptyRow(4,fcMsgVazia('cc','Nenhum lançamento no período'));fcPintar('cc',catsVis);
+ /* R32: no celular, uma lista curta no lugar da tabela: a categoria, o que saiu (com a barra e o % das saídas) e
+    o que entrou, se entrou; as categorias sem nenhum lançamento no período vão juntas numa linha no fim */
+ {const cel=$('cc-cel');if(cel){const tem=v=>v.saidas>0||v.entradas>0;
+  const com=catsVis.filter(c=>tem(c[1])),sem=catsVis.filter(c=>!tem(c[1]));
+  const maxS=Math.max(0.01,...com.map(c=>c[1].saidas));
+  cel.innerHTML=(com.length?com.map(([cat,v])=>{const pct=totalSaidas>0?v.saidas/totalSaidas*100:0,nc=cat==='Não classificado';
+    return '<div class="cc-l'+(nc?' nc':'')+'"><div class="cc-l-top"><span class="cc-l-nome">'+(nc?'⚠ ':'')+esc(cat)+'</span>'
+     +'<span class="cc-l-val">'+(v.saidas>0?'−'+fmt(v.saidas):'')+'</span></div>'
+     +(v.saidas>0?'<div class="cc-l-barra"><span style="width:'+(v.saidas/maxS*100).toFixed(1)+'%"></span></div>':'')
+     +'<div class="cc-l-sub">'+(v.saidas>0?fmtN(pct,1)+'% das saídas':'')+(v.entradas>0?(v.saidas>0?' · ':'')+'<span class="cc-l-ent">entrou '+fmt(v.entradas)+'</span>':'')+'</div></div>';}).join('')
+   :'<div class="cc-l-vazio">Nenhum lançamento no período.</div>')
+   +(sem.length?'<div class="cc-l-sem">Sem lançamento no período: '+sem.map(c=>esc(c[0])).join(', ')+'.</div>':'');}}
  if(chCC)chCC.destroy();
  const catsComSaida=cats.filter(c=>c[1].saidas>0);
  if(!window.Chart)return;
@@ -17889,7 +17929,34 @@ function delCompra(id){if(!guard())return;const c=DB.compras.find(x=>x.id===id);
   commit('excluir','Compras','OC-'+pad(c.num));syncSheets('compras','delete',{id});});}
 
 /* ================= RELATÓRIOS ================= */
-function renderRelatorios(){syncPerBar('rel-per',REL);
+/* ================= R32. RELATÓRIOS NO CELULAR =================
+   Cada relatório (orçamentos realizados, aprovados, margem, top clientes, preços ajustados, madeira) vira um título
+   que abre e fecha, com a quantidade ao lado; todos começam fechados. Aberto, mostra os 5 primeiros e o botão "Ver
+   todos (N)": com os dados de verdade, a lista de orçamentos do ano passava de 20 telas. No computador nada muda */
+const REL_NOMES={'tb-rel-orc-realizados':['orçamento','orçamentos'],'tb-rel-orc-aprovados':['pedido','pedidos'],'tb-rel-margem':['orçamento','orçamentos'],
+ 'tb-rel-clientes':['cliente','clientes'],'tb-rel-desvio':['item','itens'],'tb-rel-madeiras':['espécie','espécies']};
+let REL_PRONTO=false,REL_TIMER=null;
+function montarSecoesRel(){if(REL_PRONTO)return;const s=$('section-relatorios');if(!s)return;REL_PRONTO=true;
+ [...s.querySelectorAll('.table-wrapper')].forEach(w=>{const tb=w.querySelector('tbody[id]'),tt=w.querySelector('.table-toolbar-title');if(!tb||!tt)return;
+  w.classList.add('r32-sec');w.dataset.tb=tb.id;
+  const b=document.createElement('button');b.type='button';b.className='r26-cab';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<span class="r26-tit"></span><span class="r26-res"></span><span class="r26-seta" aria-hidden="true"></span>';
+  /* o título sem o "— 4 no período" (a quantidade vai à direita) */
+  const c=tt.cloneNode(true);c.querySelectorAll('span').forEach(x=>x.remove());b.querySelector('.r26-tit').innerHTML=c.innerHTML.replace(/\s*[—-]\s*$/,'');
+  b.onclick=()=>alternarSecRel(w);w.insertBefore(b,w.firstChild);
+  const tod=document.createElement('button');tod.type='button';tod.className='btn btn-ghost r32-todos';tod.hidden=true;
+  tod.onclick=()=>{w.classList.toggle('todos');ajustarListasRel();};w.appendChild(tod);});
+ new MutationObserver(()=>{clearTimeout(REL_TIMER);REL_TIMER=setTimeout(ajustarListasRel,80);}).observe(s,{childList:true,subtree:true});}
+function alternarSecRel(w,abrir){if(!w)return;const on=abrir===undefined?!w.classList.contains('aberta'):!!abrir;
+ w.classList.toggle('aberta',on);const b=w.querySelector(':scope > .r26-cab');if(b)b.setAttribute('aria-expanded',on?'true':'false');
+ if(on&&abrir===undefined)setTimeout(()=>{if(w.getBoundingClientRect().top<70)w.scrollIntoView({block:'start'});},0);}
+/* a quantidade no título e o "Ver todos": só muda o texto quando ele muda (o observador não fica girando) */
+function ajustarListasRel(){document.querySelectorAll('#section-relatorios .r32-sec').forEach(w=>{const tb=w.querySelector('tbody');if(!tb)return;
+ const n=[...tb.children].filter(tr=>!(tr.children.length===1&&tr.firstElementChild.hasAttribute('colspan'))).length,nm=REL_NOMES[w.dataset.tb]||['item','itens'];
+ const t=n?n+' '+(n===1?nm[0]:nm[1]):'nada no período',r=w.querySelector(':scope > .r26-cab .r26-res');if(r&&r.textContent!==t)r.textContent=t;
+ const b=w.querySelector(':scope > .r32-todos');if(!b)return;const tx=w.classList.contains('todos')?'Mostrar só os 5 primeiros':'Ver todos ('+n+')';
+ if(b.textContent!==tx)b.textContent=tx;if(b.hidden!==(n<=5))b.hidden=n<=5;});}
+function renderRelatorios(){montarSecoesRel();syncPerBar('rel-per',REL);
  const orcRealizados=DB.orcamentos.filter(o=>matchPer(o.data,REL)).slice().sort((a,b)=>b.num-a.num);
  $('rel-orc-real-count').textContent='— '+orcRealizados.length+' no período';
  const stBOrc={'Rascunho':'badge-muted','Enviado':'badge-info','Feito Follow-up 1x':'badge-info','Feito Follow-up 2x':'badge-info','Em ajuste':'badge-warning','Aprovado':'badge-success','Reprovado':'badge-danger','Concluído':'badge-success'};
@@ -21518,13 +21585,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.20';
+const APP_VERSAO='2026-11-29.21';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=403;
+const APP_ATUALIZACAO=404;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
