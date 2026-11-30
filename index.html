@@ -1800,6 +1800,15 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 .bc-acoes .bc-voltar { width:56px;flex:none;padding:0; }
 .bc-acoes2 { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
 .bc-acoes2 .btn { min-height:48px;padding:0 6px; }
+/* R30: entrada e baixa rápidas no estoque */
+.pd-mov { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+.pd-mov .btn { min-height:48px;justify-content:center;font-size:var(--t-corpo,14px);font-weight:700; }
+.pd-mov .pd-mov-ent { color:var(--success); } .pd-mov .pd-mov-sai { color:var(--danger); }
+.me-qtd { display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-top:6px; }
+.me-qtd .btn { min-height:52px;justify-content:center;font-size:22px;font-weight:700;padding:0; }
+.me-qtd input { min-height:52px;font-size:22px;font-weight:700;text-align:center;font-family:var(--mono); }
+.me-efeito { margin-top:12px;font-size:var(--t-texto,15px);color:var(--text); }
+.me-aviso { margin-top:6px;font-size:var(--t-apoio,13px);font-weight:600;color:var(--danger); }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2746,6 +2755,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-nfe-info')">Entendi</button></div>
 </div></div>
 <div class="modal-overlay" id="modal-conciliacao"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">🧾 Conferência com o extrato</div><button class="modal-close" onclick="closeModal('modal-conciliacao')">✕</button></div><div class="modal-body" id="conc-corpo"></div><div class="modal-footer"><button class="btn btn-ghost" id="conc-desfazer" onclick="pedirDesfazerAjusteSaldoFin()">↩ Desfazer ajuste do saldo</button><button class="btn btn-primary" id="conc-ajustar" style="display:none" onclick="ajustarSaldoOfx()">Ajustar o saldo</button><button class="btn btn-primary" id="conc-fechar" onclick="closeModal('modal-conciliacao')">Entendi</button></div></div></div>
+<div class="modal-overlay" id="modal-mov-est"><div class="modal" style="max-width:420px"><div class="modal-header"><div><div class="modal-title" id="me-tit">Entrada no estoque</div><div class="fop-sub" id="me-sub"></div></div><button class="modal-close" onclick="closeModal('modal-mov-est')">✕</button></div><div class="modal-body"><label class="form-label" for="me-qtd">Quantidade (<span id="me-un">un</span>)</label><div class="me-qtd"><button type="button" class="btn btn-ghost" aria-label="Menos 1" onclick="passoMovEst(-1)">−</button><input type="text" class="form-control" id="me-qtd" inputmode="decimal" autocomplete="off" placeholder="0" oninput="pintarMovEst()" onkeydown="if(event.key==='Enter')salvarMovEst()"><button type="button" class="btn btn-ghost" aria-label="Mais 1" onclick="passoMovEst(1)">+</button></div><div id="me-efeito" class="me-efeito"></div><input type="text" class="form-control" id="me-obs" placeholder="Observação (opcional): fornecedor, pedido, motivo..." style="margin-top:12px"></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-mov-est')">Cancelar</button><button class="btn btn-primary" id="me-ok" onclick="salvarMovEst()">Registrar</button></div></div></div>
 <div class="modal-overlay" id="modal-lembrete-estoque"><div class="modal" style="max-width:460px"><div class="modal-header"><div><div class="modal-title">📦 Verificar estoque</div><div class="fop-sub">Lembrete do dia 30, às 17h</div></div><button class="modal-close" onclick="closeModal('modal-lembrete-estoque')">✕</button></div><div class="modal-body"><p id="lemb-texto" style="margin:0;font-size:var(--t-texto,15px);line-height:1.5"></p></div><div class="modal-footer"><button class="btn btn-ghost" id="lemb-depois" style="margin-right:auto" onclick="adiarLembreteEstoque()">Lembrar depois</button><button class="btn btn-ghost" onclick="abrirEstoqueDoLembrete()">Abrir o estoque</button><button class="btn btn-primary" id="lemb-feito" onclick="marcarEstoqueVerificado()">Já verifiquei</button></div></div></div>
 <div class="modal-overlay" id="modal-destino-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📥 Recebido pelo Compartilhar</div><div class="fop-sub">Chegou de outro aplicativo</div></div><button class="modal-close" onclick="fecharDestinoCompart()">✕</button></div><div class="modal-body">
 <div class="cpt-arqs" id="dcp-arqs"></div>
@@ -5776,8 +5786,48 @@ function renderProdutoCards(lista,alvoId,isPortfolio){
     +'<div class="stock-bar"><div class="stock-bar-fill" style="width:'+pct+'%;background:'+st[2]+'"></div></div>'
    +'</div>'
    +btnMat+(aberto?materiaisDoCartao(p):'')
+   /* R30: entrada e baixa em um toque (só material/insumo, e só para quem edita) */
+   +(!isPortfolio&&canEdit()?'<div class="pd-mov"><button type="button" class="btn btn-ghost pd-mov-ent" onclick="abrirMovEst(\''+p.id+'\',\'entrada\')">＋ Entrada</button><button type="button" class="btn btn-ghost pd-mov-sai" onclick="abrirMovEst(\''+p.id+'\',\'baixa\')">− Baixa</button></div>':'')
    +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')
    +'</div>';}).join('');}
+/* ================= R30. ENTRADA E BAIXA RÁPIDAS NO ESTOQUE =================
+   Antes, para mudar o estoque de um material era preciso abrir o cadastro inteiro e reescrever o número. Agora o
+   cartão tem "+ Entrada" e "− Baixa": a janela pede só a quantidade (com + e −), mostra como o estoque fica (e
+   avisa se passa do que tem ou se fica no mínimo) e grava somando ao que está no servidor, relido na hora (outro
+   aparelho pode ter mexido). A baixa não deixa o estoque negativo. Fica no Histórico com a observação. */
+let MOV_EST=null;
+const fmtQtdEst=(n,un)=>fmtN(n,Math.abs(n%1)>0.0001?2:0)+' '+(un||'un');
+function abrirMovEst(id,tipo){if(!guard())return;const p=DB.produtos.find(x=>x.id===id);if(!p)return;
+ MOV_EST={id,tipo};
+ $('me-tit').textContent=tipo==='entrada'?'Entrada no estoque':'Baixa no estoque';
+ $('me-sub').textContent=p.nome||'';$('me-un').textContent=p.un||'un';
+ $('me-qtd').value='';$('me-obs').value='';
+ $('me-ok').textContent=tipo==='entrada'?'Registrar entrada':'Registrar baixa';
+ pintarMovEst();openModal('modal-mov-est');setTimeout(()=>{try{$('me-qtd').focus();}catch(e){}},80);}
+function qtdMovEst(){return Math.max(0,parseFloat(String($('me-qtd').value).replace(',','.'))||0);}
+function passoMovEst(d){const q=Math.max(0,Math.round((qtdMovEst()+d)*100)/100);$('me-qtd').value=q?String(q).replace('.',','):'';pintarMovEst();}
+function pintarMovEst(){if(!MOV_EST)return;const p=DB.produtos.find(x=>x.id===MOV_EST.id);if(!p)return;
+ const est=Number(p.est)||0,q=qtdMovEst(),un=p.un||'un',ent=MOV_EST.tipo==='entrada',novo=ent?est+q:Math.max(0,est-q),min=Number(p.min)||0;
+ $('me-efeito').innerHTML='Estoque: <b>'+esc(fmtQtdEst(est,un))+'</b> → <b>'+esc(fmtQtdEst(novo,un))+'</b>'
+  +(!ent&&q>est+0.0001?'<div class="me-aviso">A baixa é maior que o estoque: ele fica em zero.</div>'
+   :q>0&&!ent&&min>0&&novo<=min?'<div class="me-aviso">Fica no mínimo ou abaixo ('+esc(fmtQtdEst(min,un))+'): hora de repor.</div>':'');
+ $('me-ok').disabled=!(q>0);}
+async function salvarMovEst(){if(!MOV_EST||!guard())return;const {id,tipo}=MOV_EST,p=DB.produtos.find(x=>x.id===id);if(!p)return;
+ const q=qtdMovEst();if(!(q>0)){toast('Informe a quantidade.','error');return;}
+ const btn=$('me-ok');if(btn.dataset.gravando)return;btn.dataset.gravando='1';btn.disabled=true;
+ try{
+  const r=await comPrazoRede(supa.from('produtos').select('est').eq('id',id).single(),12000);
+  if(r.error)throw new Error(r.error.message||'sem resposta');
+  const atual=Number(r.data&&r.data.est)||0,novo=Math.round((tipo==='entrada'?atual+q:Math.max(0,atual-q))*1000)/1000;
+  const {error}=await supa.from('produtos').update({est:novo}).eq('id',id);
+  if(error)throw new Error(error.message);
+  p.est=novo;syncSheets('produtos','upsert',p);
+  const un=p.un||'un',obs=$('me-obs').value.trim();
+  closeModal('modal-mov-est');MOV_EST=null;
+  commit('editar','Material/Insumo',(tipo==='entrada'?'Entrada de ':'Baixa de ')+fmtQtdEst(q,un)+' — '+p.nome+' (estoque: '+fmtQtdEst(novo,un)+')'+(obs?' · '+obs:''));
+  toast((tipo==='entrada'?'Entrada':'Baixa')+' registrada: '+p.nome+' agora tem '+fmtQtdEst(novo,un)+'.','success');}
+ catch(e){toast('Não consegui gravar: '+semJargaoDeRede(String(e&&e.message||e))+'. Tente de novo.','error',8000);}
+ finally{delete btn.dataset.gravando;btn.disabled=false;}}
 let PROD_MATERIAIS=[];
 /* o frete é do material comprado: produto do portfólio tem a ficha de preço para isso */
 function atualizarCustoFinalProduto(){
@@ -21436,13 +21486,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.18';
+const APP_VERSAO='2026-11-29.19';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=401;
+const APP_ATUALIZACAO=402;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
