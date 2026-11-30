@@ -1768,6 +1768,38 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 .fin-x .fx-det { display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;border-top:1px solid var(--border); }
 .fin-x .fx-det .fc-campos { border-top:0;padding-top:0; }
 .fin-x.aberto .fx-caixa { border-color:var(--text-muted); }
+/* R29: Produção para a bancada (só no celular) */
+#pcp-modo-bancada { display:none; }
+@media (max-width:860px) {
+  #pcp-modo-bancada { display:block; }
+  #section-pcp.pcp-modo-bancada #pcp-stats { display:none !important; }
+}
+.pcp-bancada { display:flex;flex-direction:column;gap:12px; }
+.bc-card { background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px; }
+.bc-card.atr { border-color:var(--danger);box-shadow:inset 4px 0 0 var(--danger); }
+.bc-topo { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.bc-etapa { font-size:var(--t-rotulo,12px);font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--surface2);
+  color:var(--text);border-radius:999px;padding:4px 10px; }
+.bc-etapa.retrab { background:rgba(125,92,28,.14);color:var(--warning); }
+.bc-prazo { margin-left:auto;font-size:var(--t-apoio,13px);font-weight:700;color:var(--text-muted);white-space:nowrap; }
+.bc-prazo.atr { color:var(--danger); } .bc-prazo.perto { color:var(--warning); }
+.bc-meio { display:flex;gap:12px;align-items:flex-start; }
+.bc-txt { flex:1;min-width:0; }
+.bc-peca { font-size:var(--t-titulo,18px);font-weight:800;line-height:1.25;color:var(--text);word-break:break-word; }
+.bc-sub { font-size:var(--t-apoio,13px);color:var(--text-muted);margin-top:4px; }
+.bc-foto { width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--border); }
+.bc-trilha { display:flex;gap:4px; }
+.bc-trilha span { flex:1;height:6px;border-radius:3px;background:var(--surface3); }
+.bc-trilha span.feito { background:var(--accent); }
+.bc-trilha span.agora { background:#1a1714; }
+.bc-nota { font-size:var(--t-apoio,13px);line-height:1.4;color:var(--text);background:var(--surface2);border-radius:8px;padding:8px 10px; }
+.bc-nota small { display:block;color:var(--text-muted);font-size:var(--t-rotulo,12px);margin-top:2px; }
+.bc-acoes { display:flex;gap:8px; }
+.bc-acoes .btn, .bc-acoes2 .btn { min-height:52px;justify-content:center;font-size:var(--t-corpo,14px);font-weight:700; }
+.bc-acoes .bc-avancar { flex:1; }
+.bc-acoes .bc-voltar { width:56px;flex:none;padding:0; }
+.bc-acoes2 { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+.bc-acoes2 .btn { min-height:48px;padding:0 6px; }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2437,7 +2469,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
       </div>
     </div>
 
-    <div class="section" id="section-pcp"><div class="per-tabs fin-abas" id="pcp-fase-abas" role="tablist" aria-label="Produção"><button type="button" class="per-tab active" role="tab" aria-selected="true" data-fase="andamento" onclick="trocarFasePcp('andamento')">Em andamento<span class="vnd-aba-n" id="pcp-n-andamento"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="finalizadas" onclick="trocarFasePcp('finalizadas')">Finalizadas<span class="vnd-aba-n" id="pcp-n-finalizadas"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="turnos" onclick="trocarFasePcp('turnos')">Turnos</button></div><div class="period-bar"><select class="form-control" id="pcp-prio-filter" style="width:auto;min-width:150px" onchange="renderPCP()"><option value="">Todas as prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option></select><div class="per-tabs" id="pcp-modo-tabs"><button class="per-tab" id="pcp-modo-kanban" onclick="definirModoPcp('kanban')">▦ Kanban</button><button class="per-tab" id="pcp-modo-lista" onclick="definirModoPcp('lista')">☰ Lista</button></div><span id="pcp-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span><button class="btn btn-ghost btn-sm" onclick="imprimirPcp()">🖨️ Imprimir PCP</button></div><div class="pcp-stats" id="pcp-stats"></div><div class="pcp-abas" id="pcp-abas"></div><div class="kanban-board" id="pcp-kanban"></div><div id="pcp-lista-view" style="display:none"><div id="pcp-lista-cards"></div><div class="table-wrapper" id="pcp-lista-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Ordens de Produção</div></div><table><thead><tr><th>Pedido</th><th>Peça / Projeto</th><th>Cliente</th><th>Status</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Na fila</th><th>Ações</th></tr></thead><tbody id="tb-pcp-lista"></tbody></table></div></div><div id="pcp-turnos" role="tabpanel" aria-label="Turnos da oficina"></div></div>
+    <div class="section" id="section-pcp"><div class="per-tabs fin-abas" id="pcp-fase-abas" role="tablist" aria-label="Produção"><button type="button" class="per-tab active" role="tab" aria-selected="true" data-fase="andamento" onclick="trocarFasePcp('andamento')">Em andamento<span class="vnd-aba-n" id="pcp-n-andamento"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="finalizadas" onclick="trocarFasePcp('finalizadas')">Finalizadas<span class="vnd-aba-n" id="pcp-n-finalizadas"></span></button><button type="button" class="per-tab" role="tab" aria-selected="false" data-fase="turnos" onclick="trocarFasePcp('turnos')">Turnos</button></div><div class="period-bar"><select class="form-control" id="pcp-prio-filter" style="width:auto;min-width:150px" onchange="renderPCP()"><option value="">Todas as prioridades</option><option>Urgente</option><option>Alta</option><option>Normal</option></select><div class="per-tabs" id="pcp-modo-tabs"><button class="per-tab" id="pcp-modo-kanban" onclick="definirModoPcp('kanban')">▦ Kanban</button><button class="per-tab" id="pcp-modo-lista" onclick="definirModoPcp('lista')">☰ Lista</button><button class="per-tab" id="pcp-modo-bancada" onclick="definirModoPcp('bancada')">Bancada</button></div><span id="pcp-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span><button class="btn btn-ghost btn-sm" onclick="imprimirPcp()">🖨️ Imprimir PCP</button></div><div class="pcp-stats" id="pcp-stats"></div><div class="pcp-abas" id="pcp-abas"></div><div class="kanban-board" id="pcp-kanban"></div><div class="pcp-bancada" id="pcp-bancada" style="display:none"></div><div id="pcp-lista-view" style="display:none"><div id="pcp-lista-cards"></div><div class="table-wrapper" id="pcp-lista-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Ordens de Produção</div></div><table><thead><tr><th>Pedido</th><th>Peça / Projeto</th><th>Cliente</th><th>Status</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Na fila</th><th>Ações</th></tr></thead><tbody id="tb-pcp-lista"></tbody></table></div></div><div id="pcp-turnos" role="tabpanel" aria-label="Turnos da oficina"></div></div>
 
     <div class="section" id="section-usuarios"><div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">Usuários do Sistema</div></div><table><thead><tr><th>Login</th><th>Nome</th><th>Nível de Acesso</th><th title="Registrado por dispositivo: mostra o último acesso feito neste navegador">Último acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-usuarios"></tbody></table></div><div class="table-wrapper" style="margin-top:14px"><div class="table-toolbar"><div class="table-toolbar-title">O que cada nível enxerga</div></div><div class="niveis-legenda" id="usr-legenda"></div></div></div>
     <div class="section" id="section-historico"><div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title">Histórico de Edições</div><button class="btn btn-danger btn-sm" onclick="clearHistorico()">🗑️ Limpar</button></div><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Detalhe</th></tr></thead><tbody id="tb-historico"></tbody></table></div></div>
@@ -12995,7 +13027,13 @@ let PCP_MODO=(()=>{try{return localStorage.getItem('mabe_pcp_modo')||'kanban';}c
 /* a observação é detalhe de bancada: fica fechada até alguém pedir */
 let PCP_OBS_ABERTAS=new Set();
 function togglePcpObs(id){if(PCP_OBS_ABERTAS.has(id))PCP_OBS_ABERTAS.delete(id);else PCP_OBS_ABERTAS.add(id);renderPCP();}
-function definirModoPcp(m){PCP_MODO=m;try{localStorage.setItem('mabe_pcp_modo',m);}catch(e){}renderPCP();}
+/* R29: no celular o modo é guardado à parte (o padrão é a Bancada); no computador continua o de sempre (Kanban ou
+   Lista), e a Bancada não existe lá */
+function modoPcpAtual(){if(ehCelular()){let m='';try{m=localStorage.getItem('mabe_pcp_modo_cel')||'';}catch(e){}return m==='kanban'||m==='lista'?m:'bancada';}
+ return PCP_MODO==='lista'?'lista':'kanban';}
+function definirModoPcp(m){if(ehCelular()){try{localStorage.setItem('mabe_pcp_modo_cel',m);}catch(e){}}
+ else{if(m==='bancada')m='kanban';PCP_MODO=m;try{localStorage.setItem('mabe_pcp_modo',m);}catch(e){}}
+ renderPCP();}
 /* no celular o quadro mostra uma etapa por vez. Sem escolha da pessoa (null), abre na
    etapa da ordem mais urgente; depois que ela toca numa aba, a escolha vale até fechar o app */
 let PCP_ETAPA_MOBILE=null,PCP_ETAPA_ESCOLHIDA=false,PCP_ABA_CENTRAR=false;
@@ -13074,11 +13112,15 @@ function renderPCP(){const t=today();
   return '<button class="pcp-aba'+(i===aba?' ativa':'')+'"'+(atr?' title="'+atr+(atr===1?' ordem atrasada':' ordens atrasadas')+'"':'')+' onclick="selecionarEtapaPCP('+i+')">'+esc(et)
    +'<span class="pcp-aba-n">'+daqui.length+(atr?'<span class="pcp-aba-atraso"></span>':'')+'</span></button>';}).join('');
  /* o seletor de modo e o que cada um mostra */
- const modoLista=PCP_MODO==='lista'||fin;
- if($('pcp-modo-kanban')){$('pcp-modo-kanban').classList.toggle('active',!modoLista);$('pcp-modo-lista').classList.toggle('active',modoLista);}
+ const modo=fin?'lista':modoPcpAtual(),modoLista=modo==='lista',bancada=modo==='bancada';
+ if($('pcp-modo-kanban')){$('pcp-modo-kanban').classList.toggle('active',modo==='kanban');$('pcp-modo-lista').classList.toggle('active',modoLista);
+  if($('pcp-modo-bancada'))$('pcp-modo-bancada').classList.toggle('active',bancada);}
+ $('section-pcp').classList.toggle('pcp-modo-bancada',bancada);
  if($('pcp-lista-view'))$('pcp-lista-view').style.display=modoLista?'':'none';
- $('pcp-kanban').style.display=modoLista?'none':'';
- if($('pcp-abas'))$('pcp-abas').style.display=modoLista?'none':'';
+ $('pcp-kanban').style.display=modoLista||bancada?'none':'';
+ if($('pcp-bancada'))$('pcp-bancada').style.display=bancada?'':'none';
+ if($('pcp-abas'))$('pcp-abas').style.display=modoLista||bancada?'none':'';
+ if(bancada){renderPcpBancada(ativas,t);return;}
  if(PCP_ABA_CENTRAR&&!modoLista)centralizarAbaPCP();
  if(modoLista){renderPcpLista(fin?ativas.slice().sort((a,b)=>String(b.fim||b.prazo||'').localeCompare(String(a.fim||a.prazo||''))):ativas.slice().sort(porPrazo),t);return;}
  $('pcp-kanban').innerHTML=etapasVis.map((et,i)=>{const cards=ativas.filter(o=>Number(o.etapa)===i).sort(porPrazo);
@@ -13098,6 +13140,44 @@ function renderPCP(){const t=today();
    return '<div class="kanban-card" onclick="editOP(\''+o.id+'\')">'+fotoCard+'<div class="kanban-card-title">'+esc(peca)+'</div>'+(sub?'<div class="kanban-card-sub">'+esc(sub)+'</div>':'')+respLinha+(o.criadoEm?'<div class="kanban-card-timer" data-criado="'+o.criadoEm+'">⏱ '+elapsedStr(o.criadoEm)+'</div>':'')+'<div class="kanban-card-footer"><span class="kanban-card-prazo '+pcls+'">'+(o.prazo?(pcls==='vencido'?'⚠ ':'')+fmtD(o.prazo):'sem prazo')+'</span>'+(prioB||mv?prioB+mv:'')+'</div></div>';}).join('')
   +(cards.length?'':'<div class="kanban-col-vazia">Nenhuma ordem nesta etapa</div>')
   +'</div>';}).join('');}
+/* R29: a Bancada. Uma lista só, da ordem mais urgente para a menos (atrasada, prioridade, prazo), com o que a
+   oficina precisa ver de longe: a peça em letra grande, a etapa e quanto falta para o prazo, a trilha das etapas,
+   a última anotação e, para quem pode editar, botões grandes: avançar para a próxima etapa, voltar, foto, anotar
+   (a mesma janela da foto, direto no texto) e abrir a ficha da ordem */
+const TRILHA_BC=[0,1,2,3,ETAPA_PRONTO];
+function haQuantoBc(iso){const h=Math.max(0,(Date.now()-new Date(iso).getTime())/3600000);
+ return h<1?'agora há pouco':h<24?'há '+Math.round(h)+' h':'há '+Math.round(h/24)+(Math.round(h/24)===1?' dia':' dias');}
+function anotarOP(id){abrirFotoOP(id);if($('modal-foto-op')&&$('modal-foto-op').classList.contains('open'))passoTextoFotoOP();}
+function renderPcpBancada(ordens,t){const box=$('pcp-bancada');if(!box)return;
+ const lista=ordens.slice().sort(porUrgencia(t)),ed=canEdit();
+ if(!lista.length){box.innerHTML='<div class="kanban-col-vazia">Nenhuma ordem em andamento</div>';return;}
+ box.innerHTML=lista.map(o=>{const e=Number(o.etapa)||0,ped=pedidoDaOp(o),peca=pecaDaOp(o,ped),cli=o.cliId?cliName(o.cliId):'';
+  const sub=[cli==='—'?'':cli,ped?'V-'+pad(ped.num):'',o.num?'OP-'+pad(o.num):'',o.resp?'👤 '+o.resp:''].filter(Boolean).join(' · ');
+  const atr=opAtrasada(o,t);let prazo='',pcls='';
+  if(o.prazo){const n=Math.round((new Date(o.prazo+'T12:00:00')-new Date(t+'T12:00:00'))/864e5);
+   prazo=atr?'Atrasada '+(-n)+(-n===1?' dia':' dias'):n===0?'Entrega hoje':n===1?'Entrega amanhã':'Entrega em '+n+' dias';
+   pcls=atr?' atr':n<=2?' perto':'';}
+  const prio=o.prio==='Urgente'?'<span class="badge badge-danger">Urgente</span>':o.prio==='Alta'?'<span class="badge badge-warning">Alta</span>':'';
+  const pos=e===ETAPA_RETRABALHO?3:TRILHA_BC.indexOf(e);
+  const trilha='<div class="bc-trilha" aria-hidden="true">'+TRILHA_BC.map((x,i)=>'<span class="'+(i<pos?'feito':i===pos?'agora':'')+'"></span>').join('')+'</div>';
+  const notas=(o.diario||[]).filter(r=>r&&String(r.texto||'').trim());const ult=notas[notas.length-1];
+  const nota=ult?'<div class="bc-nota">'+esc(String(ult.texto).trim())+'<small>'+esc([ult.por||'',ult.dt?haQuantoBc(ult.dt):''].filter(Boolean).join(' · '))+'</small></div>':'';
+  const ultF=ultimaFotoOP(o),foto=ultF&&/^https:\/\//.test(String(ultF.url||''))?'<img class="bc-foto" src="'+esc(ultF.url)+'" alt="" loading="lazy" onclick="verRegistrosOP(\''+o.id+'\')">':'';
+  const prox=proximaEtapa(e),ant=etapaAnterior(e);
+  const acoes=ed?'<div class="bc-acoes">'
+    +(ant!==e?'<button type="button" class="btn btn-ghost bc-voltar" title="Voltar para '+esc(semEmoji(ETAPAS[ant]))+'" aria-label="Voltar para '+esc(semEmoji(ETAPAS[ant]))+'" onclick="moveOP(\''+o.id+'\',-1)">◀</button>':'')
+    +(prox!==e?'<button type="button" class="btn btn-primary bc-avancar" onclick="moveOP(\''+o.id+'\',1)">'+esc(semEmoji(ETAPAS[prox]))+' ▶</button>':'')
+   +'</div><div class="bc-acoes2">'
+    +'<button type="button" class="btn btn-ghost" onclick="abrirFotoOP(\''+o.id+'\')">📷 Foto</button>'
+    +'<button type="button" class="btn btn-ghost" onclick="anotarOP(\''+o.id+'\')">✏ Anotar</button>'
+    +'<button type="button" class="btn btn-ghost" onclick="editOP(\''+o.id+'\')">Abrir</button>'
+   +'</div>':'';
+  return '<div class="bc-card'+(atr?' atr':'')+'" data-op="'+esc(o.id)+'">'
+   +'<div class="bc-topo"><span class="bc-etapa'+(e===ETAPA_RETRABALHO?' retrab':'')+'">'+esc(semEmoji(ETAPAS[e]||''))+'</span>'+prio
+    +(prazo?'<span class="bc-prazo'+pcls+'">'+(atr?'⚠ ':'')+esc(prazo)+' · '+fmtD(o.prazo)+'</span>':'')+'</div>'
+   +'<div class="bc-meio"><div class="bc-txt"><div class="bc-peca">'+esc(peca)+'</div>'+(sub?'<div class="bc-sub">'+esc(sub)+'</div>':'')+'</div>'+foto+'</div>'
+   +trilha+nota+acoes+'</div>';}).join('');}
+
 /* nao existe cadastro de marceneiro: a lista sai de quem ja apareceu em ordens,
    entregas e usuarios — e o "+ Outro" abre para digitar um nome novo */
 function responsaveisConhecidos(){
@@ -21356,13 +21436,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.17';
+const APP_VERSAO='2026-11-29.18';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=400;
+const APP_ATUALIZACAO=401;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
