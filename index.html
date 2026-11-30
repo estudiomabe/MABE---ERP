@@ -1726,6 +1726,26 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   .r26-sec[data-sec="pag"] > .r26-corpo > .form-group > .form-label:first-child,
   .r26-sec[data-sec="obs"] > .r26-corpo > .form-group > .form-label:first-child { display:none; }
 }
+/* R27: ficha do item em cartões que abrem e fecham (só no celular; o botão do título usa o mesmo estilo do R26) */
+@media (max-width:860px) {
+  #orc-form-view .orc-cols-2 { gap:10px; }
+  /* as duas colunas do computador viram uma lista só, na ordem do cálculo */
+  #orc-form-view .orc-cols-2 > div { display:contents !important; }
+  #orc-form-view .r27-sec[data-sec="novo"] { order:1; } #orc-form-view .r27-sec[data-sec="mat"] { order:2; }
+  #orc-form-view .r27-sec[data-sec="mdo"] { order:3; } #orc-form-view .r27-sec[data-sec="serv"] { order:4; }
+  #orc-form-view .r27-sec[data-sec="cf"] { order:5; } #orc-form-view .r27-sec[data-sec="imp"] { order:6; }
+  #orc-form-view .r27-resumo { order:9; }
+  #orc-form-view .r27-sec { padding:0;overflow:hidden;border-radius:12px; }
+  #orc-form-view .r27-sec:not(.aberta) > :not(.r26-cab) { display:none !important; }
+  #orc-form-view .r27-sec.aberta > :not(.r26-cab) { margin-left:14px;margin-right:14px; }
+  #orc-form-view .r27-sec.aberta > .r26-cab { border-bottom:1px solid var(--border);margin-bottom:14px; }
+  #orc-form-view .r27-sec.aberta > :last-child { margin-bottom:14px; }
+  #orc-form-view .r27-sec.aberta > .r26-cab .r26-seta { transform:rotate(-135deg);margin-top:5px; }
+  /* o título do cartão já está na barra: some o de dentro (os botões de adicionar ficam) */
+  #orc-form-view .r27-sec > .config-title, #orc-form-view .r27-sec > .card-head > .config-title { display:none; }
+  #orc-form-view .r27-sec > .card-head { justify-content:flex-start !important; }
+  #orc-form-view .r27-sec > .card-head > div { justify-content:flex-start !important; }
+}
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -3322,6 +3342,61 @@ function atualizarResumosPedido(){if(!SEC_PED_PRONTO)return;
   let r;try{r=resumoSecPedido(s.k);}catch(e){r={t:'',alerta:false};}
   const el=sec.querySelector('.r26-res');if(el.textContent!==r.t)el.textContent=r.t;
   if(el.classList.contains('alerta')!==r.alerta)el.classList.toggle('alerta',r.alerta);});}
+
+/* ================= R27. FICHA DO ITEM EM CARTÕES (CELULAR) =================
+   A ficha de cálculo do item (e a ficha de preço do portfólio, que usa a mesma tela) tinha umas 6 telas seguidas no
+   celular. Agora cada cartão (dados, materiais, mão de obra, serviços, custos fixos, impostos e margem) abre e fecha,
+   com o resumo no título ("3 itens · R$ 2.450,00", "40 h · R$ 1.100,00"), na ordem do cálculo; o Resumo escuro, com
+   o preço final, fica sempre aberto embaixo. Os cartões são os mesmos de sempre: só ganham a barra do título (que no
+   computador não aparece). Item novo abre dados, materiais e mão de obra; item salvo abre tudo fechado. */
+const SECOES_ITEM=[
+ {k:'dados',tit:'Dados do item',el:()=>$('orc-desc').closest('.config-card')},
+ {k:'novo',tit:'Novo produto',el:()=>$('card-novo-produto')},
+ {k:'mat',tit:'Materiais e insumos',el:()=>$('orc-materiais').closest('.config-card')},
+ {k:'mdo',tit:'Mão de obra',el:()=>$('orc-mdo').closest('.config-card')},
+ {k:'serv',tit:'Serviços terceirizados',el:()=>$('orc-servicos').closest('.config-card')},
+ {k:'cf',tit:'Custos fixos',el:()=>$('orc-cf-horas').closest('.config-card')},
+ {k:'imp',tit:'Impostos e margem',el:()=>$('orc-imposto').closest('.config-card')}];
+let SEC_ITEM_PRONTO=false,SEC_ITEM_TIMER=null;
+function montarSecoesItem(){if(SEC_ITEM_PRONTO)return;
+ SECOES_ITEM.forEach(s=>{const card=s.el();if(!card)return;card.classList.add('r27-sec');card.dataset.sec=s.k;
+  const b=document.createElement('button');b.type='button';b.className='r26-cab';b.setAttribute('aria-expanded','false');
+  b.onclick=()=>alternarSecItem(s.k);
+  b.innerHTML='<span class="r26-tit">'+s.tit+'</span><span class="r26-res"></span><span class="r26-seta" aria-hidden="true"></span>';
+  card.insertBefore(b,card.firstChild);});
+ const res=$('res-preco-input')&&$('res-preco-input').closest('.config-card');if(res)res.classList.add('r27-resumo');
+ const fv=$('orc-form-view');
+ new MutationObserver(ms=>{if(ms.some(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;return !(t&&t.closest('.r26-cab'));}))agendarResumosItem();})
+  .observe(fv,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
+ fv.addEventListener('input',agendarResumosItem);fv.addEventListener('change',agendarResumosItem);
+ SEC_ITEM_PRONTO=true;}
+function alternarSecItem(k,abrir){const card=document.querySelector('#orc-form-view .r27-sec[data-sec="'+k+'"]');if(!card)return;
+ const on=abrir===undefined?!card.classList.contains('aberta'):!!abrir;
+ card.classList.toggle('aberta',on);const b=card.querySelector(':scope > .r26-cab');if(b)b.setAttribute('aria-expanded',on?'true':'false');
+ if(on&&abrir===undefined)setTimeout(()=>{if(card.getBoundingClientRect().top<70)card.scrollIntoView({block:'start'});},0);}
+function prepararSecoesItem(){montarSecoesItem();
+ const novo=!ORC_ITEM_EDITANDO&&!FICHA_PROD_ID;
+ SECOES_ITEM.forEach(s=>alternarSecItem(s.k,novo&&(s.k==='dados'||s.k==='novo'||s.k==='mat'||s.k==='mdo')));
+ atualizarResumosItem();}
+function agendarResumosItem(){clearTimeout(SEC_ITEM_TIMER);SEC_ITEM_TIMER=setTimeout(atualizarResumosItem,120);}
+/* o resumo de cada cartão, lido da própria tela (sem recalcular: o cálculo reescreve os subtotais) */
+function resumoSecItem(k){const R=(t,alerta)=>({t:t,alerta:!!alerta}),tx=id=>(($(id)||{}).textContent||'').trim(),n=id=>($(id)?$(id).children.length:0);
+ if(k==='dados'){const d=$('orc-desc').value.trim(),q=Number($('orc-qty').value)||1;
+  return d?R(d+(!FICHA_PROD_ID&&q>1?' · '+q+' un':'')):R('Falta a descrição',true);}
+ if(k==='novo'){const nm=($('np-nome')||{}).value||'';return nm.trim()?R(nm.trim()):R('Falta o nome',true);}
+ if(k==='mat'){const q=n('orc-materiais');return R(q?q+(q===1?' item':' itens')+' · '+tx('orc-total-mat'):'Nenhum');}
+ if(k==='mdo'){const rs=[...$('orc-mdo').children],h=rs.reduce((s,r)=>s+(parseFloat((r.querySelector('.md-horas')||{}).value)||0),0);
+  return R(rs.length?fmtN(h,h%1?1:0)+' h · '+tx('orc-total-mdo'):'Nenhuma');}
+ if(k==='serv'){const q=n('orc-servicos');return R(q?q+(q===1?' serviço':' serviços')+' · '+tx('orc-total-serv'):'Nenhum');}
+ if(k==='cf'){const h=parseFloat($('orc-cf-horas').value)||0;return R(h?fmtN(h,h%1?1:0)+' h · '+tx('orc-total-cf'):'Sem horas de rateio');}
+ if(k==='imp'){const m=$('orc-markup').value,d=parseFloat(($('orc-desconto')||{}).value)||0,c=parseFloat($('orc-comissao').value)||0;
+  return R('Margem '+(m===''?'—':fmtN(parseFloat(m)||0,(parseFloat(m)||0)%1?1:0))+'%'+(d>0?' · desc. '+fmtN(d,d%1?1:0)+'%':''));}
+ return R('');}
+function atualizarResumosItem(){if(!SEC_ITEM_PRONTO)return;
+ SECOES_ITEM.forEach(s=>{const card=document.querySelector('#orc-form-view .r27-sec[data-sec="'+s.k+'"]');if(!card)return;
+  let r;try{r=resumoSecItem(s.k);}catch(e){r={t:'',alerta:false};}
+  const el=card.querySelector(':scope > .r26-cab .r26-res');if(!el)return;
+  if(el.textContent!==r.t)el.textContent=r.t;if(el.classList.contains('alerta')!==r.alerta)el.classList.toggle('alerta',r.alerta);});}
 
 /* ================= R21. TABELAS VIRAM LISTAS NO CELULAR =================
    Relatórios, Centro de Custos, Usuários, Histórico, o painel e os itens do orçamento aberto ainda eram tabelas
@@ -8189,7 +8264,8 @@ let ORC_ATUAL_ID=null,ORC_ITEM_EDITANDO=null,ORC_VOLTAR='lista';
 /* FICHA_PROD_ID: a ficha aberta é a de um produto do portfólio (salva no produto).
    ORC_ITEM_PROD_ID: o item do orçamento veio do portfólio (guarda o vínculo com o produto). */
 let FICHA_PROD_ID='',ORC_ITEM_PROD_ID='';
-function orcShow(view){trocarVista('orcamentos',view);['lista','header','detalhe','tipo','form','catalogo'].forEach(v=>{$('orc-'+v+'-view').style.display=v===view?'block':'none';});}
+function orcShow(view){trocarVista('orcamentos',view);['lista','header','detalhe','tipo','form','catalogo'].forEach(v=>{$('orc-'+v+'-view').style.display=v===view?'block':'none';});
+ if(view==='form')prepararSecoesItem();}
 /* Orçamento novo abre numa página só: os dados do orçamento (cliente, datas, status) ficam no topo
    da própria ficha do item, e o Salvar cria o orçamento e o primeiro item de uma vez. */
 let ORC_NOVO_INLINE=false;
@@ -8885,10 +8961,10 @@ async function salvarItemCalculadoNoPedido(desc){const tipo=$('orc-tipo').value,
  const doPortfolio=prod||(ORC_ITEM_PROD_ID?DB.produtos.find(x=>x.id===ORC_ITEM_PROD_ID):null);
  voltarAoPedido({tipo:doPortfolio?'catalogo':'livre',prodId:doPortfolio?doPortfolio.id:'',desc:doPortfolio&&prod?prod.nome:desc,qty:qtdItemOrc(),preco:Math.round(t.precoFinal*100)/100});
  toast('Item adicionado ao pedido.','success');}
-async function salvarItemOrc(){if(!guard())return;const desc=$('orc-desc').value.trim();if(!desc){toast('Informe a descrição.','error');return;}
+async function salvarItemOrc(){if(!guard())return;const desc=$('orc-desc').value.trim();if(!desc){alternarSecItem('dados',true);toast('Informe a descrição.','error');return;}
  if(FICHA_PROD_ID)return salvarFichaDoProduto();
  {const d=num('orc-desconto');
-  if(d<0||d>100){toast('O desconto vai de 0 a 100%. Confira o número digitado.','error');$('orc-desconto').focus();return;}
+  if(d<0||d>100){alternarSecItem('imp',true);toast('O desconto vai de 0 a 100%. Confira o número digitado.','error');$('orc-desconto').focus();return;}
   if(d===100&&!await perguntar('Desconto de 100%: este item vai para a proposta por R$ 0,00. Continuar?'))return;}
  /* o item que vai para o pedido não precisa de orçamento: sem esta ordem, um "novo orçamento" deixado aberto antes
     era criado vazio ao salvar o item do pedido (a tela de catálogo já fazia assim) */
@@ -21216,13 +21292,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.15';
+const APP_VERSAO='2026-11-29.16';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=398;
+const APP_ATUALIZACAO=399;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
