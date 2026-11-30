@@ -1849,6 +1849,54 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #section-relatorios .r32-todos { display:flex;justify-content:center;min-height:44px;margin:10px 14px 14px;width:calc(100% - 28px); }
   #section-relatorios .r32-todos[hidden] { display:none !important; }
 }
+/* R33: histórico na ficha do cliente */
+.cli-hist { background:var(--surface2);border-radius:12px;padding:12px 14px;margin-bottom:16px; }
+.cli-hist[hidden] { display:none; }
+.ch-tit { font-weight:700;font-size:var(--t-corpo,14px);display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap; }
+.ch-tit small { font-weight:400;color:var(--text-muted);font-size:var(--t-rotulo,12px); }
+.ch-nums { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+@media (max-width:860px) { .ch-nums { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.ch-num { background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0; }
+.ch-num b { font-family:var(--mono);font-size:var(--t-campo,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.ch-num span { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.ch-num.alerta b { color:var(--danger); }
+.ch-sec { margin-top:12px; }
+.ch-sec-tit { font-size:var(--t-mini,11px);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);margin-bottom:2px; }
+.ch-item { display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 0;border:0;
+  border-bottom:1px solid var(--border);background:none;font-family:var(--font);font-size:var(--t-apoio,13px);color:var(--text);text-align:left; }
+button.ch-item { cursor:pointer; }
+.ch-i-txt { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.ch-i-val { flex:none;text-align:right;font-family:var(--mono);font-weight:600;display:flex;flex-direction:column;align-items:flex-end; }
+.ch-i-val small { font-family:var(--font);font-weight:600;color:var(--success);font-size:var(--t-mini,11px); }
+.ch-i-val small.falta { color:var(--warning); }
+.ch-i-val.ch-st { font-family:var(--font);color:var(--text-muted); }
+.ch-mais, .ch-vazio { font-size:var(--t-rotulo,12px);color:var(--text-muted);padding-top:6px; }
+body.sem-valores .ch-i-val { display:none; }
+/* R34: Portfólio em galeria (os cartões só aparecem no celular) */
+#portfolio-cards.pt-galeria { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+#portfolio-cards.pt-galeria .pedido-card + .pedido-card { margin-top:0; }
+.pt-tile { padding:0 !important;gap:0 !important;overflow:hidden; }
+.pt-foto { position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;background:var(--surface2);cursor:pointer;overflow:hidden; }
+.pt-foto img { width:100%;height:100%;object-fit:cover;display:block; }
+.pt-foto.vazia { display:flex;align-items:center;justify-content:center; }
+.pt-sem { font-size:var(--t-apoio,13px);font-weight:700;color:var(--text-muted); }
+.pt-n { position:absolute;right:6px;bottom:6px;background:rgba(26,23,20,.78);color:#faf7f2;font-size:var(--t-mini,11px);font-weight:700;padding:2px 7px;border-radius:999px; }
+.pt-nome { padding:8px 10px 0;font-weight:700;font-size:var(--t-apoio,13px);line-height:1.3;color:var(--text);cursor:pointer;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.pt-preco { padding:2px 10px 0;font-family:var(--mono);font-weight:700;font-size:var(--t-apoio,13px);color:var(--text); }
+.pt-sub { padding:0 10px 8px;font-size:var(--t-mini,11px);color:var(--text-muted); }
+.pt-tile .pc-acoes { padding:6px 8px 8px !important;margin:0;border-top:1px solid var(--border); }
+.pt-tile .pc-acoes .pa-principal { display:none; }
+.pt-tile .pc-acoes .pa-mais { flex:1;justify-content:center; }
+.fp-grade { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.fp-item { position:relative;border-radius:10px;overflow:hidden;background:var(--surface2);aspect-ratio:1/1; }
+.fp-item img { width:100%;height:100%;object-fit:cover;display:block; }
+.fp-capa { position:absolute;left:6px;top:6px;background:#1a1714;color:#faf7f2;font-size:var(--t-mini,11px);font-weight:700;padding:2px 8px;border-radius:999px; }
+.fp-acoes { position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:space-between;padding:6px;background:linear-gradient(transparent,rgba(26,23,20,.6)); }
+.fp-acoes .btn { min-height:36px;background:rgba(250,247,242,.92); }
+.fp-acoes .fp-apagar { margin-left:auto;color:var(--danger); }
+.fp-vazio, .fp-prog { font-size:var(--t-apoio,13px);color:var(--text-muted); }
+.fp-prog { margin-top:8px; }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2729,7 +2777,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
 </div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-aprovar-orc')">Cancelar</button><button class="btn btn-primary" onclick="pedirAprovarOrc()">✔ Confirmar Aprovação</button></div></div></div>
 <div class="modal-overlay" id="modal-assistente-pag"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title" id="assist-titulo">Ligar pagamentos antigos</div><button class="modal-close" onclick="fecharAssistente()">✕</button></div><div class="modal-body" id="assist-corpo"></div><div class="modal-footer" id="assist-rodape"></div></div></div>
 <div class="modal-overlay" id="modal-antes-salvar" onclick="if(event.target===this)responderAntes(false)"><div class="modal"><div class="modal-header"><div class="modal-title" id="antes-titulo">Antes de salvar</div><button class="modal-close" onclick="responderAntes(false)">✕</button></div><div class="modal-body"><p class="antes-sub" id="antes-sub"></p><div class="antes-lista" id="antes-lista"></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="responderAntes(false)">Voltar</button><button class="btn btn-primary" id="antes-ok" onclick="responderAntes(true)">Salvar</button></div></div></div>
-<div class="modal-overlay" id="modal-clientes"><div class="modal"><div class="modal-header"><div class="modal-title" id="mc-title">Novo Cliente</div><button class="modal-close" onclick="closeModal('modal-clientes')">✕</button></div><div class="modal-body"><input type="hidden" id="cli-id"><div class="form-grid"><div class="form-group"><label class="form-label">Nome *</label><input type="text" class="form-control" id="cli-nome" placeholder="Nome do cliente"></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="cli-email"></div><div class="form-group"><label class="form-label" for="cli-tel">Telefone</label><input type="text" class="form-control" id="cli-tel" inputmode="tel" maxlength="24" placeholder="(21) 99999-9999 ou +1 212 555 0100" oninput="mascararTelIntl(this)" autocomplete="off"><div class="tel-pais-dica" id="cli-tel-dica"></div></div></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">CPF/CNPJ</label><input type="text" class="form-control" id="cli-doc" inputmode="numeric" maxlength="18" placeholder="CPF ou CNPJ" oninput="mascararDoc(this);cnpjDigitado(this)"><div class="cnpj-info" id="cli-cnpj-info"></div></div><div class="form-group"><label class="form-label" for="cli-aniv">Aniversário</label><input type="text" class="form-control cli-novo" id="cli-aniv" inputmode="numeric" maxlength="5" placeholder="dia/mês" oninput="mascararDiaMes(this)" autocomplete="off"></div></div>
+<div class="modal-overlay" id="modal-clientes"><div class="modal"><div class="modal-header"><div class="modal-title" id="mc-title">Novo Cliente</div><button class="modal-close" onclick="closeModal('modal-clientes')">✕</button></div><div class="modal-body"><div id="cli-hist" class="cli-hist" hidden></div><input type="hidden" id="cli-id"><div class="form-grid"><div class="form-group"><label class="form-label">Nome *</label><input type="text" class="form-control" id="cli-nome" placeholder="Nome do cliente"></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="cli-email"></div><div class="form-group"><label class="form-label" for="cli-tel">Telefone</label><input type="text" class="form-control" id="cli-tel" inputmode="tel" maxlength="24" placeholder="(21) 99999-9999 ou +1 212 555 0100" oninput="mascararTelIntl(this)" autocomplete="off"><div class="tel-pais-dica" id="cli-tel-dica"></div></div></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">CPF/CNPJ</label><input type="text" class="form-control" id="cli-doc" inputmode="numeric" maxlength="18" placeholder="CPF ou CNPJ" oninput="mascararDoc(this);cnpjDigitado(this)"><div class="cnpj-info" id="cli-cnpj-info"></div></div><div class="form-group"><label class="form-label" for="cli-aniv">Aniversário</label><input type="text" class="form-control cli-novo" id="cli-aniv" inputmode="numeric" maxlength="5" placeholder="dia/mês" oninput="mascararDiaMes(this)" autocomplete="off"></div></div>
 <div class="form-grid form-2"><div class="form-group"><label class="form-label" for="cli-c2-nome">2º contato</label><input type="text" class="form-control cli-novo" id="cli-c2-nome" placeholder="Cônjuge, secretária, obra..."></div><div class="form-group"><label class="form-label" for="cli-c2-tel">Telefone do 2º contato</label><input type="text" class="form-control cli-novo" id="cli-c2-tel" inputmode="tel" maxlength="24" placeholder="(21) 99999-9999" oninput="mascararTelIntl(this)" autocomplete="off"></div></div>
 <div class="cli-secao">Endereço</div>
 <div class="cli-g-cep"><div class="form-group g-cep"><label class="form-label" for="cli-cep">CEP</label><input type="text" class="form-control cli-novo" id="cli-cep" placeholder="00000-000" maxlength="9" inputmode="numeric" oninput="mascararCep(this);cepDigitado(this)" autocomplete="off"></div><div class="form-group g-cid"><label class="form-label" for="cli-cidade">Cidade</label><input type="text" class="form-control" id="cli-cidade"></div><div class="form-group g-uf"><label class="form-label" for="cli-estado">Estado</label><select class="form-control cli-novo" id="cli-estado"></select></div></div>
@@ -2795,6 +2843,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-nfe-info')">Entendi</button></div>
 </div></div>
 <div class="modal-overlay" id="modal-conciliacao"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">🧾 Conferência com o extrato</div><button class="modal-close" onclick="closeModal('modal-conciliacao')">✕</button></div><div class="modal-body" id="conc-corpo"></div><div class="modal-footer"><button class="btn btn-ghost" id="conc-desfazer" onclick="pedirDesfazerAjusteSaldoFin()">↩ Desfazer ajuste do saldo</button><button class="btn btn-primary" id="conc-ajustar" style="display:none" onclick="ajustarSaldoOfx()">Ajustar o saldo</button><button class="btn btn-primary" id="conc-fechar" onclick="closeModal('modal-conciliacao')">Entendi</button></div></div></div>
+<div class="modal-overlay" id="modal-fotos-prod"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">Fotos da peça</div><div class="fop-sub" id="fp-sub"></div></div><button class="modal-close" onclick="closeModal('modal-fotos-prod')">✕</button></div><div class="modal-body"><div id="fp-grade" class="fp-grade"></div><div id="fp-prog" class="fp-prog"></div></div><div class="modal-footer"><input type="file" id="fp-input" accept="image/*" multiple hidden onchange="fotosEscolhidasProd(this)"><button class="btn btn-ghost" onclick="closeModal('modal-fotos-prod')">Fechar</button><button class="btn btn-primary" id="fp-add" onclick="$('fp-input').click()">📷 Adicionar foto</button></div></div></div>
 <div class="modal-overlay" id="modal-mov-est"><div class="modal" style="max-width:420px"><div class="modal-header"><div><div class="modal-title" id="me-tit">Entrada no estoque</div><div class="fop-sub" id="me-sub"></div></div><button class="modal-close" onclick="closeModal('modal-mov-est')">✕</button></div><div class="modal-body"><label class="form-label" for="me-qtd">Quantidade (<span id="me-un">un</span>)</label><div class="me-qtd"><button type="button" class="btn btn-ghost" aria-label="Menos 1" onclick="passoMovEst(-1)">−</button><input type="text" class="form-control" id="me-qtd" inputmode="decimal" autocomplete="off" placeholder="0" oninput="pintarMovEst()" onkeydown="if(event.key==='Enter')salvarMovEst()"><button type="button" class="btn btn-ghost" aria-label="Mais 1" onclick="passoMovEst(1)">+</button></div><div id="me-efeito" class="me-efeito"></div><input type="text" class="form-control" id="me-obs" placeholder="Observação (opcional): fornecedor, pedido, motivo..." style="margin-top:12px"></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-mov-est')">Cancelar</button><button class="btn btn-primary" id="me-ok" onclick="salvarMovEst()">Registrar</button></div></div></div>
 <div class="modal-overlay" id="modal-lembrete-estoque"><div class="modal" style="max-width:460px"><div class="modal-header"><div><div class="modal-title">📦 Verificar estoque</div><div class="fop-sub">Lembrete do dia 30, às 17h</div></div><button class="modal-close" onclick="closeModal('modal-lembrete-estoque')">✕</button></div><div class="modal-body"><p id="lemb-texto" style="margin:0;font-size:var(--t-texto,15px);line-height:1.5"></p></div><div class="modal-footer"><button class="btn btn-ghost" id="lemb-depois" style="margin-right:auto" onclick="adiarLembreteEstoque()">Lembrar depois</button><button class="btn btn-ghost" onclick="abrirEstoqueDoLembrete()">Abrir o estoque</button><button class="btn btn-primary" id="lemb-feito" onclick="marcarEstoqueVerificado()">Já verifiquei</button></div></div></div>
 <div class="modal-overlay" id="modal-destino-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📥 Recebido pelo Compartilhar</div><div class="fop-sub">Chegou de outro aplicativo</div></div><button class="modal-close" onclick="fecharDestinoCompart()">✕</button></div><div class="modal-body">
@@ -5609,7 +5658,7 @@ function emptyRow(n,msg){return '<tr><td colspan="'+n+'" style="color:var(--text
 let CLIENTE_RAPIDO_ORC=false,CLIENTE_RAPIDO_VENDA=false;
 function abrirNovoClienteRapido(){openCliente();CLIENTE_RAPIDO_ORC=true;}
 function abrirNovoClienteRapidoVenda(){openCliente();CLIENTE_RAPIDO_VENDA=true;}
-function openCliente(){CLIENTE_RAPIDO_ORC=false;CLIENTE_RAPIDO_VENDA=false;limparInfoCnpj();['cli-id','cli-nome','cli-email','cli-tel','cli-doc','cli-cidade','cli-end','cli-numero','cli-compl','cli-bairro','cli-cep','cli-aniv','cli-c2-nome','cli-c2-tel','cli-obs-ent'].forEach(i=>$(i).value='');
+function openCliente(){CLIENTE_RAPIDO_ORC=false;CLIENTE_RAPIDO_VENDA=false;limparInfoCnpj();{const h=$('cli-hist');if(h){h.hidden=true;h.innerHTML='';}}['cli-id','cli-nome','cli-email','cli-tel','cli-doc','cli-cidade','cli-end','cli-numero','cli-compl','cli-bairro','cli-cep','cli-aniv','cli-c2-nome','cli-c2-tel','cli-obs-ent'].forEach(i=>$(i).value='');
  limparInfoCep();encherSelectsCli({});pintarCamposNovosCli();pintarDicaTel($('cli-tel'));$('cli-status').value='Ativo';$('mc-title').textContent='Novo Cliente';openModal('modal-clientes');}
 function editCliente(id){if(!guard())return;CLIENTE_RAPIDO_ORC=false;CLIENTE_RAPIDO_VENDA=false;const c=DB.clientes.find(x=>x.id===id);if(!c)return;limparInfoCnpj();
  $('cli-id').value=c.id;$('cli-nome').value=c.nome;$('cli-email').value=c.email||'';$('cli-tel').value=c.tel||'';pintarDicaTel($('cli-tel'));$('cli-doc').value=c.doc||'';$('cli-cidade').value=c.cidade||'';$('cli-end').value=c.end||'';
@@ -5617,7 +5666,36 @@ function editCliente(id){if(!guard())return;CLIENTE_RAPIDO_ORC=false;CLIENTE_RAP
  [['cli-numero','numero'],['cli-compl','compl'],['cli-bairro','bairro'],['cli-cep','cep'],['cli-aniv','aniversario'],['cli-c2-nome','contato2Nome'],['cli-c2-tel','contato2Tel'],['cli-obs-ent','obsEntrega']].forEach(([id,k])=>{$(id).value=c[k]||'';});
  /* cidade antiga com o estado junto ("Rio de Janeiro/RJ"): já abre separada; grava assim no próximo Salvar */
  if(COLUNAS_CLI_NOVAS&&!c.estado){const s=separarCidadeUf(c.cidade);if(s){$('cli-cidade').value=s.cidade;$('cli-estado').value=s.uf;}}
- pintarCamposNovosCli();$('cli-status').value=c.status;$('mc-title').textContent='Editar Cliente';openModal('modal-clientes');}
+ pintarCamposNovosCli();$('cli-status').value=c.status;$('mc-title').textContent='Editar Cliente';pintarHistoricoCliente(c);openModal('modal-clientes');}
+/* ================= R33. A FICHA DO CLIENTE COM O HISTÓRICO =================
+   No topo da ficha de um cliente já cadastrado: quantos pedidos e orçamentos, quanto comprou e quanto ainda falta
+   receber (pelo que entrou no Financeiro, banco incluído), e os últimos pedidos (com o % pago), orçamentos e
+   entregas. Tocar num pedido ou orçamento abre ele. Sem permissão de ver valores, só as quantidades. */
+function pintarHistoricoCliente(c){const box=$('cli-hist');if(!box)return;const vv=verValores(),porData=(a,b)=>String(b.data||'').localeCompare(String(a.data||''));
+ const orcs=(DB.orcamentos||[]).filter(o=>o.cliId===c.id).sort(porData),peds=(DB.vendas||[]).filter(v=>v.cliId===c.id).sort(porData);
+ const ents=(DB.entregas||[]).filter(e=>e.cliId===c.id).sort(porData);
+ if(!orcs.length&&!peds.length&&!ents.length){box.innerHTML='<div class="ch-tit">Histórico com o estúdio</div><div class="ch-vazio">Ainda sem orçamentos, pedidos ou entregas.</div>';box.hidden=false;return;}
+ const pagos=finVisiveis().filter(x=>x.tipo==='Entrada'&&x.status==='Pago');
+ const recebidoDe=v=>pagos.filter(x=>vendaIdDoFinEm(x,DB.vendas)===v.id).reduce((s,x)=>s+(Number(x.val)||0),0);
+ const ativos=peds.filter(v=>v.status!=='Cancelado');
+ const total=ativos.reduce((s,v)=>s+(Number(v.total)||0),0),rec=ativos.reduce((s,v)=>s+Math.min(Number(v.total)||0,recebidoDe(v)),0),falta=Math.max(0,total-rec);
+ const num=(n,r,cls)=>'<div class="ch-num'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+r+'</span></div>';
+ const desde=peds.length?peds[peds.length-1].data:orcs.length?orcs[orcs.length-1].data:'';
+ let h='<div class="ch-tit"><span>Histórico com o estúdio</span>'+(desde?'<small>cliente desde '+fmtD(desde)+'</small>':'')+'</div><div class="ch-nums">'
+  +num(ativos.length,ativos.length===1?'pedido':'pedidos')+num(orcs.length,orcs.length===1?'orçamento':'orçamentos')
+  +(vv?num(fmt(total),'comprado')+num(fmt(falta),'a receber',falta>0.005?'alerta':''):'')+'</div>';
+ const lista=(tit,arr,fn)=>arr.length?'<div class="ch-sec"><div class="ch-sec-tit">'+tit+'</div>'+arr.slice(0,5).map(fn).join('')
+  +(arr.length>5?'<div class="ch-mais">e mais '+(arr.length-5)+'</div>':'')+'</div>':'';
+ h+=lista('Pedidos',peds,v=>{const t=Number(v.total)||0,r=recebidoDe(v);
+  const pg=v.status==='Cancelado'||!(t>0)?'':r>=t-0.005?'pago':fmtN(Math.min(100,r/t*100),0)+'% pago';
+  return '<button type="button" class="ch-item" onclick="abrirDoHistCli(\'v\',\''+v.id+'\')"><span class="ch-i-txt"><b>V-'+pad(v.num)+'</b> · '+fmtD(v.data)+' · '+esc(v.status||'—')+'</span>'
+   +'<span class="ch-i-val">'+(vv?fmt(t)+(pg?'<small'+(pg==='pago'?'':' class="falta"')+'>'+pg+'</small>':''):'')+'</span></button>';});
+ h+=lista('Orçamentos',orcs,o=>'<button type="button" class="ch-item" onclick="abrirDoHistCli(\'o\',\''+o.id+'\')"><span class="ch-i-txt"><b>ORC-'+pad(o.num)+'</b> · '+fmtD(o.data)+' · '+esc(o.status||'—')+'</span>'
+  +'<span class="ch-i-val">'+(vv?fmt(Number(o.preco)||0):'')+'</span></button>');
+ h+=lista('Entregas',ents,e=>'<div class="ch-item"><span class="ch-i-txt"><b>'+fmtD(e.data)+'</b> · '+esc(e.peca||'—')+'</span><span class="ch-i-val ch-st">'+esc(e.status||'—')+'</span></div>');
+ box.innerHTML=h;box.hidden=false;}
+function abrirDoHistCli(tipo,id){closeModal('modal-clientes');
+ if(tipo==='v'){navigate('vendas');editVenda(id);}else{navigate('orcamentos');abrirDetalheOrc(id);}}
 /* ================= CNPJ → DADOS DA EMPRESA =================
    Com 14 dígitos válidos no CPF/CNPJ, o ERP consulta o cadastro público da
    Receita (BrasilAPI: gratuito, sem conta) e preenche só os campos vazios. O
@@ -5810,9 +5888,73 @@ const renderPortfolioCards=lista=>renderProdutoCards(lista,'portfolio-cards',tru
 /* o mesmo cartao serve as duas telas. No insumo nao existe arvore de
    materiais nem tempo de producao, e o preco de venda e copia do custo:
    mostrar os dois seria repetir o mesmo numero. */
+/* ================= R34. FOTOS NO PORTFÓLIO =================
+   Cada peça do portfólio pode ter fotos: ficam no Storage (portfolio/<id>/...) e a lista em config.fotosProdutos
+   {id:[{path,url,nome}]} (a primeira é a capa), gravada relendo o servidor antes (como a ficha de preço). No celular
+   o Portfólio vira uma galeria em duas colunas: a capa, o nome, o preço e o estoque; tocar na foto abre as fotos
+   (ver, pôr, apagar, escolher a capa), tocar no nome abre a ficha de preço. No computador a tabela continua igual. */
+let FOTOS_PROD_ID='',FOTOS_PROD_ENVIANDO=false;
+function fotosDoProduto(id){const m=DB.config&&DB.config.fotosProdutos;const l=m&&Array.isArray(m[id])?m[id]:[];
+ return l.filter(x=>x&&/^https:\/\//.test(String(x.url||'')));}
+function tilePortfolio(p){const fs=fotosDoProduto(p.id),capa=fs[0],est=Number(p.est||0),acoes=botoesProduto(p);
+ const foto=capa?'<img src="'+esc(capa.url)+'" alt="" loading="lazy">'+(fs.length>1?'<span class="pt-n">'+fs.length+' fotos</span>':'')
+  :'<span class="pt-sem">'+(canEdit()?'＋ Foto':'Sem foto')+'</span>';
+ return '<div class="pedido-card prod-card pt-tile">'
+  +'<button type="button" class="pt-foto'+(capa?'':' vazia')+'" aria-label="Fotos de '+esc(p.nome)+'" onclick="abrirFotosProduto(\''+p.id+'\')">'+foto+'</button>'
+  +'<div class="pt-nome" onclick="if(canEdit())abrirFichaProduto(\''+p.id+'\')">'+nomeProduto(p)+'</div>'
+  +'<div class="pc-valor pt-preco">'+(Number(p.preco)>0?fmt(p.preco):'Sem preço')+'</div>'
+  +'<div class="pt-sub">'+(est>0?'Em estoque: '+est+' '+esc(p.un||'un'):'Sob encomenda')+'</div>'
+  +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')+'</div>';}
+function abrirFotosProduto(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;
+ FOTOS_PROD_ID=id;$('fp-sub').textContent=p.nome||'';$('fp-prog').textContent='';
+ $('fp-add').style.display=canEdit()?'':'none';pintarFotosProduto();openModal('modal-fotos-prod');}
+function pintarFotosProduto(){const fs=fotosDoProduto(FOTOS_PROD_ID),ed=canEdit();
+ $('fp-grade').innerHTML=fs.length?fs.map((x,i)=>'<div class="fp-item"><img src="'+esc(x.url)+'" alt="Foto '+(i+1)+'" loading="lazy">'
+   +(i===0?'<span class="fp-capa">Capa</span>':'')
+   +(ed?'<div class="fp-acoes">'+(i>0?'<button type="button" class="btn btn-ghost btn-sm" onclick="capaFotoProduto('+i+')">Usar como capa</button>':'')
+    +'<button type="button" class="btn btn-ghost btn-sm fp-apagar" aria-label="Apagar esta foto" onclick="apagarFotoProduto('+i+')">✕</button></div>':'')+'</div>').join('')
+  :'<div class="fp-vazio">'+(ed?'Nenhuma foto ainda. Toque em "Adicionar foto" para tirar uma ou escolher da galeria.':'Nenhuma foto desta peça ainda.')+'</div>';}
+/* relê a lista no servidor, muda só a desta peça e grava */
+async function gravarFotosProduto(id,mudar){
+ const r=await comPrazoRede(supa.from('config').select('valor').eq('campo','fotosProdutos').maybeSingle(),12000);
+ if(r.error)throw new Error(r.error.message||'sem resposta');
+ let m={};if(r.data&&r.data.valor){try{const o=JSON.parse(r.data.valor);if(o&&typeof o==='object'&&!Array.isArray(o))m=o;}catch(e){}}
+ const novo=mudar((Array.isArray(m[id])?m[id]:[]).slice());if(novo.length)m[id]=novo;else delete m[id];
+ const {error}=await supa.from('config').upsert({campo:'fotosProdutos',valor:JSON.stringify(m)});if(error)throw new Error(error.message);
+ DB.config.fotosProdutos=m;saveDB();return novo;}
+async function fotosEscolhidasProd(input){const files=Array.from(input.files||[]);input.value='';const id=FOTOS_PROD_ID;
+ if(!files.length||!id||!guard())return;if(FOTOS_PROD_ENVIANDO){toast('Aguarde terminar o envio anterior.','info');return;}
+ FOTOS_PROD_ENVIANDO=true;$('fp-add').disabled=true;const subidas=[];
+ try{
+  for(let i=0;i<files.length;i++){$('fp-prog').textContent='Enviando '+(i+1)+' de '+files.length+'…';
+   const blob=files[i].type&&!files[i].type.startsWith('image/')?null:await fotoParaJpeg(files[i]);
+   if(!blob){toast('Não consegui abrir '+(files[i].name||'a foto')+'.','error',6000);continue;}
+   const nome='foto-'+today()+'.jpg',path='portfolio/'+id+'/'+uid()+'.jpg';
+   const {error:upErr}=await supa.storage.from('orcamentos-anexos').upload(path,blob,{contentType:'image/jpeg'});
+   if(upErr)throw new Error(upErr.message);
+   const {data:pub}=supa.storage.from('orcamentos-anexos').getPublicUrl(path);subidas.push({path,nome,url:pub.publicUrl});}
+  if(subidas.length){await gravarFotosProduto(id,l=>l.concat(subidas));
+   const p=DB.produtos.find(x=>x.id===id);commit('editar','Portfólio',(subidas.length===1?'1 foto':subidas.length+' fotos')+' em "'+(p?p.nome:'')+'"');
+   toast(subidas.length===1?'Foto guardada.':subidas.length+' fotos guardadas.','success');}}
+ catch(e){if(subidas.length)supa.storage.from('orcamentos-anexos').remove(subidas.map(x=>x.path)).catch(()=>{});
+  toast('Não consegui guardar: '+semJargaoDeRede(String(e&&e.message||e))+'. Tente de novo.','error',8000);}
+ finally{FOTOS_PROD_ENVIANDO=false;$('fp-add').disabled=false;$('fp-prog').textContent='';if(FOTOS_PROD_ID===id)pintarFotosProduto();if(CUR==='portfolio')renderPortfolio();}}
+async function apagarFotoProduto(i){const id=FOTOS_PROD_ID,x=fotosDoProduto(id)[i];if(!x||!guard())return;
+ if(!await perguntar('Apagar esta foto da peça?',{sim:'Apagar',perigo:true}))return;
+ try{await gravarFotosProduto(id,l=>l.filter(y=>y.path!==x.path));
+  supa.storage.from('orcamentos-anexos').remove([x.path]).catch(()=>{});
+  toast('Foto apagada.','success');}
+ catch(e){toast('Não consegui apagar: '+semJargaoDeRede(String(e&&e.message||e))+'.','error',8000);}
+ pintarFotosProduto();if(CUR==='portfolio')renderPortfolio();}
+async function capaFotoProduto(i){const id=FOTOS_PROD_ID,x=fotosDoProduto(id)[i];if(!x||!guard())return;
+ try{await gravarFotosProduto(id,l=>[...l.filter(y=>y.path===x.path),...l.filter(y=>y.path!==x.path)]);toast('Capa trocada.','success');}
+ catch(e){toast('Não consegui trocar a capa: '+semJargaoDeRede(String(e&&e.message||e))+'.','error',8000);}
+ pintarFotosProduto();if(CUR==='portfolio')renderPortfolio();}
 function renderProdutoCards(lista,alvoId,isPortfolio){
  const alvo=$(alvoId);if(!alvo)return;
  if(!lista.length){alvo.innerHTML='<div class="table-wrapper pc-vazio">'+(isPortfolio?'Nenhum produto cadastrado':'Nenhum material/insumo cadastrado')+'</div>';return;}
+ alvo.classList.toggle('pt-galeria',!!isPortfolio);
+ if(isPortfolio){alvo.innerHTML=lista.map(tilePortfolio).join('');return;}
  alvo.innerHTML=lista.map((p,i)=>{
   const est=Number(p.est||0),min=Number(p.min||0);
   const st=statusEstoque(est,min);
@@ -18517,6 +18659,7 @@ async function carregarConfigSupabase(){
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
   else if(campo==='agendaContas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.agendaContas=o;}catch(e){}}
+  else if(campo==='fotosProdutos'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.fotosProdutos=o;}catch(e){}}
   else if(campo==='lembreteEstoque'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.lembreteEstoque=o;}catch(e){}}
   else if(campo==='turnosCfg'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.turnosCfg=o;}catch(e){}
    if(CUR==='pcp'&&PCP_FASE==='turnos')renderPCP();}
@@ -21392,6 +21535,7 @@ function linhasConfigDoBackup(cfg){
  põe('fretesProdutos',JSON.stringify(cfg.fretesProdutos||{}));
  if(cfg.turnosCfg)põe('turnosCfg',JSON.stringify(cfg.turnosCfg));
  if(cfg.lembreteEstoque)põe('lembreteEstoque',JSON.stringify(cfg.lembreteEstoque));
+ if(cfg.fotosProdutos)põe('fotosProdutos',JSON.stringify(cfg.fotosProdutos));
  if(cfg.ultimaImportacaoOfx)põe('ultimaImportacaoOfx',cfg.ultimaImportacaoOfx);
  if(cfg.saldoBancoOfx)põe('saldoBancoOfx',JSON.stringify(cfg.saldoBancoOfx));
  return linhas;}
@@ -21585,13 +21729,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.21';
+const APP_VERSAO='2026-11-29.22';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=404;
+const APP_ATUALIZACAO=405;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
