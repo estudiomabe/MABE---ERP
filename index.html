@@ -1909,6 +1909,13 @@ body.sem-valores .ch-i-val { display:none; }
 .ofx-formato b { color:var(--text); }
 .ofx-formato .ofx-fmt-tag { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--text);border:1px solid var(--border); }
 .ofx-formato .ofx-fmt-nota { flex-basis:100%;font-size:var(--t-rotulo,12px);line-height:1.45; }
+/* orçamento aberto: o quadro das observações gerais, entre o cabeçalho e os itens */
+.orcd-obs-card { margin-top:14px; }
+.orcd-obs-topo { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px; }
+.orcd-obs-texto { font-size:var(--t-apoio,13px);line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere; }
+.orcd-obs-texto.vazio { color:var(--text-muted); }
+.orcd-obs-acoes { display:flex;justify-content:flex-end;gap:8px;margin-top:10px; }
+@media (max-width:860px){ .orcd-obs-topo .btn, .orcd-obs-acoes .btn { min-height:44px; } }
 /* notificações no celular */
 .notif-estado { font-size:var(--t-apoio,13px);font-weight:600;color:var(--text-muted); }
 .notif-estado.ok { color:var(--success); } .notif-estado.aviso { color:var(--warning);font-weight:500;line-height:1.5; }
@@ -2443,6 +2450,12 @@ body.sem-valores .ch-i-val { display:none; }
             <div style="font-size:var(--t-apoio,13px);line-height:1.9" id="orcd-info"></div>
             <button class="btn btn-ghost btn-sm" onclick="editarCabecalhoOrc(ORC_ATUAL_ID)">✏️ Editar Cabeçalho</button>
           </div>
+        </div>
+        <div class="config-card orcd-obs-card" id="orcd-obs-card">
+          <div class="orcd-obs-topo"><div class="config-title" style="margin:0">📝 Observações gerais</div><button type="button" class="btn btn-ghost btn-sm" id="orcd-obs-editar" onclick="editarObsOrc()">✏️ Editar</button></div>
+          <div id="orcd-obs-texto" class="orcd-obs-texto"></div>
+          <div id="orcd-obs-form" hidden><textarea class="form-control" id="orcd-obs-campo" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Contexto geral do pedido, combinados com o cliente..."></textarea>
+            <div class="orcd-obs-acoes"><button type="button" class="btn btn-ghost btn-sm" onclick="fecharObsOrc()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" id="orcd-obs-salvar" onclick="salvarObsOrc()">💾 Salvar</button></div></div>
         </div>
         <div class="table-wrapper" style="margin-top:14px">
           <div class="table-toolbar"><div class="table-toolbar-title">Itens do Orçamento</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="orc-lix-btn" onclick="abrirLixeiraOrc()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirDuplicarItem()">⧉ Duplicar Item</button><button class="btn btn-primary btn-sm" onclick="abrirAdicionarItem()">+ Adicionar Item</button></div></div>
@@ -8633,6 +8646,23 @@ async function garantirOrcamentoDoCabecalho(){
  novo.num=data.num;DB.orcamentos.unshift(novo);ORC_ATUAL_ID=novo.id;$('orch-id').value=novo.id;
  commit('criar','Orçamentos','ORC-'+pad(novo.num));syncSheets('orcamentos','upsert',novo);
  return true;}
+/* Observações gerais no quadro próprio do orçamento aberto (desde 01/12/2026; antes ficavam no fim do cabeçalho) */
+function pintarObsOrc(o){const el=$('orcd-obs-texto');if(!el)return;const t=String(o&&o.obs||'').trim();
+ el.textContent=t||'Nenhuma observação.';el.classList.toggle('vazio',!t);
+ $('orcd-obs-form').hidden=true;el.hidden=false;$('orcd-obs-editar').style.display=canEdit()?'':'none';}
+function editarObsOrc(){if(!guard())return;const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
+ $('orcd-obs-campo').value=o.obs||'';$('orcd-obs-texto').hidden=true;$('orcd-obs-form').hidden=false;$('orcd-obs-editar').style.display='none';
+ $('orcd-obs-campo').focus();}
+function fecharObsOrc(){pintarObsOrc(DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID));}
+async function salvarObsOrc(){if(!guard())return;const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
+ const novo=$('orcd-obs-campo').value.trim();if(novo===String(o.obs||'').trim()){fecharObsOrc();return;}
+ const btn=$('orcd-obs-salvar');btn.disabled=true;
+ try{const antes=o.obs;o.obs=novo;
+  const {error}=await supa.from('orcamentos').update(orcParaSupabase(o)).eq('id',o.id);
+  if(error){o.obs=antes;toast('Erro ao salvar no Supabase: '+error.message,'error');return;}
+  commit('editar','Orçamentos','Observações do ORC-'+pad(o.num)+' atualizadas');syncSheets('orcamentos','upsert',o);
+  toast('Observações salvas.','success');pintarObsOrc(o);}
+ finally{btn.disabled=false;}}
 function editarCabecalhoOrc(id){if(!guard())return;const o=DB.orcamentos.find(x=>x.id===id);if(!o)return;
  ORC_NOVO_INLINE=false;embutirCabecalhoOrc(null);
  ORC_ATUAL_ID=id;$('orch-id').value=o.id;fillSel('orch-cli',DB.clientes,c=>c.nome,o.cliId||'','— Sem cliente —');
@@ -8717,7 +8747,8 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
    :'<span class="badge badge-success">✓ Aprovado</span>')+'</div>';
  $('orcd-title').textContent='Orçamento ORC-'+pad(o.num);
  $('orcd-badge').innerHTML=statusOrcHtml(o);
- $('orcd-info').innerHTML='<strong>Cliente:</strong> '+esc(cliName(o.cliId))+(o.origem?' · <strong>Origem:</strong> '+esc(o.origem):'')+'<br><strong>Data:</strong> '+fmtD(o.data)+' · <strong>Entrega:</strong> '+fmtD(o.validade)+textoPrazoOrc(o)+(o.status==='Reprovado'&&o.motivoRep?'<br><strong>Motivo da reprovação:</strong> '+esc(o.motivoRep):'')+(o.obs?'<br><strong>Observações:</strong> '+esc(o.obs).replace(/\n/g,'<br>'):'');
+ $('orcd-info').innerHTML='<strong>Cliente:</strong> '+esc(cliName(o.cliId))+(o.origem?' · <strong>Origem:</strong> '+esc(o.origem):'')+'<br><strong>Data:</strong> '+fmtD(o.data)+' · <strong>Entrega:</strong> '+fmtD(o.validade)+textoPrazoOrc(o)+(o.status==='Reprovado'&&o.motivoRep?'<br><strong>Motivo da reprovação:</strong> '+esc(o.motivoRep):'');
+ pintarObsOrc(o);
  const podeDecidir=canEdit()&&itens.length>0&&o.status!=='Aprovado'&&o.status!=='Reprovado'&&o.status!=='Concluído';
  const aprovarBtn=podeDecidir?'<button class="btn btn-primary btn-sm" onclick="abrirAprovarOrc(\''+o.id+'\')">✔ Aprovar</button>':'';
  const reprovarBtn=podeDecidir?'<button class="btn btn-danger btn-sm" onclick="rejeitarOrcamento(\''+o.id+'\')">✗ Reprovar</button>':'';
@@ -21986,13 +22017,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.5';
+const APP_VERSAO='2026-12-01.6';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=412;
+const APP_ATUALIZACAO=413;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
