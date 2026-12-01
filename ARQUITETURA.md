@@ -1,6 +1,6 @@
 # Arquitetura do ERP — Estúdio Mabe
 
-Documento técnico gerado automaticamente pelo próprio sistema em 30/11/2026.
+Documento técnico gerado automaticamente pelo próprio sistema em 01/12/2026.
 Descreve COMO este ERP foi projetado e construído — tecnologias, banco de dados,
 módulos e regras de negócio — para que o sistema possa ser recriado do zero,
 mesmo sem acesso ao código-fonte original.
@@ -351,10 +351,11 @@ Navegação no celular (até 860 px de largura):
   com fundo escurecido; as tabelas viram cartões.
 - Barra de navegação de baixo (#barra-inferior, montada por
   montarBarraInferior a partir de BARRA_INFERIOR): Início, Orçamentos,
-  Pedidos e Produção a um toque, mais "Mais", que abre a gaveta do menu.
+  Pedidos, Produção e Financeiro a um toque, mais "Mais", que abre a
+  folha com as outras telas.
   Os botões nascem filtrados pelo nível (podeVer); a tela ativa ganha um
   traço dourado no topo e "Mais" acende quando a tela aberta não é
-  nenhuma das quatro. A barra respeita a barra de gestos do aparelho
+  nenhuma das da barra. A barra respeita a barra de gestos do aparelho
   (safe-area-inset-bottom), e o conteúdo, os toasts e o aviso de versão
   param acima dela.
 
@@ -2037,4 +2038,4 @@ são as partes mais complexas do sistema.
 
 
 ---
-Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 30/11/2026.
+Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 01/12/2026.

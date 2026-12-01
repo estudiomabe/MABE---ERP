@@ -3726,13 +3726,14 @@ function guard(){if(!canEdit()){toast('Nível '+nivelDe(USER)+': sem permissão 
 /* telas e modais que expõem preço/custo: bloqueados para os níveis sem acesso a valores */
 function guardValores(){if(!verValores()){toast('Nível '+nivelDe(USER)+': sem acesso a valores em R$.','error');return false;}return true;}
 /* esconde da sidebar o que o nível não alcança e some com os grupos que ficaram vazios */
-/* As quatro do dia a dia. Quem não enxerga uma delas (nível Produção não vê
-   Orçamentos, por exemplo) simplesmente não recebe o botão. */
+/* As cinco do dia a dia (o Financeiro entrou em 01/12/2026, ao lado da Produção). Quem não enxerga uma delas (nível
+   Produção não vê Orçamentos, por exemplo) simplesmente não recebe o botão. */
 const BARRA_INFERIOR=[
  {sec:'dashboard',rotulo:'Início',svg:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'},
  {sec:'orcamentos',rotulo:'Orçamentos',svg:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'},
  {sec:'vendas',rotulo:'Pedidos',svg:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'},
- {sec:'pcp',rotulo:'Produção',badge:'badge-pcp-bi',svg:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="15"/></svg>'}];
+ {sec:'pcp',rotulo:'Produção',badge:'badge-pcp-bi',svg:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="15"/></svg>'},
+ {sec:'financeiro',rotulo:'Financeiro',svg:'<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'}];
 const SVG_MAIS='<svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
 function montarBarraInferior(){
  const bar=$('barra-inferior');if(!bar)return;
@@ -3746,7 +3747,7 @@ function montarBarraInferior(){
   navigate(sec);}));
  marcarBarraInferior(CUR);
  updateBadges();}
-/* o "Mais" fica aceso quando a tela aberta não é nenhuma das quatro */
+/* o "Mais" fica aceso quando a tela aberta não é nenhuma das da barra */
 function marcarBarraInferior(sec){
  const itens=[...document.querySelectorAll('#barra-inferior .bi-item')];
  if(!itens.length)return;
@@ -19885,10 +19886,11 @@ Navegação no celular (até 860 px de largura):
   com fundo escurecido; as tabelas viram cartões.
 - Barra de navegação de baixo (#barra-inferior, montada por
   montarBarraInferior a partir de BARRA_INFERIOR): Início, Orçamentos,
-  Pedidos e Produção a um toque, mais "Mais", que abre a gaveta do menu.
+  Pedidos, Produção e Financeiro a um toque, mais "Mais", que abre a
+  folha com as outras telas.
   Os botões nascem filtrados pelo nível (podeVer); a tela ativa ganha um
   traço dourado no topo e "Mais" acende quando a tela aberta não é
-  nenhuma das quatro. A barra respeita a barra de gestos do aparelho
+  nenhuma das da barra. A barra respeita a barra de gestos do aparelho
   (safe-area-inset-bottom), e o conteúdo, os toasts e o aviso de versão
   param acima dela.
 
@@ -21910,13 +21912,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-30.2';
+const APP_VERSAO='2026-12-01.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=407;
+const APP_ATUALIZACAO=408;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
