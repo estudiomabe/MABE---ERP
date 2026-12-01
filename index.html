@@ -1909,6 +1909,17 @@ body.sem-valores .ch-i-val { display:none; }
 .ofx-formato b { color:var(--text); }
 .ofx-formato .ofx-fmt-tag { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--text);border:1px solid var(--border); }
 .ofx-formato .ofx-fmt-nota { flex-basis:100%;font-size:var(--t-rotulo,12px);line-height:1.45; }
+/* o preço de cada peça, no Resumo da ficha do item (fundo escuro) */
+.res-pecas { display:flex;flex-direction:column;gap:4px;margin-top:2px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.06); }
+.res-pecas[hidden] { display:none; }
+.res-pecas-tit { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(250,247,242,0.62); }
+.res-peca { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+.res-peca label { font-size:var(--t-apoio,13px);color:rgba(250,247,242,0.8); }
+.res-peca-val { display:flex;align-items:center;gap:5px;color:var(--accent);font-size:var(--t-apoio,13px); }
+.res-peca input { font-family:var(--mono);font-size:15px;font-weight:700;color:#faf7f2;background:transparent;border:none;
+  border-bottom:1px dashed rgba(200,169,110,0.45);text-align:right;width:120px;min-height:34px;outline:none; }
+.res-peca input:focus { border-bottom-color:var(--accent); }
+@media (max-width:860px){ .res-peca input { min-height:44px;font-size:16px; } }
 /* notificações no celular */
 .notif-estado { font-size:var(--t-apoio,13px);font-weight:600;color:var(--text-muted); }
 .notif-estado.ok { color:var(--success); } .notif-estado.aviso { color:var(--warning);font-weight:500;line-height:1.5; }
@@ -2503,7 +2514,7 @@ body.sem-valores .ch-i-val { display:none; }
             <div class="config-card" style="margin:0"><div class="config-title">📋 Dados</div><div class="form-grid">
               <input type="hidden" id="orc-id"><input type="hidden" id="orc-tipo">
               <div class="form-group"><label class="form-label">Descrição *</label><input type="text" class="form-control" id="orc-desc" placeholder="Ex: Mesa de jantar em Tauari"></div>
-              <div class="form-group"><label class="form-label">Quantidade</label><input type="number" class="form-control" id="orc-qty" value="1" min="1" step="1" oninput="calcOrc()" style="max-width:140px"><div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:3px">Mão de obra, materiais e serviços abaixo valem para 1 unidade — o total do item é multiplicado pela quantidade</div></div>
+              <div class="form-group"><label class="form-label">Quantidade</label><input type="number" class="form-control" id="orc-qty" value="1" min="1" step="1" oninput="calcOrc()" onfocus="QTD_BASE=qtdItemOrc()" onchange="quantidadeMudou()" style="max-width:140px"><div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:3px">Mão de obra, materiais e serviços abaixo valem para 1 unidade — o total do item é multiplicado pela quantidade</div></div>
               <div class="form-group"><label class="form-label">Descrição Detalhada do Item</label><textarea class="form-control" id="orc-obs" rows="5" style="resize:vertical;font-family:var(--font)" placeholder="Detalhe aqui: medidas (L×A×P), tipo de madeira, acabamento, ferragens, encaixes, referências de estilo, condições especiais..."></textarea></div>
             </div></div>
             <div class="config-card" style="margin:0;display:none" id="card-novo-produto"><div class="config-title">🆕 Dados do Novo Produto</div><div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-bottom:10px">Será cadastrado automaticamente ao salvar</div><div class="form-grid">
@@ -2554,6 +2565,7 @@ body.sem-valores .ch-i-val { display:none; }
                 <div style="height:1px;background:rgba(255,255,255,0.1);margin:4px 0"></div>
                 <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:var(--t-apoio,13px);color:var(--accent);font-weight:700" id="res-preco-lbl">Preço Final</span><div style="display:flex;align-items:center;gap:5px"><span style="color:var(--accent);font-size:var(--t-apoio,13px)">R$</span><input type="number" id="res-preco-input" step="0.01" min="0" oninput="onPrecoManual()" style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--accent);background:transparent;border:none;border-bottom:1px dashed rgba(200,169,110,0.45);text-align:right;width:130px;outline:none"></div></div>
                 <div id="preco-manual-hint" style="display:none;font-size:var(--t-mini,11px);color:rgba(250,247,242,0.45);text-align:right;margin-top:-2px">✏️ Ajustado manualmente — <a href="#" onclick="event.preventDefault();resetPrecoManual()" style="color:var(--accent);text-decoration:underline">recalcular automático</a></div>
+                <div id="res-pecas" class="res-pecas" hidden></div>
                 <div id="res-desconto-bloco" style="display:none;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:var(--t-apoio,13px);color:#e89b8c"><span id="res-desconto-lbl">Desconto</span><span id="res-desconto" style="font-family:var(--mono)">− R$ 0,00</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:var(--t-apoio,13px);color:var(--accent);font-weight:700" id="res-preco-desc-lbl">Preço com desconto</span><span id="res-preco-desc" style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--accent);white-space:nowrap">R$ 0,00</span></div></div>
                 <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:var(--t-rotulo,12px);color:rgba(250,247,242,0.5)" id="res-lucro-lbl">Lucro estimado</span><span id="res-lucro" style="font-family:var(--mono);font-size:var(--t-corpo,14px);font-weight:700;color:#6fcf97">R$ 0,00</span></div>
                 <div id="res-qty-bloco" style="display:none;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:var(--t-apoio,13px);color:var(--accent);font-weight:700">Total do item</span><span id="res-qty-total" style="font-family:var(--mono);font-size:var(--t-titulo,18px);font-weight:700;color:var(--accent);white-space:nowrap">R$ 0,00</span></div><div id="res-qty-lbl" style="font-size:var(--t-mini,11px);color:rgba(250,247,242,0.5);text-align:right;margin-top:-3px"></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:var(--t-rotulo,12px);color:rgba(250,247,242,0.5)">Lucro total</span><span id="res-qty-lucro" style="font-family:var(--mono);font-size:var(--t-apoio,13px);font-weight:700;color:#6fcf97">R$ 0,00</span></div></div>
@@ -8508,7 +8520,7 @@ function renderOrcamentos(){if(!orcEditandoItem())orcShow('lista');syncPerBar('o
     +'<td></td><td></td>'
     +'<td colspan="2" style="padding:5px 14px;font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+(tipoL[it.tipo]||'•')+' '+esc(it.desc)+'</td>'
     +'<td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+(it.qty||1)+'</td>'
-    +'<td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+fmt((it.qty||1)?it.preco/(it.qty||1):it.preco)+'</td>'
+    +'<td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+(textoCadaPeca(it)?esc(textoCadaPeca(it)).replace(/R\$\s/g,()=>'R$&nbsp;'):fmt((it.qty||1)?it.preco/(it.qty||1):it.preco))+'</td>'
     +'<td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+fmt(it.preco)+'</td><td></td></tr>').join('');
    if(canEdit())linhasItens+='<tr class="sub-row" style="background:var(--surface)"><td></td><td colspan="7" style="padding:6px 14px"><a href="#" onclick="event.preventDefault();event.stopPropagation();abrirDetalheOrc(\''+o.id+'\');abrirAdicionarItem();" style="font-size:var(--t-rotulo,12px);color:var(--accent);font-weight:600;text-decoration:none">+ Novo Item</a></td></tr>';
   }
@@ -8728,6 +8740,7 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
   const cheioIt=it.precoCheio!=null?Number(it.precoCheio):Number(it.preco);
   if(it.precoManual&&it.precoSugerido){const desvioPct=(cheioIt-it.precoSugerido)/it.precoSugerido*100;
    precoCell+='<div style="font-size:var(--t-micro,10px);margin-top:2px" title="Sugerido: '+fmt(it.precoSugerido)+'"><span class="badge '+(desvioPct<0?'badge-danger':desvioPct>0?'badge-info':'badge-muted')+'" style="font-size:var(--t-micro,10px)">✏️ manual '+(desvioPct>=0?'+':'')+fmtN(desvioPct,1)+'%</span></div>';}
+  if(textoCadaPeca(it))precoCell+='<div style="font-size:var(--t-micro,10px);color:var(--text-muted);margin-top:2px;font-weight:400">'+esc(textoCadaPeca(it)).replace(/R\$\s/g,()=>'R$&nbsp;')+'</div>';
   if(Number(it.descPct)>0)precoCell+='<div style="font-size:var(--t-micro,10px);margin-top:2px"'+(it.precoCheio!=null?' title="Sem desconto: '+fmt(it.precoCheio)+'"':'')+'><span class="badge badge-muted" style="font-size:var(--t-micro,10px);white-space:nowrap">desconto '+fmtPctD(it.descPct)+'%</span></div>';
   return '<tr'+(it.naoAprovado?' class="it-nao-aprov"':'')+'><td>'+(tipoL[it.tipo]||it.tipo||'—')+'</td><td><strong>'+esc(it.desc)+'</strong>'+etiqueta(it)+'</td><td class="mono">'+(it.qty||1)+'</td><td class="mono">'+precoCell+'</td><td class="mono" style="color:var(--success)">'+fmt(it.lucro||0)+'</td><td>'+(canEdit()&&it.id!=='legacy'?'<div class="row-actions" style="opacity:1"><button class="btn btn-ghost btn-sm" onclick="editarItemOrc(\''+it.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="excluirItemOrc(\''+it.id+'\')">🗑️</button></div>':'')+'</td></tr>';}).join('')||emptyRow(6,'Nenhum item ainda — clique em "+ Adicionar Item"');
  atualizarResumoComissaoOrc(o);$('orcd-custo').textContent=fmt(o.custo);$('orcd-preco').textContent=fmt(o.preco);$('orcd-lucro').textContent=fmt(o.lucro);
@@ -8942,7 +8955,7 @@ function voltarDeItem(){if(ITEM_PARA_PEDIDO)return voltarAoPedido(null);
 function selecionarTipoOrc(tipo){if(tipo==='catalogo'){resetOrcCatalogo();orcShow('catalogo');return;}
  resetOrcForm(tipo);orcShow('form');}
 function resetOrcForm(tipo){const cf=DB.config.cf;
- PRECO_MANUAL=false;MARGEM_SUGERIDA=null;$('preco-manual-hint').style.display='none';
+ PRECO_MANUAL=false;MARGEM_SUGERIDA=null;PRECOS_PECAS=null;QTD_BASE=1;$('preco-manual-hint').style.display='none';
  aplicarHorasCf(null,null);$('orc-frete').value=FRETE_PADRAO;
  atualizarDatalistMateriais();
  $('orc-id').value='';$('orc-tipo').value=tipo;$('orc-desc').value='';$('orc-qty').value=1;$('orc-obs').value='';
@@ -9151,7 +9164,8 @@ function computeOrc(){const cfg=DB.config.cf;const cfT=['aluguel','iptu','agua',
  let preco,impostoVal,lucro;
  let comissaoVal,maquinaVal,margemImplicita=null;
  if(PRECO_MANUAL){
-  preco=parseFloat($('res-preco-input').value)||0;
+  /* com preço por peça, o preço da conta é a média das peças (o total sai da soma, mais abaixo) */
+  {const pc=pecasValidas();preco=pc?pc.reduce((s,v)=>s+Math.round(v*100),0)/100/pc.length:parseFloat($('res-preco-input').value)||0;}
   impostoVal=preco*imp/100;comissaoVal=preco*com/100;maquinaVal=preco*maq/100;
   lucro=preco-custoBase-impostoVal-comissaoVal-maquinaVal;
   margemImplicita=preco>0?lucro/preco*100:null;
@@ -9170,7 +9184,17 @@ function computeOrc(){const cfg=DB.config.cf;const cfT=['aluguel','iptu','agua',
   precoFinal=finalC/100;descontoVal=(cheioC-finalC)/100;
   impostoVal=precoFinal*imp/100;comissaoVal=precoFinal*com/100;maquinaVal=precoFinal*maq/100;
   lucro=precoFinal-custoBase-impostoVal-comissaoVal-maquinaVal;}
- return{frete,cfRat,cfHora,horasCf,horasMdo:horasTotal,mdo,mdoLinhas,mat,materiais,serv,servicos,custo,custoBase,precoAuto,impostoVal,comissaoPct:com,comissaoNome,comissaoVal,maquinaPct:maq,maquinaVal,preco,lucro,margemImplicita,descPct,descontoVal,precoFinal,descFora:dDig<0||dDig>100};}
+ /* os totais do item (preço vezes a quantidade). Com preço por peça, saem da soma das peças, em centavos, e o
+    desconto vale peça a peça; o preço e o lucro "por unidade" viram a média */
+ const qtdT=FICHA_PROD_ID?1:qtdItemOrc(),pc=PRECO_MANUAL?pecasValidas():null;
+ let totalCheio=Math.round(Math.round(preco*100)*qtdT)/100,totalFinal=Math.round(Math.round(precoFinal*100)*qtdT)/100,pecasFinais=null;
+ if(pc){const fin=pc.map(v=>{const c=Math.round(v*100);return descPct?Math.round(c*(100-descPct)/100):c;});
+  totalCheio=pc.reduce((s,v)=>s+Math.round(v*100),0)/100;totalFinal=fin.reduce((s,c)=>s+c,0)/100;
+  if(pc.some(v=>Math.round(v*100)!==Math.round(pc[0]*100)))pecasFinais=fin.map(c=>c/100);
+  if(descPct){precoFinal=totalFinal/qtdT;descontoVal=(totalCheio-totalFinal)/qtdT;
+   impostoVal=precoFinal*imp/100;comissaoVal=precoFinal*com/100;maquinaVal=precoFinal*maq/100;
+   lucro=precoFinal-custoBase-impostoVal-comissaoVal-maquinaVal;}}
+ return{totalCheio,totalFinal,pecas:pc&&pecasFinais?pc.slice():null,pecasFinais,frete,cfRat,cfHora,horasCf,horasMdo:horasTotal,mdo,mdoLinhas,mat,materiais,serv,servicos,custo,custoBase,precoAuto,impostoVal,comissaoPct:com,comissaoNome,comissaoVal,maquinaPct:maq,maquinaVal,preco,lucro,margemImplicita,descPct,descontoVal,precoFinal,descFora:dDig<0||dDig>100};}
 /* Item salvo antes deste campo existir não tem horas gravadas: naqueles, o rateio
    vinha da soma da mão de obra. Para o preço não mudar sozinho ao reabrir, o campo
    nasce com aquela soma — dali em diante é um número como outro qualquer. */
@@ -9182,9 +9206,66 @@ function aplicarHorasCf(horas,linhasMdo){
 /* preço e margem andam juntos: digitar o preço recalcula a margem; digitar a margem recalcula o preço.
    MARGEM_SUGERIDA guarda a margem de antes do ajuste, para "recalcular automático" e para o preço sugerido. */
 let PRECO_MANUAL=false,MARGEM_SUGERIDA=null;
-function onPrecoManual(){if(!PRECO_MANUAL)MARGEM_SUGERIDA=num('orc-markup');PRECO_MANUAL=true;$('preco-manual-hint').style.display='block';calcOrc();}
-function resetPrecoManual(){PRECO_MANUAL=false;$('preco-manual-hint').style.display='none';if(MARGEM_SUGERIDA!==null)$('orc-markup').value=MARGEM_SUGERIDA;MARGEM_SUGERIDA=null;calcOrc();}
-function onMargemEditada(){PRECO_MANUAL=false;MARGEM_SUGERIDA=null;$('preco-manual-hint').style.display='none';calcOrc();}
+/* digitar o "Preço por unidade" iguala as peças de novo */
+function onPrecoManual(){if(!PRECO_MANUAL)MARGEM_SUGERIDA=num('orc-markup');PRECO_MANUAL=true;PRECOS_PECAS=null;$('preco-manual-hint').style.display='block';calcOrc();}
+function resetPrecoManual(){PRECO_MANUAL=false;PRECOS_PECAS=null;$('preco-manual-hint').style.display='none';if(MARGEM_SUGERIDA!==null)$('orc-markup').value=MARGEM_SUGERIDA;MARGEM_SUGERIDA=null;calcOrc();}
+function onMargemEditada(){PRECO_MANUAL=false;PRECOS_PECAS=null;MARGEM_SUGERIDA=null;$('preco-manual-hint').style.display='none';calcOrc();}
+/* ---- PREÇO DE CADA PEÇA (desde 01/12/2026) ----
+   Com 2 a 10 peças, o Resumo da ficha mostra o preço de cada uma (Peça 1, Peça 2...), e dá para pôr um preço
+   diferente em cada (a segunda sai mais barata, por exemplo). PRECOS_PECAS guarda o preço cheio de cada peça;
+   null = todas iguais ao "Preço por unidade". Mexer numa peça liga o preço à mão. Fica de fora a ficha de preço do
+   portfólio e o item que vai para o pedido (o pedido guarda um preço só por linha).
+   Ao mudar a quantidade (quantidadeMudou), o ERP pergunta se mantém o total do item, dividido entre as peças, ou
+   multiplica: materiais e horas da ficha valem por peça, então multiplicar é o que segue o custo. */
+let PRECOS_PECAS=null,QTD_BASE=1;
+const PECAS_MAX=10;
+function pecasEditaveis(q){q=q==null?qtdItemOrc():q;return !FICHA_PROD_ID&&!ITEM_PARA_PEDIDO&&Number.isInteger(q)&&q>1&&q<=PECAS_MAX;}
+function pecasValidas(){return PRECO_MANUAL&&Array.isArray(PRECOS_PECAS)&&PRECOS_PECAS.length===qtdItemOrc()&&pecasEditaveis()?PRECOS_PECAS:null;}
+function onPecaEditada(i,el){const qty=qtdItemOrc();
+ if(!pecasValidas()){const u=Math.round(computeOrc().preco*100)/100;PRECOS_PECAS=Array(qty).fill(u);}
+ if(!PRECO_MANUAL){MARGEM_SUGERIDA=num('orc-markup');PRECO_MANUAL=true;$('preco-manual-hint').style.display='block';}
+ PRECOS_PECAS[i]=Math.max(0,parseFloat(el.value)||0);calcOrc();}
+/* as linhas das peças no Resumo; a que está sendo digitada não é reescrita */
+function pintarPecasOrc(t){const box=$('res-pecas');if(!box)return;const qty=qtdItemOrc();
+ if(!pecasEditaveis()){box.hidden=true;box.innerHTML='';return;}
+ box.hidden=false;
+ if(box.querySelectorAll('input').length!==qty)
+  box.innerHTML='<div class="res-pecas-tit">Preço de cada peça</div>'+Array.from({length:qty},(_,i)=>'<div class="res-peca"><label for="res-peca-'+i+'">Peça '+(i+1)+'</label><span class="res-peca-val">R$<input type="number" id="res-peca-'+i+'" step="0.01" min="0" inputmode="decimal" oninput="onPecaEditada('+i+',this)"></span></div>').join('');
+ const vals=t.pecas||Array(qty).fill(Math.round(t.preco*100)/100);
+ box.querySelectorAll('input').forEach((el,i)=>{if(document.activeElement!==el)el.value=Number(vals[i]||0).toFixed(2);});}
+/* reabrir o item: as peças voltam como foram gravadas */
+function carregarPecasDoItem(it){const q=Number(it.qty)||1;QTD_BASE=q;
+ PRECOS_PECAS=it.precoManual&&Array.isArray(it.precosPecas)&&it.precosPecas.length===q?it.precosPecas.map(Number):null;}
+/* a quantidade mudou (ao sair do campo): manter o total do item ou multiplicar? */
+async function quantidadeMudou(){const q1=qtdItemOrc(),q0=QTD_BASE||1;QTD_BASE=q1;
+ if(q1===q0||FICHA_PROD_ID)return;
+ const pcAntes=PRECO_MANUAL&&Array.isArray(PRECOS_PECAS)&&PRECOS_PECAS.length===q0?PRECOS_PECAS.slice():null;
+ PRECOS_PECAS=null;
+ const totalC=pcAntes?pcAntes.reduce((s,v)=>s+Math.round(v*100),0):Math.round(Math.round(computeOrc().preco*100)*q0);
+ if(!(totalC>0)){calcOrc();return;}
+ const unitAntesC=Math.round(totalC/q0),novaC=Math.round(totalC/q1);
+ /* dividido em até 10 peças, o total fica exato (o centavo que sobra vai para as primeiras peças) */
+ const exato=q1===1||pecasEditaveis(q1)||totalC%q1===0,totalManterC=exato?totalC:Math.round(novaC*q1);
+ const fq=n=>fmtN(n,n%1?2:0);
+ const cada=(totalC%q1===0?'':'cerca de ')+fmt(novaC/100)+(q1===1?'':' cada peça');
+ const manter=await perguntar('A quantidade mudou de '+fq(q0)+' para '+fq(q1)+'. Manter o total do item?\n\n'
+  +'Manter: '+fmt(totalManterC/100)+' no total, '+cada+'.\n'
+  +'Multiplicar: '+fmt(unitAntesC/100)+' cada peça, '+fmt(Math.round(unitAntesC*q1)/100)+' no total (materiais e horas da ficha valem por peça).',
+  {sim:'Manter '+fmt(totalManterC/100),nao:'Multiplicar',perigo:false});
+ if(manter){if(!PRECO_MANUAL){MARGEM_SUGERIDA=num('orc-markup');PRECO_MANUAL=true;$('preco-manual-hint').style.display='block';}
+  if(totalC%q1!==0&&pecasEditaveis(q1)){const base=Math.floor(totalC/q1),resto=totalC-base*q1;
+   PRECOS_PECAS=Array.from({length:q1},(_,i)=>(base+(i<resto?1:0))/100);}
+  $('res-preco-input').value=(novaC/100).toFixed(2);}
+ else if(pcAntes)$('res-preco-input').value=(unitAntesC/100).toFixed(2);
+ calcOrc();}
+/* o preço de cada peça gravado no item, já com o desconto (null quando são todas iguais) */
+function precosPecasFinais(it){const q=Number(it.qty)||1,p=it.precosPecas;
+ if(!Array.isArray(p)||p.length!==q||q<2)return null;
+ const d=Number(it.descPct)>0&&Number(it.descPct)<=100?Number(it.descPct):0;
+ return p.map(v=>{const c=Math.round(Number(v)*100);return (d?Math.round(c*(100-d)/100):c)/100;});}
+/* "R$ 2.000,00 + R$ 1.450,00" (até 3 peças) ou "de R$ x a R$ y por peça"; '' quando são todas iguais */
+function textoCadaPeca(it){const f=precosPecasFinais(it);if(!f)return '';
+ return f.length<=3?f.map(fmt).join(' + '):'de '+fmt(Math.min(...f))+' a '+fmt(Math.max(...f))+' por peça';}
 /* quem já recebeu comissão antes vira sugestão, para não escrever o nome
    de dez jeitos diferentes e depois não conseguir somar por pessoa */
 function atualizarResumoComissaoOrc(o){const linha=$('orcd-comissao-linha');if(!linha)return;
@@ -9242,7 +9323,8 @@ function calcOrc(){const t=computeOrc();
  const lf=$('res-frete-linha');
  if(lf){lf.style.display=t.frete>0?'flex':'none';$('res-frete').textContent=fmt(t.frete);}
  if(!PRECO_MANUAL)$('res-preco-input').value=t.preco.toFixed(2);
- else if(t.margemImplicita!==null)$('orc-markup').value=Math.round(t.margemImplicita*100)/100;
+ else if(t.pecas&&document.activeElement!==$('res-preco-input'))$('res-preco-input').value=t.preco.toFixed(2);
+ if(PRECO_MANUAL&&t.margemImplicita!==null)$('orc-markup').value=Math.round(t.margemImplicita*100)/100;
  $('lucro-negativo-hint').style.display=t.lucro<0?'block':'none';
  $('res-lucro').style.color=t.lucro<0?'var(--danger)':'#6fcf97';
  $('res-imposto').textContent=fmt(t.impostoVal);$('res-lucro').textContent=fmt(t.lucro);
@@ -9259,9 +9341,10 @@ function calcOrc(){const t=computeOrc();
    ef.textContent=t.lucro<0?'Com este desconto o item dá prejuízo ('+lv+pu+')':'Com o desconto, o lucro fica em '+fmtN(m,1)+'% do preço ('+lv+pu+')';
    ef.style.color=t.lucro<0?'var(--danger)':'var(--text-muted)';}}
  const qty=qtdItemOrc();$('res-qty-bloco').style.display=qty>1?'flex':'none';
- $('res-preco-lbl').textContent=qty>1?'Preço por unidade':'Preço Final';$('res-lucro-lbl').textContent=qty>1?'Lucro por unidade':'Lucro estimado';
- if(qty>1){const unit=Math.round(t.precoFinal*100)/100;$('res-qty-lbl').textContent=fmtN(qty,qty%1?2:0)+' × '+fmt(unit);
-  $('res-qty-total').textContent=fmt(unit*qty);$('res-qty-lucro').textContent=fmt(t.lucro*qty);$('res-qty-lucro').style.color=t.lucro<0?'var(--danger)':'#6fcf97';}
+ $('res-preco-lbl').textContent=qty>1?(t.pecas?'Média por unidade':'Preço por unidade'):'Preço Final';$('res-lucro-lbl').textContent=qty>1?'Lucro por unidade':'Lucro estimado';
+ pintarPecasOrc(t);
+ if(qty>1){const unit=Math.round(t.precoFinal*100)/100;$('res-qty-lbl').textContent=t.pecasFinais?t.pecasFinais.map(fmt).join(' + '):fmtN(qty,qty%1?2:0)+' × '+fmt(unit);
+  $('res-qty-total').textContent=fmt(t.totalFinal);$('res-qty-lucro').textContent=fmt(t.lucro*qty);$('res-qty-lucro').style.color=t.lucro<0?'var(--danger)':'#6fcf97';}
  const lm=$('res-maquina-linha');
  if(lm){lm.style.display=t.maquinaPct>0?'flex':'none';
   $('res-maquina').textContent=fmt(t.maquinaVal);
@@ -9299,8 +9382,9 @@ async function salvarItemOrc(){if(!guard())return;const desc=$('orc-desc').value
  const tipo=$('orc-tipo').value;const t=computeOrc();
  if(tipo==='novo_produto'&&!await cadastrarProdutoDoItem(desc,t))return;
  const cfgAtual=DB.config.cf;const qty=qtdItemOrc();
- const item={id:ORC_ITEM_EDITANDO||uid(),tipo:ORC_ITEM_PROD_ID?'catalogo':tipo,prodId:ORC_ITEM_PROD_ID||null,desc,obs:$('orc-obs').value.trim(),materiais:t.materiais,servicos:t.servicos,cf:{aluguel:cfgAtual.aluguel,iptu:cfgAtual.iptu,agua:cfgAtual.agua,energia:cfgAtual.energia,contador:cfgAtual.contador,outros:cfgAtual.outros,hmes:cfgAtual.hmes,extras:DB.config.custosFixosExtras||[]},mdo:t.mdoLinhas,imposto:num('orc-imposto'),maquina:t.maquinaPct,maquinaVal:t.maquinaVal*qty,comissao:t.comissaoPct,comissaoNome:t.comissaoNome,comissaoVal:t.comissaoVal*qty,markup:num('orc-markup'),cfHoras:t.horasCf,frete:t.frete,margemSugerida:PRECO_MANUAL?MARGEM_SUGERIDA:null,precoManual:PRECO_MANUAL,precoSugerido:t.precoAuto*qty,qty,custo:t.custo*qty,preco:Math.round(Math.round(t.precoFinal*100)*qty)/100,lucro:t.lucro*qty,
-  descPct:t.descPct,precoCheio:Math.round(Math.round(t.preco*100)*qty)/100};
+ const item={id:ORC_ITEM_EDITANDO||uid(),tipo:ORC_ITEM_PROD_ID?'catalogo':tipo,prodId:ORC_ITEM_PROD_ID||null,desc,obs:$('orc-obs').value.trim(),materiais:t.materiais,servicos:t.servicos,cf:{aluguel:cfgAtual.aluguel,iptu:cfgAtual.iptu,agua:cfgAtual.agua,energia:cfgAtual.energia,contador:cfgAtual.contador,outros:cfgAtual.outros,hmes:cfgAtual.hmes,extras:DB.config.custosFixosExtras||[]},mdo:t.mdoLinhas,imposto:num('orc-imposto'),maquina:t.maquinaPct,maquinaVal:t.maquinaVal*qty,comissao:t.comissaoPct,comissaoNome:t.comissaoNome,comissaoVal:t.comissaoVal*qty,markup:num('orc-markup'),cfHoras:t.horasCf,frete:t.frete,margemSugerida:PRECO_MANUAL?MARGEM_SUGERIDA:null,precoManual:PRECO_MANUAL,precoSugerido:t.precoAuto*qty,qty,custo:t.custo*qty,preco:t.totalFinal,lucro:t.lucro*qty,
+  descPct:t.descPct,precoCheio:t.totalCheio};
+ if(t.pecas)item.precosPecas=t.pecas;
  if(!o.itens)o.itens=[];
  const idx=o.itens.findIndex(x=>x.id===item.id);
  if(idx>=0?o.itens[idx].naoAprovado:orcAprovado(o))item.naoAprovado=true;
@@ -9320,7 +9404,7 @@ function editarItemOrc(itemId){if(!guard())return;const o=DB.orcamentos.find(x=>
   preencherFormComFicha(it);
   $('orc-desc').value=it.desc;$('orc-qty').value=it.qty||1;$('orc-obs').value=it.obs||'';
   prepararTelaFicha('Editar Item — '+it.desc,'Item do portfólio com ficha de preço. O que você mudar aqui vale só para este orçamento.','💾 Salvar Item');
-  aplicarPrecoManualDaFicha(it,it.qty||1);
+  aplicarPrecoManualDaFicha(it,it.qty||1);carregarPecasDoItem(it);
   calcOrc();ORC_ITEM_EDITANDO=itemId;ORC_VOLTAR='detalhe';orcShow('form');return;}
  if(it.tipo==='catalogo'){resetOrcCatalogo();
   $('orc-cat-id').value=it.id;fillSel('orc-cat-prod',DB.produtos.filter(p=>(p.tipo||'Portfólio')==='Portfólio'&&Number(p.preco)>0),p=>p.nome,it.prodId,'— Selecionar produto final —');
@@ -9344,6 +9428,7 @@ function editarItemOrc(itemId){if(!guard())return;const o=DB.orcamentos.find(x=>
  $('orc-form-title').textContent='Editar Item';
  if(it.precoManual){PRECO_MANUAL=true;MARGEM_SUGERIDA=it.margemSugerida!=null?Number(it.margemSugerida):Number(it.markup);
   $('res-preco-input').value=(Number(it.precoCheio!=null?it.precoCheio:it.preco)/(it.qty||1)).toFixed(2);$('preco-manual-hint').style.display='block';}
+ carregarPecasDoItem(it);
  calcOrc();
  ORC_ITEM_EDITANDO=itemId;ORC_VOLTAR='detalhe';orcShow('form');}
 /* ---- FICHA DE PREÇO DO PORTFÓLIO ----
@@ -12455,7 +12540,7 @@ function montarPdfOrcamento(o,itens,refs){
   const qty=it.qty||1,nome=String(it.desc||'').replace(/\s×\d+$/,'');
   serif('normal',12.5);const nomeL=doc.splitTextToSize(nome,wPeca);
   sans('normal',8.8);const det=textoPdf(it.obs),detL=det?doc.splitTextToSize(det,wPeca):[];
-  const cada=qty>1?fmt(it.preco/qty)+' cada':'';
+  const cada=qty>1?(textoCadaPeca(it)||fmt(it.preco/qty)+' cada'):'';
   const alt=8.6+(nomeL.length-1)*LH_N+(detL.length?4.6+(detL.length-1)*LH_D:(cada?4.4:0))+5.4;
   /* a peça inteira vai para a página seguinte se não couber; só uma descrição maior que uma página se divide */
   if(y+alt>LIMITE&&alt<=LIMITE-30)y=cabLista(novaPagina()+2);
@@ -20095,7 +20180,9 @@ abaixo é o resumo em português.
      horas da ficha valem por unidade). Todo item da ficha grava descPct
      (0 sem desconto) e precoCheio (o preço sem desconto, já vezes a
      qty); com desconto, preco é o preço com desconto, e a ficha reabre
-     com os dois. O item de catálogo sem ficha grava só descPct;
+     com os dois. Com preço diferente por peça, grava também precosPecas
+     (o preço cheio de cada peça; preco e precoCheio são as somas). O
+     item de catálogo sem ficha grava só descPct;
    - anexos: [{path, nome, url}] dos arquivos de referência;
    - links: links de referência, [{url, nome}] (só http e https);
    - lixeira: itens excluídos, [{item, pos, em, por}], que voltam ao
@@ -21186,6 +21273,15 @@ lucro, comissaoVal, maquinaVal e precoSugerido já multiplicados pela
 quantidade (o preço é arredondado em centavos por unidade antes de
 multiplicar). O item também guarda uma cópia dos custos fixos do dia
 (cf, com os extras e as horas/mês), que o PDF de detalhamento lê.
+Ao mudar a quantidade (ao sair do campo), o ERP pergunta se mantém o
+total do item, dividido entre as peças, ou multiplica.
+
+Preço de cada peça: com 2 a 10 peças, o Resumo mostra uma linha por
+peça, e cada uma aceita um preço (liga o preço à mão). O preço da conta
+vira a média, e os totais saem da soma das peças, em centavos, com o
+desconto aplicado peça a peça. O item grava precosPecas só quando os
+preços são diferentes; a proposta em PDF e a lista mostram "R$ x + R$ y".
+O pedido gerado recebe uma linha com o preço médio.
 
 Desconto (%): campo opcional no quadro Impostos, Comissão & Markup. O
 Preço Final continua cheio (segue a margem); abaixo aparecem o desconto
@@ -21986,13 +22082,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.3';
+const APP_VERSAO='2026-12-01.4';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=410;
+const APP_ATUALIZACAO=411;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

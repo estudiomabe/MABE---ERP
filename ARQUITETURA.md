@@ -486,7 +486,9 @@ abaixo é o resumo em português.
      horas da ficha valem por unidade). Todo item da ficha grava descPct
      (0 sem desconto) e precoCheio (o preço sem desconto, já vezes a
      qty); com desconto, preco é o preço com desconto, e a ficha reabre
-     com os dois. O item de catálogo sem ficha grava só descPct;
+     com os dois. Com preço diferente por peça, grava também precosPecas
+     (o preço cheio de cada peça; preco e precoCheio são as somas). O
+     item de catálogo sem ficha grava só descPct;
    - anexos: [{path, nome, url}] dos arquivos de referência;
    - links: links de referência, [{url, nome}] (só http e https);
    - lixeira: itens excluídos, [{item, pos, em, por}], que voltam ao
@@ -1577,6 +1579,15 @@ lucro, comissaoVal, maquinaVal e precoSugerido já multiplicados pela
 quantidade (o preço é arredondado em centavos por unidade antes de
 multiplicar). O item também guarda uma cópia dos custos fixos do dia
 (cf, com os extras e as horas/mês), que o PDF de detalhamento lê.
+Ao mudar a quantidade (ao sair do campo), o ERP pergunta se mantém o
+total do item, dividido entre as peças, ou multiplica.
+
+Preço de cada peça: com 2 a 10 peças, o Resumo mostra uma linha por
+peça, e cada uma aceita um preço (liga o preço à mão). O preço da conta
+vira a média, e os totais saem da soma das peças, em centavos, com o
+desconto aplicado peça a peça. O item grava precosPecas só quando os
+preços são diferentes; a proposta em PDF e a lista mostram "R$ x + R$ y".
+O pedido gerado recebe uma linha com o preço médio.
 
 Desconto (%): campo opcional no quadro Impostos, Comissão & Markup. O
 Preço Final continua cheio (segue a margem); abaixo aparecem o desconto
