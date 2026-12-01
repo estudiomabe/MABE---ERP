@@ -1909,6 +1909,33 @@ body.sem-valores .ch-i-val { display:none; }
 .ofx-formato b { color:var(--text); }
 .ofx-formato .ofx-fmt-tag { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--text);border:1px solid var(--border); }
 .ofx-formato .ofx-fmt-nota { flex-basis:100%;font-size:var(--t-rotulo,12px);line-height:1.45; }
+/* Financeiro: o quadro "Lançamentos futuros" (fechado até tocar na setinha) */
+.fin-futuros { margin-bottom:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden; }
+.fin-futuros[hidden] { display:none; }
+.fin-fut-topo { width:100%;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;background:none;border:none;cursor:pointer;
+  font:inherit;color:var(--text);text-align:left; }
+.fin-fut-topo:hover { background:var(--surface2); }
+.fin-fut-tit { font-size:var(--t-campo,15px);font-weight:700; }
+.fin-fut-n { font-size:var(--t-rotulo,12px);font-weight:700;color:var(--text-muted);background:var(--surface2);border-radius:999px;padding:2px 9px; }
+.fin-fut-soma { margin-left:auto;font-size:var(--t-rotulo,12px);color:var(--text-muted);text-align:right; }
+.fin-fut-soma b { font-family:var(--mono);font-weight:700; }
+.fin-fut-soma .ent { color:var(--success); } .fin-fut-soma .sai { color:var(--danger); }
+.fin-fut-seta { flex-shrink:0;width:20px;height:20px;color:var(--text-muted);transition:transform 0.15s; }
+.fin-fut-topo[aria-expanded="true"] .fin-fut-seta { transform:rotate(180deg); }
+.fin-fut-corpo { border-top:1px solid var(--border); }
+.fin-fut-corpo .table-wrapper { border:none;border-radius:0;margin:0; }
+#fin-futuros-cards { display:none; }
+body.sem-valores .fin-fut-soma { display:none; }
+#tb-fin-futuros .fin-comp-btn.vazio { opacity:0;transition:opacity 0.15s; }
+#tb-fin-futuros tr:hover .fin-comp-btn.vazio, #tb-fin-futuros .fin-comp-btn.vazio:focus-visible { opacity:1; }
+@media (hover:none) { #tb-fin-futuros .fin-comp-btn.vazio { opacity:1; } }
+@media (max-width:860px){
+  .fin-fut-tabela { display:none; }
+  #fin-futuros-cards { display:block;padding:0 10px 6px; }
+  .fin-fut-topo { flex-wrap:wrap;row-gap:2px;padding:10px 14px; }
+  .fin-fut-soma { order:4;flex-basis:100%;text-align:left;margin-left:0; }
+  .fin-fut-seta { margin-left:auto; }
+}
 /* orçamento aberto: o quadro das observações gerais, entre o cabeçalho e os itens */
 .orcd-obs-card { margin-top:14px; }
 .orcd-obs-topo { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px; }
@@ -2216,7 +2243,7 @@ body.sem-valores .ch-i-val { display:none; }
         <div class="stat-box num-atalho" role="button" tabindex="0" title="Ver só os lançamentos pendentes" onclick="atalhoPendencias()"><div class="stat-value" id="fin-pend">0</div><div class="stat-label">Pendências</div></div>
       </div>
       <div id="fin-lista-view">
-      <div class="period-bar"><div class="fin-busca"><svg class="fin-busca-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="text" class="form-control" id="fin-busca" placeholder="Buscar: descrição, valor, cliente, pedido…" autocomplete="off" enterkeyhint="search" aria-label="Buscar no Financeiro" oninput="buscarNoFin()" onkeydown="if(event.key==='Escape'){event.preventDefault();limparBuscaFin();}"><button type="button" class="fin-busca-x" id="fin-busca-x" aria-label="Limpar a busca" title="Limpar" onclick="limparBuscaFin()" style="display:none">✕</button></div><select class="form-control" id="fin-tipo-filter" style="width:auto;min-width:140px" onchange="renderFinanceiro()"><option value="">Entradas e saídas</option><option>Entrada</option><option>Saída</option></select><select class="form-control" id="fin-status-filter" style="width:auto;min-width:150px" onchange="renderFinanceiro()"><option value="">Todos os status</option><option>Pago</option><option>Pendente</option><option>Cancelado</option></select><div style="display:flex;flex-direction:column;gap:3px"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('fin-ofx-input').click()" title="Aceita o extrato em OFX, CSV ou PDF">📥 Importar Extrato (OFX, CSV, PDF)</button><span id="ofx-ultima-atualizacao" style="font-size:var(--t-mini,11px);color:var(--text-muted)"></span></div><input type="file" id="fin-ofx-input" accept=".ofx,.qfx,.csv,.txt,.pdf,text/csv,application/pdf" style="display:none" onchange="importarExtratoOfx(event)"><span id="fin-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span></div><div id="financeiro-cards"></div><div class="table-wrapper" id="financeiro-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Lançamentos</div></div><table><thead><tr><th>Data</th><th>Descrição</th><th>Pedido</th><th>Centro de Custo</th><th class="fin-obs">Observações</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-financeiro"></tbody><tfoot id="tf-financeiro" class="fin-medida" aria-hidden="true"></tfoot></table></div><div class="fin-ver-mais" id="fin-ver-mais" hidden><button type="button" class="btn btn-ghost btn-sm" id="fin-ver-mais-btn" onclick="verMaisFin()">Ver mais</button><span class="fin-ver-mais-n" id="fin-ver-mais-n"></span></div>
+      <div class="period-bar"><div class="fin-busca"><svg class="fin-busca-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="text" class="form-control" id="fin-busca" placeholder="Buscar: descrição, valor, cliente, pedido…" autocomplete="off" enterkeyhint="search" aria-label="Buscar no Financeiro" oninput="buscarNoFin()" onkeydown="if(event.key==='Escape'){event.preventDefault();limparBuscaFin();}"><button type="button" class="fin-busca-x" id="fin-busca-x" aria-label="Limpar a busca" title="Limpar" onclick="limparBuscaFin()" style="display:none">✕</button></div><select class="form-control" id="fin-tipo-filter" style="width:auto;min-width:140px" onchange="renderFinanceiro()"><option value="">Entradas e saídas</option><option>Entrada</option><option>Saída</option></select><select class="form-control" id="fin-status-filter" style="width:auto;min-width:150px" onchange="renderFinanceiro()"><option value="">Todos os status</option><option>Pago</option><option>Pendente</option><option>Cancelado</option></select><div style="display:flex;flex-direction:column;gap:3px"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('fin-ofx-input').click()" title="Aceita o extrato em OFX, CSV ou PDF">📥 Importar Extrato (OFX, CSV, PDF)</button><span id="ofx-ultima-atualizacao" style="font-size:var(--t-mini,11px);color:var(--text-muted)"></span></div><input type="file" id="fin-ofx-input" accept=".ofx,.qfx,.csv,.txt,.pdf,text/csv,application/pdf" style="display:none" onchange="importarExtratoOfx(event)"><span id="fin-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span></div><div class="fin-futuros" id="fin-futuros" hidden><button type="button" class="fin-fut-topo" id="fin-fut-topo" aria-expanded="false" aria-controls="fin-fut-corpo" onclick="alternarFuturosFin()"><span class="fin-fut-tit">Lançamentos futuros</span><span class="fin-fut-n" id="fin-fut-n"></span><span class="fin-fut-soma" id="fin-fut-soma"></span><svg class="fin-fut-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="fin-fut-corpo" id="fin-fut-corpo" hidden><div class="table-wrapper fin-fut-tabela"><table><thead><tr><th>Data</th><th>Descrição</th><th>Pedido</th><th>Centro de Custo</th><th class="fin-obs">Observações</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-fin-futuros"></tbody></table></div><div id="fin-futuros-cards"></div></div></div><div id="financeiro-cards"></div><div class="table-wrapper" id="financeiro-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Lançamentos</div></div><table><thead><tr><th>Data</th><th>Descrição</th><th>Pedido</th><th>Centro de Custo</th><th class="fin-obs">Observações</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-financeiro"></tbody><tfoot id="tf-financeiro" class="fin-medida" aria-hidden="true"></tfoot></table></div><div class="fin-ver-mais" id="fin-ver-mais" hidden><button type="button" class="btn btn-ghost btn-sm" id="fin-ver-mais-btn" onclick="verMaisFin()">Ver mais</button><span class="fin-ver-mais-n" id="fin-ver-mais-n"></span></div>
       </div>
       <div id="fin-conferir-view" style="display:none">
         <div class="cb-intro">O extrato do banco é a referência. Quando um lançamento seu (do pedido, à mão ou da compra) é o mesmo dinheiro de uma linha do banco, <strong>Mesclar</strong> deixa só a linha do banco: ela fica com a data e o valor do banco e recebe o seu nome, o pedido, o centro de custo e a observação. O seu sai das listas e das contas. Nada é mesclado sozinho, e <strong>Separar</strong> desfaz.</div>
@@ -4218,7 +4245,7 @@ function navigate(sec){
  if(!mesmaAba&&CUR){const c=$('content');if(c&&(!(CUR in VISTA)||VISTA[CUR]==='lista'))POS_SEC[CUR]=c.scrollTop;}
  CUR=sec;ITEM_PARA_PEDIDO=null;FICHA_PROD_ID='';ORC_ITEM_PROD_ID='';
  /* abrir o Financeiro vindo de outra tela começa de novo pelos 100 primeiros da lista (ver desenharListaFin) */
- if(sec==='financeiro'&&!mesmaAba)FIN_MOSTRAR=FIN_PASSO;
+ if(sec==='financeiro'&&!mesmaAba){FIN_MOSTRAR=FIN_PASSO;FIN_FUT_ABERTO=false;}
  try{localStorage.setItem(LASTSEC_KEY,sec);}catch(e){}
  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
  const el=$('section-'+sec); if(el)el.classList.add('active');
@@ -4666,7 +4693,8 @@ function pintarPeriodoFin(){const barra=$('fin-per-bar');if(!barra)return;
 /* a lista vazia, na tabela e nos cartões (os dois como em Pedidos). O período só leva a culpa quando ele mesmo não
    tem lançamento: aí a frase dele vem antes até da do filtro por coluna (limpar o filtro não traria nada). Senão,
    a do filtro por coluna (fcMsgVazia) e, sem filtro por coluna, vazioPeriodoFin */
-function msgVaziaFin(){return PER_FIN.modo!=='tudo'&&!(FIN_PER_LISTA||[]).length?vazioPeriodoFin():fcMsgVazia('fin',vazioPeriodoFin());}
+function msgVaziaFin(){if(FIN_FUT_N>0)return 'Nenhum lançamento até hoje aqui. '+(FIN_FUT_N===1?'O de data futura está':'Os '+FIN_FUT_N+' de datas futuras estão')+' em "Lançamentos futuros", acima.';
+ return PER_FIN.modo!=='tudo'&&!(FIN_PER_LISTA||[]).length?vazioPeriodoFin():fcMsgVazia('fin',vazioPeriodoFin());}
 /* período vazio: "no período selecionado — ver Tudo"; o período tem lançamentos, mas nenhum com o texto da busca do
    topo: "com “x” neste período — buscar em Tudo" (como a busca de Orçamentos); senão quem esvaziou foram os seletores
    Tipo e Status: diz isso, sem o link (Tudo traria lançamentos de outros meses, não os que faltam aqui) */
@@ -15157,7 +15185,12 @@ function renderFinanceiro(){pintarPeriodoFin();const ym=today().slice(0,7);
  const busca=buscaFinAtual(),tabela=!ehCelular();FIN_BUSCA_DESENHADA=busca;
  let listaFin=base.filter(f=>(!fTipo||f.tipo===fTipo)&&(!fSt||f.status===fSt)&&fcPassa('fin',f)&&(!busca||textoBuscaFin(f).includes(busca)));
  if(tabela&&FIN_ORDENS.length)listaFin=ordenarListaFin(listaFin);
+ /* os de data depois de hoje vão para o quadro "Lançamentos futuros"; a lista fica só até hoje */
+ const hojeFin=today(),ehFuturoFin=f=>!!f.data&&String(f.data).slice(0,10)>hojeFin;
+ const futurosFin=listaFin.filter(ehFuturoFin).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+ const ateHojeFin=futurosFin.length?listaFin.filter(f=>!ehFuturoFin(f)):listaFin;FIN_FUT_N=futurosFin.length;
  if($('fin-filtro-label')){let txt=listaFin.length===base.length?plural(base.length,'lançamento','lançamentos'):(listaFin.length+' de '+plural(base.length,'lançamento','lançamentos'));
+  if(futurosFin.length)txt+=' · '+futurosFin.length+(futurosFin.length===1?' futuro':' futuros');
   if(busca&&PER_FIN.modo!=='tudo'){const todos=(fcAtivo('fin','mesclados')?DB.financeiro:visiveis).filter(f=>(!fTipo||f.tipo===fTipo)&&(!fSt||f.status===fSt)&&fcPassa('fin',f)&&textoBuscaFin(f).includes(busca)).length;
    if(todos>listaFin.length)txt+=' · +'+(todos-listaFin.length)+' fora do período';}
   $('fin-filtro-label').textContent=txt;}
@@ -15165,8 +15198,31 @@ function renderFinanceiro(){pintarPeriodoFin();const ym=today().slice(0,7);
     seletores e a observação gravariam neles */
  const soLer=f=>!canEdit()||!!f.mescladoCom;
  COMP_PROPRIAS_MEMO=indiceCompProprias();VENDAS_POR_ID_MEMO=new Map(DB.vendas.map(v=>[v.id,v]));
- try{desenharListaFin(listaFin,soLer,assinaturaFin(fTipo,fSt,busca,tabela),tabela);}finally{COMP_PROPRIAS_MEMO=null;VENDAS_POR_ID_MEMO=null;}
+ try{desenharFuturosFin(futurosFin,soLer,tabela);desenharListaFin(ateHojeFin,soLer,assinaturaFin(fTipo,fSt,busca,tabela),tabela);}finally{COMP_PROPRIAS_MEMO=null;VENDAS_POR_ID_MEMO=null;}
  fcPintar('fin',listaFin);}
+/* ---- LANÇAMENTOS FUTUROS (desde 01/12/2026) ----
+   Lançamento com data depois de hoje não aparece na lista: fica no quadro "Lançamentos futuros", acima dela, do mais
+   próximo para o mais distante, com os mesmos filtros, busca e período da lista. O quadro começa fechado sempre que
+   se entra no Financeiro (FIN_FUT_ABERTO volta a falso no navigate) e abre na setinha; fechado, nem desenha as linhas.
+   No topo dele: quantos são e quanto entra e sai. Saldo, cartões, relatórios e o resto do ERP não mudam. */
+let FIN_FUT_ABERTO=false,FIN_FUT_N=0,FIN_FUT_LISTA=[],FIN_FUT_SOLER=null;
+function desenharFuturosFin(lista,soLer,tabela){const box=$('fin-futuros');if(!box)return;
+ FIN_FUT_LISTA=lista;FIN_FUT_SOLER=soLer;
+ box.hidden=!lista.length;
+ const topo=$('fin-fut-topo'),corpo=$('fin-fut-corpo'),tb=$('tb-fin-futuros'),cards=$('fin-futuros-cards');
+ if(!lista.length){if(tb)tb.innerHTML='';if(cards)cards.innerHTML='';return;}
+ const soma=t=>lista.filter(f=>f.tipo===t&&f.status!=='Cancelado').reduce((s,f)=>s+(Number(f.val)||0),0);
+ const ent=soma('Entrada'),sai=soma('Saída');
+ $('fin-fut-n').textContent=lista.length;
+ $('fin-fut-soma').innerHTML=[ent?'<span class="ent">entra <b>'+fmt(ent)+'</b></span>':'',sai?'<span class="sai">sai <b>'+fmt(sai)+'</b></span>':''].filter(Boolean).join('  ·  ');
+ topo.setAttribute('aria-expanded',FIN_FUT_ABERTO?'true':'false');corpo.hidden=!FIN_FUT_ABERTO;
+ if(!FIN_FUT_ABERTO){if(tb&&tb.firstChild)tb.innerHTML='';if(cards&&cards.firstChild)cards.innerHTML='';return;}
+ const ctx=rotulosPedidosFin();
+ if(tabela){if(cards)cards.innerHTML='';tb.innerHTML=lista.map(f=>linhaTabelaFin(f,ctx,soLer)).join('');}
+ else{if(tb)tb.innerHTML='';ctx.diaFin=totaisDiaFin(lista);cards.innerHTML=lista.map((f,i)=>cartaoFin(f,ctx,soLer,i?lista[i-1]:null)).join('');}}
+function alternarFuturosFin(){FIN_FUT_ABERTO=!FIN_FUT_ABERTO;
+ COMP_PROPRIAS_MEMO=indiceCompProprias();VENDAS_POR_ID_MEMO=new Map(DB.vendas.map(v=>[v.id,v]));
+ try{desenharFuturosFin(FIN_FUT_LISTA,FIN_FUT_SOLER||(f=>!canEdit()||!!f.mescladoCom),!ehCelular());}finally{COMP_PROPRIAS_MEMO=null;VENDAS_POR_ID_MEMO=null;}}
 /* mesma informacao da tabela, empilhada. Os dois seletores continuam
    editaveis no cartao: classificar lancamento e o trabalho desta tela. */
 /* a observação é escrita na própria linha (ou no cartão), sem abrir o lançamento */
@@ -15290,7 +15346,7 @@ function totaisDiaFin(lista){const m=new Map();
 function alternarFinX(id){const on=!FIN_X_ABERTOS.has(id);if(on)FIN_X_ABERTOS.add(id);else FIN_X_ABERTOS.delete(id);
  /* o registro do último desenho deixa de valer para esta linha: o próximo desenho a refaz já do jeito certo */
  {const d=FIN_DESENHO;if(d&&Array.isArray(d.ids)&&Array.isArray(d.html)){const i=d.ids.indexOf(id);if(i>=0)d.html[i]='';}}
- const card=[...document.querySelectorAll('#financeiro-cards .fin-x')].find(c=>c.dataset.fid===id);
+ const card=[...document.querySelectorAll('#financeiro-cards .fin-x, #fin-futuros-cards .fin-x')].find(c=>c.dataset.fid===id);
  if(card){card.classList.toggle('aberto',on);const b=card.querySelector('.fx-linha');if(b)b.setAttribute('aria-expanded',on?'true':'false');}}
 function cartaoFin(f,ctx,soLer,ant){const ro=soLer(f),ent=f.tipo==='Entrada',stB=BADGE_ST_FIN[f.status]||'badge-muted',id=esc(f.id);
  const selCC=!ro
@@ -22090,13 +22146,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.7';
+const APP_VERSAO='2026-12-01.8';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=414;
+const APP_ATUALIZACAO=415;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
