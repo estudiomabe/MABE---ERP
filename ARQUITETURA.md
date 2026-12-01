@@ -1,6 +1,6 @@
 # Arquitetura do ERP — Estúdio Mabe
 
-Documento técnico gerado automaticamente pelo próprio sistema em 29/11/2026.
+Documento técnico gerado automaticamente pelo próprio sistema em 30/11/2026.
 Descreve COMO este ERP foi projetado e construído — tecnologias, banco de dados,
 módulos e regras de negócio — para que o sistema possa ser recriado do zero,
 mesmo sem acesso ao código-fonte original.
@@ -1255,7 +1255,7 @@ e não numera nada.
   tira peças do estoque. A tela (section-madeiras) continua no código,
   mas saiu do menu lateral.
 - Financeiro — lançamentos de entrada/saída com status de pagamento,
-  importação de extrato bancário em OFX e conciliação com os lançamentos
+  importação de extrato bancário em OFX, CSV ou PDF e conciliação com os lançamentos
   já existentes. No topo: Saldo Atual (o dinheiro no banco: saldo inicial
   + linhas do extrato pagas, para bater com a conta; o recebido fora do
   banco não entra; vermelho e com sinal só quando negativo), Recebido
@@ -2007,7 +2007,7 @@ preço cheio e preço com desconto), e o fluxo de aprovação de orçamento
 da seção 9 (aprovação parcial de itens + formas de pagamento que fecham
 o total + geração automática de pedido + contas a receber + ordem de
 produção), com a trava que impede gravar duas vezes num toque duplo, e,
-no Financeiro, a importação do extrato OFX e a aba Conferir com o banco
+no Financeiro, a importação do extrato (OFX, CSV ou PDF) e a aba Conferir com o banco
 da seção 7 (sugestões por valor, data e nome; Mesclar e Separar sem
 perder o lançamento).
 
@@ -2037,4 +2037,4 @@ são as partes mais complexas do sistema.
 
 
 ---
-Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 29/11/2026.
+Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 30/11/2026.

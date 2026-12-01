@@ -1897,6 +1897,11 @@ body.sem-valores .ch-i-val { display:none; }
 .fp-acoes .fp-apagar { margin-left:auto;color:var(--danger); }
 .fp-vazio, .fp-prog { font-size:var(--t-apoio,13px);color:var(--text-muted); }
 .fp-prog { margin-top:8px; }
+/* importar extrato: de que arquivo veio (OFX, CSV ou PDF), o período e a conta */
+.ofx-formato { display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:10px;font-size:var(--t-apoio,13px);color:var(--text-muted); }
+.ofx-formato b { color:var(--text); }
+.ofx-formato .ofx-fmt-tag { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--text);border:1px solid var(--border); }
+.ofx-formato .ofx-fmt-nota { flex-basis:100%;font-size:var(--t-rotulo,12px);line-height:1.45; }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2190,7 +2195,7 @@ body.sem-valores .ch-i-val { display:none; }
         <div class="stat-box num-atalho" role="button" tabindex="0" title="Ver só os lançamentos pendentes" onclick="atalhoPendencias()"><div class="stat-value" id="fin-pend">0</div><div class="stat-label">Pendências</div></div>
       </div>
       <div id="fin-lista-view">
-      <div class="period-bar"><div class="fin-busca"><svg class="fin-busca-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="text" class="form-control" id="fin-busca" placeholder="Buscar: descrição, valor, cliente, pedido…" autocomplete="off" enterkeyhint="search" aria-label="Buscar no Financeiro" oninput="buscarNoFin()" onkeydown="if(event.key==='Escape'){event.preventDefault();limparBuscaFin();}"><button type="button" class="fin-busca-x" id="fin-busca-x" aria-label="Limpar a busca" title="Limpar" onclick="limparBuscaFin()" style="display:none">✕</button></div><select class="form-control" id="fin-tipo-filter" style="width:auto;min-width:140px" onchange="renderFinanceiro()"><option value="">Entradas e saídas</option><option>Entrada</option><option>Saída</option></select><select class="form-control" id="fin-status-filter" style="width:auto;min-width:150px" onchange="renderFinanceiro()"><option value="">Todos os status</option><option>Pago</option><option>Pendente</option><option>Cancelado</option></select><div style="display:flex;flex-direction:column;gap:3px"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('fin-ofx-input').click()">📥 Importar Extrato (OFX)</button><span id="ofx-ultima-atualizacao" style="font-size:var(--t-mini,11px);color:var(--text-muted)"></span></div><input type="file" id="fin-ofx-input" accept=".ofx,.qfx" style="display:none" onchange="importarExtratoOfx(event)"><span id="fin-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span></div><div id="financeiro-cards"></div><div class="table-wrapper" id="financeiro-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Lançamentos</div></div><table><thead><tr><th>Data</th><th>Descrição</th><th>Pedido</th><th>Centro de Custo</th><th class="fin-obs">Observações</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-financeiro"></tbody><tfoot id="tf-financeiro" class="fin-medida" aria-hidden="true"></tfoot></table></div><div class="fin-ver-mais" id="fin-ver-mais" hidden><button type="button" class="btn btn-ghost btn-sm" id="fin-ver-mais-btn" onclick="verMaisFin()">Ver mais</button><span class="fin-ver-mais-n" id="fin-ver-mais-n"></span></div>
+      <div class="period-bar"><div class="fin-busca"><svg class="fin-busca-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="text" class="form-control" id="fin-busca" placeholder="Buscar: descrição, valor, cliente, pedido…" autocomplete="off" enterkeyhint="search" aria-label="Buscar no Financeiro" oninput="buscarNoFin()" onkeydown="if(event.key==='Escape'){event.preventDefault();limparBuscaFin();}"><button type="button" class="fin-busca-x" id="fin-busca-x" aria-label="Limpar a busca" title="Limpar" onclick="limparBuscaFin()" style="display:none">✕</button></div><select class="form-control" id="fin-tipo-filter" style="width:auto;min-width:140px" onchange="renderFinanceiro()"><option value="">Entradas e saídas</option><option>Entrada</option><option>Saída</option></select><select class="form-control" id="fin-status-filter" style="width:auto;min-width:150px" onchange="renderFinanceiro()"><option value="">Todos os status</option><option>Pago</option><option>Pendente</option><option>Cancelado</option></select><div style="display:flex;flex-direction:column;gap:3px"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('fin-ofx-input').click()" title="Aceita o extrato em OFX, CSV ou PDF">📥 Importar Extrato (OFX, CSV, PDF)</button><span id="ofx-ultima-atualizacao" style="font-size:var(--t-mini,11px);color:var(--text-muted)"></span></div><input type="file" id="fin-ofx-input" accept=".ofx,.qfx,.csv,.txt,.pdf,text/csv,application/pdf" style="display:none" onchange="importarExtratoOfx(event)"><span id="fin-filtro-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span></div><div id="financeiro-cards"></div><div class="table-wrapper" id="financeiro-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Lançamentos</div></div><table><thead><tr><th>Data</th><th>Descrição</th><th>Pedido</th><th>Centro de Custo</th><th class="fin-obs">Observações</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-financeiro"></tbody><tfoot id="tf-financeiro" class="fin-medida" aria-hidden="true"></tfoot></table></div><div class="fin-ver-mais" id="fin-ver-mais" hidden><button type="button" class="btn btn-ghost btn-sm" id="fin-ver-mais-btn" onclick="verMaisFin()">Ver mais</button><span class="fin-ver-mais-n" id="fin-ver-mais-n"></span></div>
       </div>
       <div id="fin-conferir-view" style="display:none">
         <div class="cb-intro">O extrato do banco é a referência. Quando um lançamento seu (do pedido, à mão ou da compra) é o mesmo dinheiro de uma linha do banco, <strong>Mesclar</strong> deixa só a linha do banco: ela fica com a data e o valor do banco e recebe o seu nome, o pedido, o centro de custo e a observação. O seu sai das listas e das contas. Nada é mesclado sozinho, e <strong>Separar</strong> desfaz.</div>
@@ -2224,8 +2229,9 @@ body.sem-valores .ch-i-val { display:none; }
     </div>
 
     <div class="modal-overlay" id="modal-ofx"><div class="modal" style="max-width:640px">
-      <div class="modal-header"><div class="modal-title">📥 Importar Extrato Bancário (OFX)</div><button class="modal-close" onclick="closeModal('modal-ofx')">✕</button></div>
+      <div class="modal-header"><div class="modal-title">📥 Importar Extrato Bancário</div><button class="modal-close" onclick="closeModal('modal-ofx')">✕</button></div>
       <div class="modal-body">
+        <div id="ofx-formato" class="ofx-formato"></div>
         <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:12px">Revise os lançamentos abaixo antes de confirmar. Itens já existentes no financeiro (mesma data/valor/descrição) e possíveis duplicados (um lançamento seu, feito à mão ou vindo de pedido, de mesmo valor e até 3 dias de diferença, mesmo com outra descrição) vêm desmarcados — confira antes de marcar.</div>
         <div id="ofx-saldo-comparacao" style="margin-bottom:12px"></div>
         <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-ghost btn-sm" onclick="marcarTodosOfx(true)">Marcar todos</button><button class="btn btn-ghost btn-sm" onclick="marcarTodosOfx(false)">Desmarcar todos</button></div>
@@ -14365,7 +14371,127 @@ function seloOrigemFin(f){const k=origemFin(f);if(!k)return '';
 function tipoComOrigemFin(f){const b='<span class="badge '+(f.tipo==='Entrada'?'badge-success':'badge-danger')+'">'+(f.tipo==='Entrada'?'↑':'↓')+' '+esc(f.tipo)+'</span>';
  const s=seloOrigemFin(f);return s?'<div class="fin-tipo-cel">'+b+s+'</div>':b;}
 
-/* ================= IMPORTAÇÃO DE EXTRATO (OFX) ================= */
+/* ================= EXTRATO EM CSV E PDF =================
+   Além do OFX, o extrato pode vir em CSV (planilha) ou PDF. Os dois não trazem o identificador do banco (FITID): a
+   mesma transação é reconhecida pela data, valor, tipo e texto. O texto muda de um formato para outro (na Cora:
+   OFX "Pgto QR Code Pix - BMB MATERIAL DE CONSTRUCAO S.A. - 23.476.033/0001-08", CSV sem o CPF/CNPJ e PDF com o nome
+   cortado em "…"), então a comparação tira o CPF/CNPJ, acentos e pontuação, e o nome cortado vale pelo começo. */
+const DOC_EXTRATO_RE=/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g;
+function textoBancoNorm(s){s=String(s||'');const k=s.indexOf('…'),cortado=k>=0;if(cortado)s=s.slice(0,k);
+ return {s:s.replace(DOC_EXTRATO_RE,' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),cortado};}
+function mesmoTextoBanco(a,b){a=String(a||'').trim();b=String(b||'').trim();if(!a||!b)return false;if(a===b)return true;
+ const x=textoBancoNorm(a),y=textoBancoNorm(b);if(!x.s||!y.s)return false;if(x.s===y.s)return true;
+ const [c,l]=x.s.length<=y.s.length?[x,y]:[y,x];
+ return c.cortado&&c.s.length>=12&&l.s.indexOf(c.s)===0;}
+/* número como o banco escreve: "1.234,56", "-62.9", "R$ 1.234,56", "(10,00)", "123,45 D" */
+function numExtrato(v){let s=String(v==null?'':v).replace(/[\s ]|R\$/g,'');if(!s)return NaN;
+ let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}
+ if(/^[-−–]/.test(s)){neg=true;s=s.slice(1);}else if(/[-−–]$/.test(s)){neg=true;s=s.slice(0,-1);}
+ if(/^\+/.test(s))s=s.slice(1);
+ const dc=s.match(/[DC]$/i);if(dc){if(dc[0].toUpperCase()==='D')neg=true;s=s.slice(0,-1);}
+ if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+ if(!/^\d+(\.\d+)?$/.test(s))return NaN;
+ const n=parseFloat(s);return neg?-n:n;}
+/* data "30/11/2026", "30/11/26", "30-11-2026" ou "2026-11-30" → "2026-11-30" */
+function dataExtrato(v){const s=String(v||'').trim();let a,m,d;
+ let r=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/);
+ if(r){d=+r[1];m=+r[2];a=r[3].length===2?2000+(+r[3]):+r[3];}
+ else{r=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(!r)return '';a=+r[1];m=+r[2];d=+r[3];}
+ if(m<1||m>12||d<1||d>31||a<1990||a>2100)return '';
+ return a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+/* o arquivo não diz a conta (CSV) ou diz só o número (PDF): usa a conta do banco já conhecida no ERP — a do último
+   saldo guardado, ou a das linhas do banco — que tenha esse número; sem número, a mais usada */
+function contaConhecidaExtrato(digitos){
+ const cont={};DB.financeiro.forEach(f=>{if(f.conta&&origemConfFin(f)==='extrato')cont[f.conta]=(cont[f.conta]||0)+1;});
+ const s=DB.config.saldoBancoOfx;if(s&&s.conta)cont[s.conta]=(cont[s.conta]||0)+1e9;
+ const lista=Object.keys(cont).sort((a,b)=>cont[b]-cont[a]);
+ if(digitos){const so=x=>String(x).replace(/\D/g,'');return lista.find(c=>so(c.split('/').pop())===digitos)||'';}
+ return lista[0]||'';}
+/* separa as colunas de uma linha de CSV (aspas, separador , ; ou tab) */
+function colunasCsv(linha,sep){const out=[];let cur='',q=false;
+ for(let i=0;i<linha.length;i++){const ch=linha[i];
+  if(q){if(ch==='"'){if(linha[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+  else if(ch==='"')q=true;else if(ch===sep){out.push(cur);cur='';}else cur+=ch;}
+ out.push(cur);return out.map(c=>c.trim());}
+const nomeColExtrato=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/* CSV de qualquer banco: acha a linha de títulos (uma coluna de data e uma de valor, ou crédito/débito) e lê pelas
+   colunas. Na Cora: Data, Transação, Tipo Transação, Identificação, Valor (com sinal). Sem coluna de saldo, o arquivo
+   não traz o saldo do banco */
+function lerExtratoCsv(texto,nome){
+ const linhas=String(texto||'').replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+ if(!linhas.length)return {erro:'o arquivo está vazio'};
+ let cab=-1,sep=',',col=null;
+ for(let i=0;i<Math.min(linhas.length,25)&&cab<0;i++){
+  const l=linhas[i],seps=[';',',','\t'].map(s=>[s,colunasCsv(l,s).length]).sort((a,b)=>b[1]-a[1]);
+  for(const [s] of seps){const nomes=colunasCsv(l,s).map(nomeColExtrato);
+   const c={data:-1,valor:-1,cred:-1,deb:-1,saldo:-1,tipo:-1,desc:[]};
+   nomes.forEach((n,k)=>{
+    if(c.data<0&&/^(data|date|dt)\b/.test(n)&&!/vencimento/.test(n))c.data=k;
+    else if(/saldo|balance/.test(n)){if(c.saldo<0)c.saldo=k;}
+    else if(c.cred<0&&/^(credito|creditos|entrada|entradas)\b/.test(n))c.cred=k;
+    else if(c.deb<0&&/^(debito|debitos|saida|saidas)\b/.test(n))c.deb=k;
+    else if(c.valor<0&&/^(valor|montante|quantia|amount)\b/.test(n))c.valor=k;
+    else if(c.tipo<0&&/^(tipo|natureza|d c|c d)\b/.test(n))c.tipo=k;
+    else if(/descri|historic|transac|identifica|lancamento|memo|detalhe|estabelecimento|favorecido|nome|complemento|beneficiario|pagador|categoria/.test(n))c.desc.push(k);});
+   if(c.data>=0&&(c.valor>=0||c.cred>=0||c.deb>=0)){cab=i;sep=s;col=c;break;}}}
+ if(cab<0)return {erro:'não achei as colunas de data e valor'};
+ const itens=[];let saldos=[];
+ for(let i=cab+1;i<linhas.length;i++){const v=colunasCsv(linhas[i],sep);
+  const data=dataExtrato(v[col.data]);if(!data)continue;
+  let n=NaN;
+  if(col.valor>=0){n=numExtrato(v[col.valor]);
+   const tp=col.tipo>=0?nomeColExtrato(v[col.tipo]):'';
+   if(!isNaN(n)&&tp){if(/^(debito|saida|d)\b/.test(tp))n=-Math.abs(n);else if(/^(credito|entrada|c)\b/.test(tp))n=Math.abs(n);}}
+  if(isNaN(n)||!n){const cr=col.cred>=0?numExtrato(v[col.cred]):NaN,db=col.deb>=0?numExtrato(v[col.deb]):NaN;
+   if(!isNaN(cr)&&cr)n=Math.abs(cr);else if(!isNaN(db)&&db)n=-Math.abs(db);}
+  const desc=col.desc.map(k=>String(v[k]||'').replace(/\s+/g,' ').trim()).filter(Boolean).join(' - ');
+  if(col.saldo>=0){const sd=numExtrato(v[col.saldo]);if(!isNaN(sd))saldos.push({data,sd,i});}
+  if(isNaN(n)||Math.abs(n)<0.005)continue;
+  /* linha de saldo anterior/do dia que alguns bancos põem no meio dos lançamentos */
+  if(/^saldo\b/.test(nomeColExtrato(desc)))continue;
+  itens.push({data,val:Math.round(Math.abs(n)*100)/100,tipo:n>0?'Entrada':'Saída',desc:desc||'Lançamento importado',fitid:''});}
+ const datas=itens.map(t=>t.data).sort();
+ let saldoBanco=null,dataSaldoBanco='';
+ if(saldos.length){const ult=saldos.reduce((m,x)=>x.data>m.data?x:m,saldos[0]);
+  /* no mesmo dia, o último lançamento é o de baixo (lista do mais antigo) ou o de cima (do mais novo) */
+  const doDia=saldos.filter(x=>x.data===ult.data),crescente=saldos[0].data<=saldos[saldos.length-1].data;
+  saldoBanco=Math.round((crescente?doDia[doDia.length-1]:doDia[0]).sd*100)/100;dataSaldoBanco=ult.data;}
+ /* o período vem no nome do arquivo da Cora ("..._01112026_a_30112026_...."); sem ele, do primeiro ao último lançamento */
+ const pn=String(nome||'').match(/(\d{2})(\d{2})(\d{4})_a_(\d{2})(\d{2})(\d{4})/);
+ const pIni=pn?dataExtrato(pn[1]+'/'+pn[2]+'/'+pn[3]):'',pFim=pn?dataExtrato(pn[4]+'/'+pn[5]+'/'+pn[6]):'';
+ return {itens,conta:contaConhecidaExtrato(''),saldoBanco,dataSaldoBanco,periodo:{inicio:pIni||datas[0]||'',fim:pFim||datas[datas.length-1]||''}};}
+/* PDF do extrato (lido pelo mesmo leitor do comprovante): cabeçalho do dia "30/11/2026Saldo do dia R$ 10,30" e os
+   lançamentos "- R$ 4.620,93Boleto pago Rosa Lucia Do Nasci… 611.328.707-63". A soma das entradas e das saídas tem de
+   bater com os totais que o próprio PDF informa: se não bater, alguma linha não foi lida e o arquivo é recusado */
+const TIPOS_TRANS_EXTRATO=['Transf Pix recebida','Transf Pix enviada','Pgto QR Code Pix','Boleto pago','Boleto recebido','Pagamento de boleto','Transferência recebida','Transferência enviada','Tarifa','Rendimento','Estorno'];
+function descDoPdfExtrato(s){s=String(s||'').replace(/\s+/g,' ').trim();let doc='';
+ const m=s.match(/^(.*?)\s*(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/);if(m){s=m[1].trim();doc=m[2];}
+ const tp=TIPOS_TRANS_EXTRATO.find(t=>s.toLowerCase().indexOf(t.toLowerCase()+' ')===0);
+ if(tp)s=s.slice(0,tp.length)+' - '+s.slice(tp.length).trim();
+ return s+(doc?' - '+doc:'');}
+function lerExtratoPdf(linhas){
+ if(!Array.isArray(linhas)||!linhas.length)return {erro:'não consegui ler o texto deste PDF'};
+ const txt=linhas.join('\n'),R='([-−]?)\\s*R\\$\\s*([-−]?)\\s*([\\d.]+,\\d{2})';
+ const valorDe=re=>{const m=txt.match(new RegExp(re+'[^\\n]*?'+R,'i'));return m?(m[1]||m[2]?-1:1)*numExtrato(m[3]):null;};
+ const itens=[];let dia='';
+ linhas.forEach(l=>{const s=String(l).trim();
+  let m=s.match(/^(\d{2}\/\d{2}\/\d{4})\s*(Saldo do dia|$)/i);if(m){dia=dataExtrato(m[1]);return;}
+  m=s.match(/^([+\-−])\s*R\$\s*([\d.]+,\d{2})\s*(.+)$/);if(!m||!dia)return;
+  const val=numExtrato(m[2]);if(isNaN(val)||val<0.005)return;
+  itens.push({data:dia,val:Math.round(val*100)/100,tipo:m[1]==='+'?'Entrada':'Saída',desc:descDoPdfExtrato(m[3]),fitid:''});});
+ if(!itens.length)return {erro:'não achei lançamentos neste PDF'};
+ const ent=valorDe('Total de entradas'),sai=valorDe('Total de sa[ií]das');
+ const soma=tp=>Math.round(itens.filter(t=>t.tipo===tp).reduce((s,t)=>s+t.val,0)*100)/100;
+ if(ent!==null&&Math.abs(Math.abs(ent)-soma('Entrada'))>=0.01||sai!==null&&Math.abs(Math.abs(sai)-soma('Saída'))>=0.01)
+  return {erro:'li '+itens.length+' lançamentos, mas a soma não bate com os totais do PDF (entradas '+fmtN(soma('Entrada'),2)+' de '+fmtN(Math.abs(ent||0),2)+', saídas '+fmtN(soma('Saída'),2)+' de '+fmtN(Math.abs(sai||0),2)+'). Use o OFX ou o CSV deste período'};
+ const per=txt.match(/(\d{2}\/\d{2}\/\d{4})\s*a\s*(\d{2}\/\d{2}\/\d{4})/);
+ const datas=itens.map(t=>t.data).sort();
+ const inicio=per?dataExtrato(per[1]):datas[0],fim=per?dataExtrato(per[2]):datas[datas.length-1];
+ const saldoFinal=valorDe('Saldo final');
+ const ct=txt.match(/Conta:?\s*([\d.\-]+)/i),dig=ct?ct[1].replace(/\D/g,''):'';
+ const conta=/\bCora\b/i.test(txt)&&dig?'0403/'+dig:'';
+ return {itens,conta:conta||contaConhecidaExtrato(dig),saldoBanco:saldoFinal,dataSaldoBanco:saldoFinal!==null?fim:'',periodo:{inicio,fim}};}
+/* ================= IMPORTAÇÃO DE EXTRATO (OFX, CSV OU PDF) ================= */
 let OFX_ITENS=[];
 function parseOfxDate(s){const m=String(s||'').match(/^(\d{4})(\d{2})(\d{2})/);return m?m[1]+'-'+m[2]+'-'+m[3]:'';}
 function parseOfx(texto){
@@ -14432,8 +14558,9 @@ function conferirFitidOfx(itens,conta){
   if(usadas.has(k)||(doArquivo.has(k)&&k!==t.fitid)){let n=2;while(usadas.has(k+'#'+n)||doArquivo.has(k+'#'+n))n++;k=k+'#'+n;}
   doArquivo.delete(t.fitid);t.fitid=k;usadas.add(k);doArquivo.add(k);});}
 /* a linha do banco mesclada passa a mostrar o seu nome: o texto do banco continua em desc_banco */
-function jaExisteFinanceiro(t){return DB.financeiro.some(f=>!finAbsorvido(f)&&f.data===t.data&&Math.abs(Number(f.val)-t.val)<0.005
- &&((f.desc||'').trim()===t.desc.trim()||(f.descBanco||'').trim()===t.desc.trim()));}
+function jaExisteFinanceiro(t,usados){const f=DB.financeiro.find(f=>!finAbsorvido(f)&&!(usados&&usados.has(f.id))&&f.data===t.data&&f.tipo===t.tipo
+ &&Math.abs(Number(f.val)-t.val)<0.005&&(mesmoTextoBanco(f.desc,t.desc)||mesmoTextoBanco(f.descBanco,t.desc)));
+ if(f&&usados)usados.add(f.id);return !!f;}
 /* mesmo tipo e valor, até 3 dias de diferença, descrição diferente: costuma ser o mesmo pagamento já lançado à mão
    (ex.: "Salário - Jonathas" x "Transf Pix enviada - Jonathas…").
    Outra linha do banco não conta: com identificador do banco na linha nova, a mesma transação já foi pega antes
@@ -14441,20 +14568,33 @@ function jaExisteFinanceiro(t){return DB.financeiro.some(f=>!finAbsorvido(f)&&f.
    07/11 duas saídas do banco ficaram de fora por terem o mesmo valor de outras duas saídas do banco de dias antes, e o
    saldo do ERP ficou acima do banco. Sem identificador (banco que não manda
    FITID) continua como era: o texto pode ter mudado de um arquivo para outro. */
-function possivelDuplicadoFinanceiro(t){const alvo=new Date(t.data+'T12:00:00');
+function possivelDuplicadoFinanceiro(t,usados){const alvo=new Date(t.data+'T12:00:00');
  return DB.financeiro.find(f=>f.status!=='Cancelado'&&f.tipo===t.tipo&&Math.abs(Number(f.val)-t.val)<0.005
-  &&!(t.fitid&&origemConfFin(f)==='extrato')
+  &&!(usados&&usados.has(f.id))
+  &&!(origemConfFin(f)==='extrato'&&(t.fitid||String(f.data).slice(0,10)!==t.data))
   &&Math.abs((new Date(String(f.data).slice(0,10)+'T12:00:00')-alvo)/864e5)<=3)||null;}
-function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value='';if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  let resultado;
-  try{resultado=parseOfx(reader.result);}catch(e){toast('Erro ao ler o arquivo OFX: '+e.message,'error');return;}
+/* o formato sai do conteúdo, não do nome: PDF começa com "%PDF", OFX tem as marcas <OFX>/<STMTTRN>, o resto é CSV */
+let FORMATO_EXTRATO='OFX';
+async function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value='';if(!file)return;
+ let bytes;try{bytes=new Uint8Array(await file.arrayBuffer());}catch(e){toast('Não foi possível ler o arquivo.','error');return;}
+ const ini=String.fromCharCode.apply(null,bytes.subarray(0,4));
+ if(ini.slice(0,2)==='PK'){toast('Este arquivo é uma planilha do Excel. No banco, baixe o extrato em OFX, CSV ou PDF.','error',8000);return;}
+ let resultado,formato='';
+ try{
+  if(ini==='%PDF'){formato='PDF';resultado=lerExtratoPdf(await textoDoPdf(bytes,inflarPdf)||[]);}
+  else{let texto;try{texto=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(e){texto=new TextDecoder('windows-1252').decode(bytes);}
+   if(/<OFX>|OFXHEADER|<STMTTRN>/i.test(texto)){formato='OFX';resultado=parseOfx(texto);}
+   else{formato='CSV';resultado=lerExtratoCsv(texto,file.name);}}}
+ catch(e){toast('Erro ao ler o extrato'+(formato?' em '+formato:'')+': '+((e&&e.message)||e)+'.','error',8000);return;}
+ if(resultado.erro){toast('Não consegui ler o extrato em '+formato+': '+resultado.erro+'.','error',12000);return;}
   const{itens,saldoBanco,dataSaldoBanco,periodo}=resultado;
-  if(!itens.length){toast('Nenhum lançamento encontrado neste arquivo OFX.','error');return;}
+  if(!itens.length){toast('Nenhum lançamento encontrado neste arquivo '+formato+'.','error');return;}
+  FORMATO_EXTRATO=formato;
   OFX_ITENS=itens;OFX_CONTA=resultado.conta||'';OFX_SALDO_BANCO=saldoBanco;OFX_DATA_SALDO_BANCO=dataSaldoBanco;OFX_PERIODO=periodo||{inicio:'',fim:''};
   conferirFitidOfx(itens,OFX_CONTA);
-  $('ofx-itens-lista').innerHTML=itens.map((t,i)=>{const dup=!!t.jaNoErp||jaExisteFinanceiro(t);const parecido=dup?null:possivelDuplicadoFinanceiro(t);
+  pintarFormatoExtrato();
+  const usadosExt=new Set();
+  $('ofx-itens-lista').innerHTML=itens.map((t,i)=>{const dup=!!t.jaNoErp||jaExisteFinanceiro(t,usadosExt);const parecido=dup?null:possivelDuplicadoFinanceiro(t,usadosExt);
    const outro=t.fitidDeOutro;
    const aviso=(t.jaNoErp?' · <span style="color:var(--warning)">já está no ERP (mesmo identificador do banco)</span>'
     :dup?' · <span style="color:var(--warning)">já existe no financeiro</span>'
@@ -14463,10 +14603,15 @@ function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value=''
    return '<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;cursor:pointer"><input type="checkbox" class="ofx-item-check" value="'+i+'" onchange="ofxMarcou()" '+(dup||parecido?'':'checked')+' style="width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)"><div style="flex:1;min-width:0"><strong>'+esc(t.desc)+'</strong><div style="font-size:var(--t-mini,11px);color:var(--text-muted)">'+fmtD(t.data)+aviso+'</div></div><span class="mono" style="font-weight:700;flex-shrink:0;color:'+(t.tipo==='Entrada'?'var(--success)':'var(--danger)')+'">'+(t.tipo==='Entrada'?'+':'−')+' '+fmt(t.val)+'</span></label>';
   }).join('');
   ofxMarcou();
-  openModal('modal-ofx');
- };
- reader.onerror=()=>toast('Não foi possível ler o arquivo.','error');
- reader.readAsText(file);}
+  openModal('modal-ofx');}
+/* a linha de cima da revisão: o formato, quantos lançamentos, o período e a conta */
+function pintarFormatoExtrato(){const el=$('ofx-formato');if(!el)return;
+ const {inicio,fim}=OFX_PERIODO||{};
+ el.innerHTML='<span class="ofx-fmt-tag">'+esc(FORMATO_EXTRATO)+'</span><span><b>'+OFX_ITENS.length+'</b> '+(OFX_ITENS.length===1?'lançamento':'lançamentos')+'</span>'
+  +(inicio&&fim?'<span>'+fmtD(inicio)+' a '+fmtD(fim)+'</span>':'')
+  +(OFX_CONTA?'<span>conta '+esc(OFX_CONTA)+'</span>':'')
+  +(FORMATO_EXTRATO!=='OFX'?'<span class="ofx-fmt-nota">O '+esc(FORMATO_EXTRATO)+' não traz o código de cada transação: o que já está no ERP é reconhecido pela data, valor e descrição.'
+   +(OFX_SALDO_BANCO===null?' Também não traz o saldo do banco, então esta importação não confere o saldo (o OFX e o PDF trazem).':'')+'</span>':'');}
 let OFX_SALDO_BANCO=null,OFX_DATA_SALDO_BANCO='',OFX_PERIODO={inicio:'',fim:''},OFX_CONTA='';
 function marcarTodosOfx(v){document.querySelectorAll('.ofx-item-check').forEach(c=>c.checked=v);ofxMarcou();}
 /* a cada marca/desmarca: refaz a conta do saldo e o botão diz quantos vão ser lançados */
@@ -14504,7 +14649,7 @@ function atualizarComparacaoSaldoOfx(){
  const linhaProjetado='<div style="display:flex;justify-content:space-between;font-size:var(--t-apoio,13px);font-weight:700;color:var(--text)"><span>'+(porOrigem?'No banco, depois desta importação':'Saldo do ERP após esta importação')+'</span><span class="mono">'+fmt(saldoProjetado)+'</span></div>';
  if(OFX_SALDO_BANCO===null){
   alvo.innerHTML='<div style="background:var(--surface2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px">'+linhaAtual+linhaProjetado
-   +'<div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:2px">Este arquivo não trouxe o saldo declarado pelo banco (tag LEDGERBAL) — sem isso não dá pra conferir divergência.</div></div>';
+   +'<div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:2px">Este arquivo não traz o saldo informado pelo banco: sem ele não dá para conferir a diferença. O OFX e o PDF do extrato trazem.</div></div>';
   return;}
  const dif=Math.round((saldoProjetado-OFX_SALDO_BANCO)*100)/100;
  const bate=Math.abs(dif)<0.01;
@@ -14764,7 +14909,7 @@ async function confirmarImportacaoOfx(){if(!guard())return;
    toast(error.code==='23505'?paraAdmin('Erro ao importar no Supabase: '+error.message+' — '+jaNoErp,'Erro ao importar: '+jaNoErp):'Erro ao importar no Supabase: '+error.message,'error',error.code==='23505'?10000:undefined);return;}
   DB.financeiro=novos.concat(DB.financeiro);}
  DB.config.ultimaImportacaoOfx=new Date().toLocaleString('pt-BR');
- commit(novos.length?'criar':'editar','Financeiro',novos.length?(novos.length+' lançamento(s) importado(s) do extrato OFX'):'Extrato conferido, sem lançamentos novos');
+ commit(novos.length?'criar':'editar','Financeiro',novos.length?(novos.length+' lançamento(s) importado(s) do extrato '+FORMATO_EXTRATO):'Extrato conferido, sem lançamentos novos');
  novos.forEach(n=>syncSheets('financeiro','upsert',n));
  supa.from('config').upsert({campo:'ultimaImportacaoOfx',valor:DB.config.ultimaImportacaoOfx}).then(({error})=>{if(error)toast('Não consegui salvar a data da última importação: '+error.message,'error');});
  closeModal('modal-ofx');
@@ -16571,7 +16716,7 @@ const linhaPeloIdFin=(t,f)=>!!(t.fb||t.fitid)&&!!f.fitid&&(f.conta||'')===(t.con
 function casaLinhaFin(t,f){const fb=t.fb||t.fitid||'',txt=String(t.desc||'').trim();
  if(dataFin(f)!==t.data||f.tipo!==t.tipo||Math.abs(Number(f.val)-Number(t.val))>=0.005)return false;
  if(linhaPeloIdFin(t,f))return f.fitid===t.fitid||f.fitid===fb||f.fitid.indexOf(fb+'|')===0;
- return String(f.desc||'').trim()===txt||String(f.descBanco||'').trim()===txt;}
+ return mesmoTextoBanco(f.desc,txt)||mesmoTextoBanco(f.descBanco,txt);}
 /* falta no ERP: nenhuma linha igual está paga (a excluída, a cancelada e a que teve a data ou o valor mudados não
    valem; a cópia cancelada de uma importada duas vezes vale pela outra) */
 /* índice das linhas por data|tipo|valor em centavos: casaLinhaFin só aceita o mesmo dia, tipo e valor (até R$ 0,005),
@@ -20608,7 +20753,7 @@ e não numera nada.
   tira peças do estoque. A tela (section-madeiras) continua no código,
   mas saiu do menu lateral.
 - Financeiro — lançamentos de entrada/saída com status de pagamento,
-  importação de extrato bancário em OFX e conciliação com os lançamentos
+  importação de extrato bancário em OFX, CSV ou PDF e conciliação com os lançamentos
   já existentes. No topo: Saldo Atual (o dinheiro no banco: saldo inicial
   + linhas do extrato pagas, para bater com a conta; o recebido fora do
   banco não entra; vermelho e com sinal só quando negativo), Recebido
@@ -21360,7 +21505,7 @@ preço cheio e preço com desconto), e o fluxo de aprovação de orçamento
 da seção 9 (aprovação parcial de itens + formas de pagamento que fecham
 o total + geração automática de pedido + contas a receber + ordem de
 produção), com a trava que impede gravar duas vezes num toque duplo, e,
-no Financeiro, a importação do extrato OFX e a aba Conferir com o banco
+no Financeiro, a importação do extrato (OFX, CSV ou PDF) e a aba Conferir com o banco
 da seção 7 (sugestões por valor, data e nome; Mesclar e Separar sem
 perder o lançamento).
 
@@ -21729,13 +21874,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-29.22';
+const APP_VERSAO='2026-11-30.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=405;
+const APP_ATUALIZACAO=406;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
