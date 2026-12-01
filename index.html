@@ -13694,224 +13694,297 @@ function composicaoDoItem(it){
   markup:Number(it.markup)||0,precoManual:!!it.precoManual,
   descPct:(it.precoCheio!=null?Number(it.descPct)>0:Number(it.descPct)>0&&Number(it.descPct)<100)?Number(it.descPct):0,
   precoCheioUnit:it.precoCheio!=null&&qty?Number(it.precoCheio)/qty:(Number(it.descPct)>0&&Number(it.descPct)<100?precoUnit/(1-Number(it.descPct)/100):precoUnit)};}
+/* Desenho de 01/12/2026 (pedido do Mateus): o mesmo visual da proposta — creme, filetes dourados, EB Garamond e
+   Josefin Sans, itens em i, ii, iii — e, para cada item, as caixas da ficha do orçamento como se fossem fotos da
+   tela: Descrição, Custos Fixos, Mão de Obra e Impostos à esquerda; Materiais, Serviços e, no fim, o Resumo
+   escuro à direita (a ordem da ficha, pedido dele),
+   com os campos em caixinhas cinza, como na ficha. Cada item cabe numa página: se não couber, é reduzido inteiro. A página 1 é a capa, como a da proposta; cada item começa numa página.
+   Os números saem de composicaoDoItem, a mesma conta de antes: só o desenho mudou. Uma caixa comprida (muitos
+   materiais, descrição longa) continua na página seguinte, na mesma coluna, com "(continuação)". */
 function montarPdfDetalhamentoOrc(o){
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF();
- const DARK=[26,23,20],ACCENT=[200,169,110],MUTED=[122,111,98],CREAM=[245,240,232],CINZA=[237,232,223],
-  WHITE=[255,255,255],BORDA=[206,197,183],VERDE=[111,207,151],VERMELHO=[176,58,46],CLARO=[250,247,242],CLARO_FRACO=[150,142,131];
- const M=16,R=194,RODAPE_Y=280,TOPO=36;
+ const F=fontesPdfNoDoc(doc);
+ const DARK=[26,23,20],ACCENT=[200,169,110],OURO_ESC=[168,137,79],MUTED=[125,114,100],TEXTO2=[88,80,70],FILETE=[221,210,191],
+  DESCR=[108,98,86],CREAM=[245,240,232],CARTAO=[252,250,246],CAMPO=[237,232,223],BORDA=[214,204,187],
+  CLARO=[250,247,242],CLARO_FRACO=[176,168,156],VERDE=[111,207,151],VERDE_ESC=[46,125,82],VERMELHO=[176,58,46];
+ const M=18,R=192,RODAPE_Y=280,LIMITE=RODAPE_Y-7,TOPO=33;
+ let LIM=LIMITE;
  const GAP=6,COLW=(R-M-GAP)/2,X1=M,X2=M+COLW+GAP;
+ const PAD=3.8,ENTRE=4;
  const itens=itensOrc(o);
- /* jsPDF usa fonte Latin-1: emoji e setas estragam a linha inteira */
- const lp=v=>String(v===undefined||v===null?'':v).replace(/[\u2190-\u21FF\u2600-\u27BF]/g,'').replace(/[\u{1F000}-\u{1FAFF}]/gu,'').replace(/\uFE0F/g,'').trim();
- const pct=v=>fmtN(Number(v)||0,(Number(v)||0)%1?1:0)+'%';
- const pagina=()=>doc.internal.getCurrentPageInfo().pageNumber;
- const cabecalho=()=>{
-  doc.setFillColor(...CREAM);doc.rect(0,0,210,297,'F');
-  const lm=34,am=lm/MARCA_PROP;
+ /* as fontes não têm emoji nem setas: tiram-se do texto */
+ const lp=v=>String(v===undefined||v===null?'':v).replace(/[←-⇿☀-➿]/g,'').replace(/[\u{1F000}-\u{1FAFF}]/gu,'').replace(/️/g,'').trim();
+ const num=(v,casas)=>fmtN(Number(v)||0,(Number(v)||0)%1?(casas||1):0);
+ const pct=v=>num(v,2)+'%';
+ const fundo=()=>{doc.setFillColor(...CREAM);doc.rect(0,0,210,297,'F');};
+ const serif=(st,tam,cor)=>{doc.setFont(F.serif,st||'normal');doc.setFontSize(tam);doc.setTextColor(...(cor||DARK));};
+ const sans=(st,tam,cor)=>{doc.setFont(F.sans,st||'normal');doc.setFontSize(tam);doc.setTextColor(...(cor||DARK));};
+ /* rótulo espaçado: o jsPDF não conta o charSpace ao alinhar, então a conta é feita aqui (como na proposta) */
+ const esp=(t,x,yy,al,cs)=>{t=String(t);cs=cs==null?0.55:cs;const w=doc.getTextWidth(t)+cs*(t.length-1);
+  doc.text(t,al==='right'?x-w:al==='center'?x-w/2:x,yy,{charSpace:cs});};
+ const rot=(t,x,yy,al,cor,tam)=>{sans('bold',tam||6.8,cor||MUTED);esp(t,x,yy,al);};
+ const filete=(yy,x1,x2,cor,lw)=>{doc.setDrawColor(...(cor||ACCENT));doc.setLineWidth(lw||0.25);doc.line(x1==null?M:x1,yy,x2==null?R:x2,yy);};
+ const romano=n=>{let r='';[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']]
+  .forEach(([v,s])=>{while(n>=v){r+=s;n-=v;}});return r;};
+ /* texto que não pode passar da largura: corta com reticências */
+ const caber=(t,larg)=>{t=String(t);if(doc.getTextWidth(t)<=larg)return t;while(t.length>1&&doc.getTextWidth(t+'…')>larg)t=t.slice(0,-1);return t+'…';};
+ /* página de item: a marca pequena e o número do orçamento, com o filete */
+ const cabecalhoPequeno=()=>{const lm=30,am=lm/MARCA_PROP;
   doc.addImage(MARCA_PNG,'PNG',M,12,lm,am,'marca','SLOW');
-  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...DARK);
-  doc.text('DETALHAMENTO DE CÁLCULO',R,16.5,{align:'right'});
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
-  doc.text('ORC-'+pad(o.num)+'  ·  '+fmtD(today()),R,21.5,{align:'right'});
-  doc.setDrawColor(...ACCENT);doc.setLineWidth(0.7);doc.line(M,26,R,26);};
- const addPaginaOriginal=doc.addPage.bind(doc);
- doc.addPage=function(...a){const r=addPaginaOriginal(...a);cabecalho();return r;};
- cabecalho();
+  rot('DETALHAMENTO DE CÁLCULO  ·  Nº ORC-'+pad(o.num),R,16.5,'right');
+  filete(23.5);};
+ const novaPagina=()=>{doc.addPage();fundo();cabecalhoPequeno();return TOPO;};
+ const paginas=()=>doc.internal.getNumberOfPages();
+ const irPara=pg=>{while(paginas()<pg)novaPagina();doc.setPage(pg);};
 
- /* ---- as peças que imitam os cards da ficha ---- */
- const tituloCard=(x,y,larg,texto)=>{
-  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...DARK);
-  doc.text(texto,x,y,{charSpace:0.25});
-  doc.setDrawColor(...ACCENT);doc.setLineWidth(0.5);doc.line(x,y+1.7,x+larg,y+1.7);
-  return y+5.4;};
- const legenda=(x,y,larg,texto)=>{
-  doc.setFont('helvetica','normal');doc.setFontSize(6.6);doc.setTextColor(...MUTED);
-  const ls=doc.splitTextToSize(texto,larg);doc.text(ls,x,y);return y+ls.length*2.9+1.4;};
- const tabelaCol=(x,y,larg,head,body,colStyles,opcoes)=>{
-  doc.autoTable(Object.assign({startY:y,tableWidth:larg,
-   margin:{left:x,right:210-(x+larg),top:TOPO,bottom:297-RODAPE_Y+4},
-   head:head?[head]:undefined,body,theme:'grid',rowPageBreak:'avoid',
-   styles:{lineColor:BORDA,lineWidth:0.15,fillColor:WHITE,fontSize:7.3,textColor:DARK,
-    cellPadding:{top:1.7,bottom:1.7,left:2,right:2},overflow:'linebreak'},
-   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:6.6,fontStyle:'bold'},
-   columnStyles:colStyles},opcoes||{}));
-  return doc.lastAutoTable.finalY;};
- /* a faixa cinza de total que fecha cada card da ficha */
- const faixaTotal=(x,y,larg,rotulo,valor)=>{
-  doc.setFillColor(...CINZA);doc.roundedRect(x,y+1.2,larg,7.4,1.4,1.4,'F');
-  doc.setFont('helvetica','normal');doc.setFontSize(7.2);doc.setTextColor(...MUTED);
-  doc.text(rotulo,x+2.6,y+6.1);
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...DARK);
-  doc.text(valor,x+larg-2.6,y+6.1,{align:'right'});
-  return y+8.6;};
- const dir={halign:'right'};
+ /* ================= as peças das caixas (cada uma sabe a própria altura) ================= */
+ /* campo da ficha: rótulo em cima e o valor numa caixinha cinza, como um campo preenchido */
+ const desenharCampo=(x,y,w,rotulo,valor,opc)=>{opc=opc||{};
+  sans('bold',5.9,MUTED);let rt=String(rotulo).toUpperCase(),cs=0.55;
+  while(cs>0.05&&doc.getTextWidth(rt)+cs*(rt.length-1)>w)cs-=0.05;
+  if(doc.getTextWidth(rt)+cs*(rt.length-1)>w)rt=caber(rt,w);esp(rt,x,y+2.5,'',cs);
+  doc.setFillColor(...CAMPO);doc.roundedRect(x,y+3.5,w,6.9,1.3,1.3,'F');
+  serif(opc.negrito?'bold':'normal',9.4,opc.cor||DARK);
+  const v=caber(valor==null||valor===''?'—':valor,w-4.4);
+  doc.text(v,opc.direita?x+w-2.2:x+2.2,y+8.4,opc.direita?{align:'right'}:undefined);};
+ const campo=(rotulo,valor,opc)=>({h:12.4,draw:(x,y,w)=>desenharCampo(x,y,w,rotulo,valor,opc)});
+ /* dois ou três campos lado a lado, como na grade da ficha */
+ const campos=(lista)=>({h:12.4,draw:(x,y,w)=>{const g=3,cw=(w-g*(lista.length-1))/lista.length;
+  lista.forEach((c,i)=>desenharCampo(x+i*(cw+g),y,cw,c[0],c[1],c[2]));}});
+ /* texto pequeno de explicação (a legenda cinza debaixo do título, ou a dica debaixo de um campo) */
+ /* o "R$" nunca fica numa linha e o número na outra */
+ const legenda=(t,cor)=>{sans('normal',6.9);const ls=doc.splitTextToSize(lp(t).replace(/R\$ /g,()=>'R$\u00a0'),COLW-2*PAD);
+  return {h:ls.length*3.15+1.6,draw:(x,y)=>{sans('normal',6.9,cor||MUTED);doc.text(ls,x,y+2.5,{lineHeightFactor:1.3});}};};
+ /* uma linha de texto corrido (descrição detalhada): uma peça por linha, para poder continuar na outra página */
+ const linhasTexto=(t)=>{sans('normal',8.2);return doc.splitTextToSize(lp(t),COLW-2*PAD).map(l=>({h:3.9,draw:(x,y)=>{sans('normal',8.2,TEXTO2);doc.text(l,x,y+2.9);}}));};
+ const vazio=t=>({h:9,draw:(x,y,w)=>{serif('italic',9.5,MUTED);doc.text(t,x+w/2,y+5.6,{align:'center'});}});
+ /* cabeçalho das colunas (Qtd, Custo unit., Subtotal) */
+ const cabColunas=(cols)=>({h:5.2,draw:(x,y,w)=>{cols.forEach(([t,dx,al])=>rot(String(t).toUpperCase(),dx<0?x+w+dx:x+dx,y+3.2,al||'',MUTED,5.6));
+  filete(y+4.4,x,x+w,FILETE,0.2);}});
+ /* uma caixinha de valor, sem rótulo (as colunas das listas) */
+ const caixinha=(x,y,w,t,direita,tam)=>{doc.setFillColor(...CAMPO);doc.roundedRect(x,y,w,6.6,1.2,1.2,'F');
+  serif('normal',tam||9.2);const v=caber(t,w-3.6);doc.text(v,direita?x+w-1.8:x+1.8,y+4.6,direita?{align:'right'}:undefined);};
+ /* material: o nome na largura toda e, embaixo, Qtd, Custo unit. e Subtotal (como a ficha mostra no computador) */
+ const W_QTD=20,W_CUSTO=29;
+ const linhaMaterial=m=>{serif('normal',9.6);const nome=doc.splitTextToSize(lp(m.desc)||'—',COLW-2*PAD).slice(0,3);
+  const q=Number(m.qty)||0,c=Number(m.custo)||0;
+  return {h:nome.length*4.1+9.6,draw:(x,y,w)=>{serif('normal',9.6,DARK);doc.text(nome,x,y+3.4,{lineHeightFactor:1.13});
+   const yb=y+nome.length*4.1+1.2;caixinha(x,yb,W_QTD,fmtN(q,q%1?3:0),true);caixinha(x+W_QTD+2.5,yb,W_CUSTO,fmt(c),true);
+   serif('bold',9.6);doc.text(fmt(q*c),x+w,yb+4.6,{align:'right'});
+   filete(yb+8.3,x,x+w,FILETE,0.15);}};};
+ /* material numa linha só (listas longas): o nome à esquerda (até duas linhas), Qtd, Custo unit. e Subtotal */
+ const W_NOME_C=28,XQ_C=29.5,WQ_C=9.5,XC_C=40.5,WC_C=16;
+ const linhaMaterialCompacta=m=>{serif('normal',8.8);const todas=doc.splitTextToSize(lp(m.desc)||'—',W_NOME_C),nome=todas.slice(0,3);
+  if(todas.length>3)nome[2]=caber(nome[2]+'…',W_NOME_C);
+  const q=Number(m.qty)||0,c=Number(m.custo)||0,h=Math.max(7.8,nome.length*3.6+2.4);
+  return {h,draw:(x,y,w)=>{serif('normal',8.8,DARK);doc.text(nome,x,y+(nome.length>1?3.2:4.9),{lineHeightFactor:1.1});
+   const yb=y+(h-6.6)/2-0.4;caixinha(x+XQ_C,yb,WQ_C,fmtN(q,q%1?3:0),true,8.4);caixinha(x+XC_C,yb,WC_C,fmt(c),true,8.4);
+   serif('bold',8.8);doc.text(fmt(q*c),x+w,yb+4.6,{align:'right'});filete(y+h-0.2,x,x+w,FILETE,0.15);}};};
+ /* mão de obra: o tipo com o valor da hora (como o seletor da ficha), as horas e o subtotal */
+ const linhaMdo=m=>{const h=Number(m.horas)||0,vh=Number(m.valorHora)||0;
+  return {h:8.6,draw:(x,y,w)=>{const wt=w-14-2.5-22;
+   caixinha(x,y,wt,(lp(m.tipoNome)||'—')+'  ·  '+fmt(vh)+'/h',false,8.6);caixinha(x+wt+2.5,y,14,fmtN(h,h%1?2:0)+' h',true);
+   serif('bold',9.6);doc.text(fmt(h*vh),x+w,y+4.6,{align:'right'});}};};
+ /* serviço: o nome e o prestador em cima; quantidade, valor da unidade e total embaixo */
+ const linhaServico=s=>{const nome=(lp(s.desc)||'—')+(s.fornId?'  ·  '+lp(fornName(s.fornId)):'');
+  serif('normal',9.6);const ls=doc.splitTextToSize(nome,COLW-2*PAD).slice(0,2);
+  const qtd=s.qtd!=null?Number(s.qtd):1,vu=s.valorUn!=null?Number(s.valorUn):Number(s.valor)||0;
+  return {h:ls.length*4.1+9.6,draw:(x,y,w)=>{serif('normal',9.6,DARK);doc.text(ls,x,y+3.4,{lineHeightFactor:1.13});
+   const yb=y+ls.length*4.1+1.2;caixinha(x,yb,W_QTD,fmtN(qtd,qtd%1?2:0)+(s.unidade?' '+unidadeCurta(s.unidade):''),true);
+   caixinha(x+W_QTD+2.5,yb,W_CUSTO,fmt(vu),true);
+   serif('bold',9.6);doc.text(fmt(s.valor),x+w,yb+4.6,{align:'right'});filete(yb+8.3,x,x+w,FILETE,0.15);}};};
+ /* a faixa cinza de total que fecha a caixa */
+ const TOTAL_H=9.6;
+ const desenharTotal=(x,y,w,rotulo,valor)=>{doc.setFillColor(...CAMPO);doc.roundedRect(x,y+1.4,w,8,1.5,1.5,'F');
+  sans('normal',7.4,MUTED);doc.text(rotulo,x+2.8,y+6.6);serif('bold',10.6);doc.text(valor,x+w-2.8,y+6.8,{align:'right'});};
 
- /* ---- capa do documento ---- */
- let y=36;
- doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...DARK);
- doc.text('Orçamento ORC-'+pad(o.num),M,y);y+=7;
- doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...MUTED);
- const linhaTopo=[lp(cliName(o.cliId)),'Orçamento de '+fmtD(o.data),o.validade?'Entrega '+fmtD(o.validade):'',itens.length+(itens.length===1?' item':' itens')].filter(Boolean);
- const topoLinhas=doc.splitTextToSize(linhaTopo.join('   ·   '),R-M);
- doc.text(topoLinhas,M,y);y+=topoLinhas.length*4.6+5.4;
+ /* ================= a caixa e o fluxo de uma coluna ================= */
+ /* caixa = {titulo, blocos[], total?:[rótulo,valor], escura?}. Desce a coluna; se a caixa não cabe no resto da
+    página, as linhas que não couberem vão para a página seguinte, na mesma coluna, numa caixa "(continuação)". */
+ const TIT_H=7.6;
+ const fluxo=(x,caixas,pg,y)=>{const w=COLW,wi=w-2*PAD;
+  caixas.forEach(cx=>{let i=0,primeira=true;
+   while(i<cx.blocos.length){irPara(pg);
+    const n=cx.blocos.length;let h=PAD+TIT_H,j=i;
+    while(j<n){const hb=cx.blocos[j].h+(j===n-1&&cx.total?TOTAL_H:0);if(y+h+hb+PAD>LIM)break;h+=cx.blocos[j].h;j++;}
+    if(primeira&&j<n&&y>TOPO+1){const inteira=PAD+TIT_H+cx.blocos.reduce((s,b)=>s+b.h,0)+(cx.total?TOTAL_H:0)+PAD;
+     if(inteira<=70&&inteira<=LIM-TOPO){pg++;y=TOPO;continue;}}
+    if(j===i){if(y>TOPO+1){pg++;y=TOPO;continue;}h+=cx.blocos[j].h;j++;}
+    const fim=j===n;if(fim&&cx.total)h+=TOTAL_H;h+=PAD;
+    /* o cartão */
+    if(cx.escura){doc.setFillColor(...DARK);doc.roundedRect(x,y,w,h,2.6,2.6,'F');}
+    else{doc.setFillColor(...CARTAO);doc.setDrawColor(...BORDA);doc.setLineWidth(0.25);doc.roundedRect(x,y,w,h,2.6,2.6,'FD');}
+    serif('bold',11.2,cx.escura?CLARO:DARK);doc.text(cx.titulo+(primeira?'':'  (continuação)'),x+PAD,y+PAD+4.4);
+    let yy=y+PAD+TIT_H;
+    for(let k=i;k<j;k++){cx.blocos[k].draw(x+PAD,yy,wi);yy+=cx.blocos[k].h;}
+    if(fim&&cx.total)desenharTotal(x+PAD,yy,wi,cx.total[0],cx.total[1]);
+    y+=h+ENTRE;i=j;primeira=false;
+    if(!fim){pg++;y=TOPO;}}});
+  return {pg,y};};
 
- /* ---- o resumo escuro, igual ao card da direita na ficha ---- */
- const cardResumo=(x,y0,larg,c)=>{
-  const linhas=[['Custos Fixos',fmt(c.cfRat),0],['Materiais',fmt(c.mat),0],['Mão de Obra',fmt(c.mdo),0],['Serviços Terceirizados',fmt(c.serv),0]];
-  if(c.frete)linhas.push(['Frete',fmt(c.frete),0]);
-  linhas.push(['--','',0]);
-  linhas.push(['Custo Total',fmt(c.custoUnit),1]);
-  linhas.push(['Imposto'+(c.imposto?' ('+pct(c.imposto)+')':''),fmt(c.impostoVal),0]);
-  if(c.comissao||c.comissaoVal)linhas.push(['Comissão'+(c.comissao?' ('+pct(c.comissao)+')':'')+(c.comissaoNome?' — '+lp(c.comissaoNome):''),fmt(c.comissaoVal),2]);
-  if(c.maquina||c.maquinaVal)linhas.push(['Taxa da máquina'+(c.maquina?' ('+pct(c.maquina)+')':''),fmt(c.maquinaVal),0]);
-  if(c.descPct){linhas.push(['--','',0]);linhas.push(['Preço sem desconto',fmt(c.precoCheioUnit),0]);
-   linhas.push(['Desconto ('+fmtPctD(c.descPct)+'%)','- '+fmt(c.precoCheioUnit-c.precoUnit),0]);}
-  linhas.push(['--','',0]);
+ /* ================= o Resumo escuro, igual ao da ficha ================= */
+ const blocoResumo=c=>{const linhas=[['Custos Fixos',fmt(c.cfRat)],['Materiais',fmt(c.mat)],['Mão de Obra',fmt(c.mdo)],['Serviços Terceirizados',fmt(c.serv)]];
+  if(c.frete)linhas.push(['Frete',fmt(c.frete)]);
+  linhas.push(['--']);linhas.push(['Custo Total',fmt(c.custoUnit),'forte']);
+  linhas.push(['Imposto'+(c.imposto?' ('+pct(c.imposto)+')':''),fmt(c.impostoVal)]);
+  if(c.comissao||c.comissaoVal)linhas.push(['Comissão'+(c.comissao?' ('+pct(c.comissao)+')':'')+(c.comissaoNome?' — '+lp(c.comissaoNome):''),fmt(c.comissaoVal),'ouro']);
+  if(c.maquina||c.maquinaVal)linhas.push(['Taxa da máquina'+(c.maquina?' ('+pct(c.maquina)+')':''),fmt(c.maquinaVal)]);
+  if(c.descPct){linhas.push(['--']);linhas.push(['Preço sem desconto',fmt(c.precoCheioUnit)]);
+   linhas.push(['Desconto ('+fmtPctD(c.descPct)+'%)','– '+fmt(c.precoCheioUnit-c.precoUnit),'desc']);}
+  linhas.push(['--']);
   const multi=c.qty>1;
-  const alt=9.5+linhas.length*4.5+13+(c.precoManual?3.6:0)+(multi?14:0)+5;
-  if(y0+alt>RODAPE_Y){doc.addPage();y0=TOPO;}
-  doc.setFillColor(...DARK);doc.roundedRect(x,y0,larg,alt,2.5,2.5,'F');
-  let yy=y0+7;
-  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...CLARO);
-  doc.text('RESUMO',x+4,yy,{charSpace:0.25});yy+=5.5;
-  doc.setFontSize(7.3);
-  linhas.forEach(([rot,val,tipo])=>{
-   if(rot==='--'){doc.setDrawColor(70,63,56);doc.setLineWidth(0.3);doc.line(x+4,yy-1.6,x+larg-4,yy-1.6);yy+=2.2;return;}
-   doc.setFont('helvetica',tipo===1?'bold':'normal');
-   doc.setTextColor(...(tipo===2?ACCENT:tipo===1?CLARO:CLARO_FRACO));
-   doc.text(rot,x+4,yy);doc.text(val,x+larg-4,yy,{align:'right'});yy+=4.5;});
-  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...ACCENT);
-  doc.text(c.descPct?(multi?'Com desconto, por unidade':'Preço com desconto'):(multi?'Preço por unidade':'Preço Final'),x+4,yy+2.5);
-  doc.setFontSize(13);doc.text(fmt(c.precoUnit),x+larg-4,yy+3,{align:'right'});yy+=9;
-  if(c.precoManual){doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.setTextColor(...CLARO_FRACO);
-   doc.text('Ajustado manualmente',x+larg-4,yy+1.4,{align:'right'});yy+=3.6;}
-  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...CLARO_FRACO);
-  doc.text(multi?'Lucro por unidade':'Lucro estimado',x+4,yy+3.4);
-  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...(c.lucroUnit<0?VERMELHO:VERDE));
-  doc.text(fmt(c.lucroUnit),x+larg-4,yy+3.4,{align:'right'});yy+=7;
-  if(multi){
-   doc.setDrawColor(70,63,56);doc.setLineWidth(0.3);doc.line(x+4,yy,x+larg-4,yy);yy+=4.5;
-   doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...ACCENT);
-   doc.text('Total do item',x+4,yy);doc.setFontSize(11);doc.text(fmt(c.precoUnit*c.qty),x+larg-4,yy+0.4,{align:'right'});yy+=4;
-   doc.setFont('helvetica','normal');doc.setFontSize(6.2);doc.setTextColor(...CLARO_FRACO);
-   doc.text(fmtN(c.qty,c.qty%1?2:0)+' x '+fmt(c.precoUnit),x+larg-4,yy,{align:'right'});yy+=4.4;
-   doc.setFontSize(7);doc.text('Lucro total',x+4,yy);
-   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...(c.lucroUnit<0?VERMELHO:VERDE));
-   doc.text(fmt(c.lucroUnit*c.qty),x+larg-4,yy,{align:'right'});}
-  return y0+alt;};
+  const h=linhas.reduce((s,l)=>s+(l[0]==='--'?2.6:4.5),0)+11.6+(c.precoManual?3.8:0)+7+(multi?16:0);
+  return {h,draw:(x,y,w)=>{let yy=y+3.4;
+   linhas.forEach(([r,v,t])=>{if(r==='--'){doc.setDrawColor(70,63,56);doc.setLineWidth(0.3);doc.line(x,yy-1.5,x+w,yy-1.5);yy+=2.6;return;}
+    sans(t==='forte'?'bold':'normal',7.6,t==='ouro'?ACCENT:t==='forte'?CLARO:t==='desc'?[232,155,140]:CLARO_FRACO);doc.text(caber(r,w-30),x,yy);
+    serif(t==='forte'?'bold':'normal',9.6,t==='ouro'?ACCENT:t==='forte'?CLARO:t==='desc'?[232,155,140]:CLARO_FRACO);doc.text(v,x+w,yy,{align:'right'});yy+=4.5;});
+   sans('bold',8.2,ACCENT);doc.text(c.descPct?(multi?'Com desconto, por unidade':'Preço com desconto'):(multi?'Preço por unidade':'Preço Final'),x,yy+3.4);
+   serif('bold',16,ACCENT);doc.text(fmt(c.precoUnit),x+w,yy+4.2,{align:'right'});yy+=9.4;
+   if(c.precoManual){sans('normal',6.4,CLARO_FRACO);doc.text('Ajustado manualmente',x+w,yy+1,{align:'right'});yy+=3.8;}
+   sans('normal',7.4,CLARO_FRACO);doc.text(multi?'Lucro por unidade':'Lucro estimado',x,yy+3.2);
+   serif('bold',10.6,c.lucroUnit<0?[232,120,105]:VERDE);doc.text(fmt(c.lucroUnit),x+w,yy+3.4,{align:'right'});yy+=7;
+   if(multi){doc.setDrawColor(70,63,56);doc.setLineWidth(0.3);doc.line(x,yy-1,x+w,yy-1);yy+=3.6;
+    sans('bold',8.2,ACCENT);doc.text('Total do item',x,yy+1);serif('bold',12.5,ACCENT);doc.text(fmt(c.precoUnit*c.qty),x+w,yy+1.4,{align:'right'});yy+=4.6;
+    sans('normal',6.4,CLARO_FRACO);doc.text(fmtN(c.qty,c.qty%1?2:0)+' × '+fmt(c.precoUnit),x+w,yy+0.6,{align:'right'});yy+=4.4;
+    sans('normal',7.4,CLARO_FRACO);doc.text('Lucro total',x,yy+0.8);
+    serif('bold',10,c.lucroUnit<0?[232,120,105]:VERDE);doc.text(fmt(c.lucroUnit*c.qty),x+w,yy+1,{align:'right'});}}};};
 
- /* ---- um bloco por item, nas mesmas duas colunas da ficha ---- */
- itens.forEach((it,i)=>{
-  const c=composicaoDoItem(it);
-  if(y>RODAPE_Y-120){doc.addPage();y=TOPO;}
-  /* título do item, atravessando as duas colunas */
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...DARK);
-  const tit=doc.splitTextToSize('ITEM '+(i+1)+' — '+(lp(it.desc)||'(sem descrição)'),R-M);
-  doc.text(tit,M,y);y+=tit.length*5+0.5;
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
-  doc.text('Quantidade: '+fmtN(c.qty,c.qty%1?2:0)+' un'+(c.qty>1?'   ·   mão de obra, materiais e serviços abaixo valem para 1 unidade':''),M,y);
-  y+=6;
+ /* ================= página 1: a capa, como a da proposta ================= */
+ /* a marca no centro, o fio dourado, o nome do documento, a cliente e as datas. Sem valores: eles estão nas
+    páginas de cada item. "Uso interno" fica discreto no pé, porque a capa é igual à da proposta */
+ fundo();
+ {const CX=105,largura=86,lado=largura/MARCA_PROP,topo=78;
+  const centralizar=(txt,yy,cs)=>doc.text(txt,CX-(doc.getTextWidth(txt)+cs*(txt.length-1))/2,yy,{charSpace:cs});
+  doc.addImage(MARCA_PNG,'PNG',CX-largura/2,topo,largura,lado,'marca','SLOW');
+  doc.setDrawColor(...ACCENT);doc.setLineWidth(0.3);doc.line(CX-20,topo+lado+13,CX+20,topo+lado+13);
+  let yc=topo+lado+34;
+  serif('italic',30);doc.text('Detalhamento de cálculo',CX,yc,{align:'center'});
+  yc+=9;sans('bold',7,MUTED);centralizar('Nº ORC-'+pad(o.num),yc,0.9);
+  yc+=20;sans('bold',7,MUTED);centralizar('CLIENTE',yc,0.9);
+  yc+=11;serif('normal',22);
+  doc.splitTextToSize(lp(cliName(o.cliId))||'—',150).forEach(l=>{doc.text(l,CX,yc,{align:'center'});yc+=9;});
+  const datas=[o.data?'Data '+fmtD(o.data):'',o.validade?'Entrega '+fmtD(o.validade):''].filter(Boolean).join('     ·     ');
+  if(datas){yc+=3;sans('normal',9,MUTED);centralizar(datas,yc,0.25);}
+  sans('bold',6.6,VERMELHO);centralizar('USO INTERNO  ·  MOSTRA CUSTO E MARGEM  ·  NÃO ENVIAR AO CLIENTE',RODAPE_Y+5.5,0.5);}
+ const comp=itens.map(it=>composicaoDoItem(it));
 
-  const yTopo=y,pgTopo=pagina();
+ /* ================= um item por página, com as caixas da ficha ================= */
+ itens.forEach((it,i)=>{const c=comp[i];
+  let y0=novaPagina();
+  /* o título do item: o número em itálico dourado e o nome */
+  serif('italic',16,OURO_ESC);doc.text(romano(i+1),M,y0+5);
+  serif('normal',17);const tit=doc.splitTextToSize(lp(it.desc)||'(sem descrição)',R-M-48);
+  doc.text(tit,M+11,y0+5,{lineHeightFactor:1.15});
+  rot('ITEM '+(i+1)+' DE '+itens.length,R,y0+3.6,'right');
+  y0+=5+(tit.length-1)*7.2+5;
+  sans('normal',7.8,MUTED);
+  doc.text('Quantidade: '+fmtN(c.qty,c.qty%1?2:0)+(c.qty>1?'   ·   mão de obra, materiais e serviços abaixo valem para 1 unidade':''),M+11,y0);
+  const yQtd=y0;
+  y0+=3.5;filete(y0,M,R,FILETE,0.2);y0+=5;
+  const pg0=paginas();
 
-  /* ====== coluna da esquerda ====== */
-  let yl=yTopo;
-  if(lp(it.obs)){
-   yl=tituloCard(X1,yl,COLW,'DADOS');
-   doc.setFont('helvetica','normal');doc.setFontSize(7.3);doc.setTextColor(...DARK);
-   const ls=doc.splitTextToSize(lp(it.obs),COLW);
-   const corte=ls.slice(0,14);doc.text(corte,X1,yl);yl+=corte.length*3.3+5;}
+  /* coluna da esquerda */
+  const dados={titulo:'Descrição detalhada do item',blocos:linhasTexto(it.obs)};
+  const horasTxt=n=>fmtN(n,n%1?1:0)+' h';
+  const cf={titulo:'Custos Fixos (Rateio)',blocos:[legenda('Definidos em Configurações — rateados pelas horas informadas abaixo'),
+   campo('Horas para o rateio',horasTxt(c.horasCf)),
+   c.horasCf>0?legenda(fmt(c.cfHora)+' por hora × '+horasTxt(c.horasCf)+(c.horasMdo?'  ·  a mão de obra deste item soma '+horasTxt(c.horasMdo):'')+'   (custo fixo do mês '+fmt(c.cfT)+' ÷ '+fmtN(c.hmes,0)+' h)')
+    :legenda('Sem horas informadas, o custo fixo não entra no preço deste item   (custo fixo do mês '+fmt(c.cfT)+' ÷ '+fmtN(c.hmes,0)+' h = '+fmt(c.cfHora)+' por hora).',VERMELHO)],
+   total:['Total rateado',fmt(c.cfRat)]};
+  const mdo={titulo:'Mão de Obra',blocos:[legenda('Tipos e taxas definidos em Configurações — horas deste item')],total:['Total MDO',fmt(c.mdo)]};
+  const lm=c.mdoLinhas.filter(m=>m.horas||m.valorHora);
+  if(lm.length)lm.forEach(m=>mdo.blocos.push(linhaMdo(m)));else mdo.blocos.push(vazio('Nenhuma mão de obra lançada'));
+  const imp={titulo:'Impostos, Comissão & Markup',blocos:[campos([['Imposto (%)',pct(c.imposto)],['Taxa da máquina (%)',pct(c.maquina)]]),
+   campos([['Comissão (%)',pct(c.comissao)],['Quem recebe a comissão',c.comissaoNome?lp(c.comissaoNome):'Sem comissão']]),
+   campos([['Margem de lucro (%)',pct(c.markup)+(c.precoManual?' · preço à mão':'')],['Frete (R$)',fmt(c.frete)]])]};
+  if(c.descPct)imp.blocos.push(campos([['Desconto (%)',fmtPctD(c.descPct)+'%'],['Preço sem desconto',fmt(c.precoCheioUnit)]]));
 
-  yl=tituloCard(X1,yl,COLW,'CUSTOS FIXOS (RATEIO)');
-  yl=legenda(X1,yl,COLW,'Definidos em Configurações — rateados pelas horas informadas abaixo');
-  yl=tabelaCol(X1,yl,COLW,null,[
-   ['Horas para o rateio',fmtN(c.horasCf,c.horasCf%1?1:0)+' h'],
-   ['Custo fixo do mês',fmt(c.cfT)],
-   ['Horas produtivas no mês',fmtN(c.hmes,0)+' h'],
-   ['Valor da hora de oficina',fmt(c.cfHora)+'/h']],
-   {0:{cellWidth:COLW-30},1:Object.assign({cellWidth:30},dir)});
-  yl=faixaTotal(X1,yl,COLW,'Total rateado',fmt(c.cfRat))+6;
+  /* coluna da direita */
+  const mats=(it.materiais||[]).filter(m=>m.desc||m.qty||m.custo);
+  const mat={titulo:'Materiais / Insumos',blocos:[],total:['Total Materiais',fmt(c.mat)]};
+  const blocosMatCompactos=mats.length?[cabColunas([['Material',0],['Qtd',XQ_C],['Custo unit.',XC_C],['Subtotal',-0.01,'right']])].concat(mats.map(linhaMaterialCompacta)):null;
+  if(mats.length){mat.blocos.push(cabColunas([['Qtd',0],['Custo unit.',W_QTD+2.5],['Subtotal',0,'right']].map(([t,dx,al])=>al==='right'?[t,-0.01,'right']:[t,dx])));mats.forEach(m=>mat.blocos.push(linhaMaterial(m)));}
+  else mat.blocos.push(vazio('Nenhum material lançado'));
+  const servs=(it.servicos||[]).filter(s=>s.desc||s.valor);
+  const serv={titulo:'Serviços Terceirizados',blocos:[],total:['Total Serviços',fmt(c.serv)]};
+  if(servs.length){serv.blocos.push(cabColunas([['Qtd',0],['Valor un.',W_QTD+2.5],['Total',-0.01,'right']]));servs.forEach(s=>serv.blocos.push(linhaServico(s)));}
+  else serv.blocos.push(vazio('Nenhum serviço lançado'));
+  const res={titulo:'Resumo',escura:true,blocos:[blocoResumo(c)]};
 
-  yl=tituloCard(X1,yl,COLW,'MÃO DE OBRA');
-  yl=legenda(X1,yl,COLW,'Tipos e taxas definidos em Configurações — horas deste item');
-  const linhasMdo=c.mdoLinhas.filter(m=>m.horas||m.valorHora).map(m=>
-   [lp(m.tipoNome)||'—',fmtN(m.horas,m.horas%1?1:0)+' h',fmt(m.valorHora),fmt((Number(m.horas)||0)*(Number(m.valorHora)||0))]);
-  yl=tabelaCol(X1,yl,COLW,['Tipo','Horas','Valor/h','Subtotal'],
-   linhasMdo.length?linhasMdo:[[{content:'Nenhuma mão de obra lançada',colSpan:4,styles:{textColor:MUTED,halign:'center'}}]],
-   {0:{cellWidth:COLW-52},1:Object.assign({cellWidth:14},dir),2:Object.assign({cellWidth:17},dir),3:Object.assign({cellWidth:21},dir)});
-  yl=faixaTotal(X1,yl,COLW,'Total MDO',fmt(c.mdo))+6;
+  const esq=(lp(it.obs)?[dados]:[]).concat([cf,mdo,imp]),dir=[mat,serv,res];
+  /* uma página por item: mede as duas colunas e, se a mais alta não cabe, reduz o item inteiro (caixas, letras e
+     linhas na mesma proporção, como uma foto), centralizado. O texto continua texto: dá para ampliar no leitor. */
+  const altura=cx=>PAD+TIT_H+cx.blocos.reduce((s2,b)=>s2+b.h,0)+(cx.total?TOTAL_H:0)+PAD;
+  const coluna=l=>l.reduce((s2,cx)=>s2+altura(cx),0)+ENTRE*Math.max(0,l.length-1);
+  const escala=()=>Math.min(1,(LIMITE-y0)/Math.max(coluna(esq),coluna(dir)));
+  let k=escala();
+  /* lista longa: a linha compacta (uma linha por material) antes de reduzir as letras */
+  if(k<0.85&&blocosMatCompactos){mat.blocos=blocosMatCompactos;k=escala();}
+  LIM=1e9;
+  if(k<1){const tx=(1-k)*M+(R-M)*(1-k)/2,ty=(1-k)*y0;
+   /* o jsPDF calcula o alinhamento à direita sem a redução: aqui ele é feito à mão (texto alinhado à esquerda) */
+   const textoOriginal=doc.text;
+   doc.text=function(t,x,y,op){if(!op||!op.align||op.align==='left')return textoOriginal.call(this,t,x,y,op);
+    const o2=Object.assign({},op);delete o2.align;const ls=Array.isArray(t)?t:[t];
+    const lh=this.getFontSize()*(op.lineHeightFactor||this.getLineHeightFactor())/this.internal.scaleFactor;
+    ls.forEach((l,n)=>{const wl=this.getTextWidth(String(l));textoOriginal.call(this,String(l),op.align==='right'?x-wl:x-wl/2,y+n*lh,o2);});return this;};
+   try{doc.advancedAPI(d=>{d.saveGraphicsState();d.setCurrentTransformationMatrix(new d.Matrix(k,0,0,k,tx,ty));
+    fluxo(X1,esq,pg0,y0);fluxo(X2,dir,pg0,y0);d.restoreGraphicsState();});}
+   finally{doc.text=textoOriginal;}
+   sans('normal',7.2,MUTED);doc.text('reduzido a '+Math.round(k*100)+'% para caber numa página',R,yQtd,{align:'right'});}
+  else{fluxo(X1,esq,pg0,y0);fluxo(X2,dir,pg0,y0);}
+  LIM=LIMITE;});
 
-  yl=tituloCard(X1,yl,COLW,'IMPOSTOS, COMISSÃO & MARKUP');
-  const linhasPct=[['Imposto',pct(c.imposto)],['Taxa da máquina',pct(c.maquina)],['Comissão',pct(c.comissao)]];
-  if(c.comissaoNome)linhasPct.push(['Quem recebe a comissão',lp(c.comissaoNome)]);
-  if(c.descPct)linhasPct.push(['Desconto',fmtPctD(c.descPct)+'%']);
-  linhasPct.push(['Margem de Lucro',pct(c.markup)+(c.precoManual?' (preço à mão)':'')]);
-  linhasPct.push(['Frete',fmt(c.frete)]);
-  yl=tabelaCol(X1,yl,COLW,null,linhasPct,{0:{cellWidth:COLW-32},1:Object.assign({cellWidth:32},dir)});
-  const pgL=pagina();
-
-  /* ====== coluna da direita ====== */
-  doc.setPage(pgTopo);
-  let yr=yTopo;
-  yr=tituloCard(X2,yr,COLW,'MATERIAIS / INSUMOS');
-  const linhasMat=(it.materiais||[]).filter(m=>m.desc||m.qty||m.custo).map(m=>
-   [lp(m.desc)||'—',fmtN(m.qty,m.qty%1?3:0),fmt(m.custo),fmt((Number(m.qty)||0)*(Number(m.custo)||0))]);
-  yr=tabelaCol(X2,yr,COLW,['Material / Insumo','Qtd','Custo unit.','Subtotal'],
-   linhasMat.length?linhasMat:[[{content:'Nenhum material lançado',colSpan:4,styles:{textColor:MUTED,halign:'center'}}]],
-   {0:{cellWidth:COLW-50},1:Object.assign({cellWidth:13},dir),2:Object.assign({cellWidth:17},dir),3:Object.assign({cellWidth:20},dir)});
-  yr=faixaTotal(X2,yr,COLW,'Total Materiais',fmt(c.mat))+6;
-
-  yr=tituloCard(X2,yr,COLW,'SERVIÇOS TERCEIRIZADOS');
-  const linhasServ=(it.servicos||[]).filter(x=>x.desc||x.valor).map(x=>
-   [(lp(x.desc)||'—')+(x.qtd!=null&&Number(x.qtd)!==1?' ('+fmtN(Number(x.qtd),Number(x.qtd)%1?1:0)+' '+unidadeCurta(x.unidade)+' × '+fmt(x.valorUn)+')':''),x.fornId?lp(fornName(x.fornId)):'—',fmt(x.valor)]);
-  yr=tabelaCol(X2,yr,COLW,['Serviço','Prestador','Valor'],
-   linhasServ.length?linhasServ:[[{content:'Nenhum serviço lançado',colSpan:3,styles:{textColor:MUTED,halign:'center'}}]],
-   {0:{cellWidth:COLW-50},1:{cellWidth:28},2:Object.assign({cellWidth:22},dir)});
-  yr=faixaTotal(X2,yr,COLW,'Total Serviços',fmt(c.serv))+6;
-
-  yr=cardResumo(X2,yr,COLW,c);
-  const pgR=pagina();
-
-  /* as duas colunas se reencontram embaixo da mais comprida */
-  const pgFim=Math.max(pgL,pgR);
-  doc.setPage(pgFim);
-  y=(pgL===pgR?Math.max(yl,yr):(pgL>pgR?yl:yr))+11;});
-
- /* ---- fechamento do orçamento ---- */
+ /* ================= última página: o resumo do orçamento (com mais de um item) ================= */
  if(itens.length>1){
-  const totalCusto=itens.reduce((s2,it)=>s2+(Number(it.custo)||0),0);
-  const totalPreco=itens.reduce((s2,it)=>s2+(Number(it.preco)||0),0);
-  const totalLucro=itens.reduce((s2,it)=>{const c=composicaoDoItem(it);return s2+c.lucroUnit*c.qty;},0);
-  if(y>RODAPE_Y-(26+itens.length*7)){doc.addPage();y=TOPO;}
-  y=tituloCard(M,y,R-M,'RESUMO DO ORÇAMENTO');
-  const linhas=itens.map((it,i)=>{const c=composicaoDoItem(it);const lucro=c.lucroUnit*c.qty;
-   const preco=Number(it.preco)||0;
-   return [(i+1)+'. '+(lp(it.desc)||'—'),fmt(it.custo),fmt(preco),fmt(lucro),preco?fmtN(lucro/preco*100,1)+'%':'—'];});
-  linhas.push([{content:'TOTAL',styles:{fontStyle:'bold',fillColor:CINZA}},
-   {content:fmt(totalCusto),styles:{fontStyle:'bold',fillColor:CINZA,halign:'right'}},
-   {content:fmt(totalPreco),styles:{fontStyle:'bold',fillColor:CINZA,halign:'right'}},
-   {content:fmt(totalLucro),styles:{fontStyle:'bold',fillColor:CINZA,halign:'right'}},
-   {content:totalPreco?fmtN(totalLucro/totalPreco*100,1)+'%':'—',styles:{fontStyle:'bold',fillColor:CINZA,halign:'right'}}]);
-  y=tabelaCol(M,y,R-M,['Item','Custo','Preço','Lucro','Margem'],linhas,
-   {0:{cellWidth:70},1:Object.assign({cellWidth:27},dir),2:Object.assign({cellWidth:27},dir),3:Object.assign({cellWidth:27},dir),4:Object.assign({cellWidth:27},dir)},
-   {styles:{lineColor:BORDA,lineWidth:0.15,fillColor:WHITE,fontSize:8,textColor:DARK,cellPadding:{top:2.1,bottom:2.1,left:2.4,right:2.4}},
-    didParseCell:d=>{if(d.section==='body'&&d.column.index===3){const v=String(d.cell.raw&&d.cell.raw.content||d.cell.raw||'');
-     if(v.indexOf('-')>=0)d.cell.styles.textColor=VERMELHO;}}});}
+ let y=novaPagina()+6;
+ serif('italic',26);doc.text('Resumo do orçamento',M,y);
+ rot('Nº ORC-'+pad(o.num),R,y,'right');
+ y+=4.5;filete(y);y+=12;
+ /* a lista dos itens com custo, preço e lucro */
+ const xPeca=M+12,wPeca=62,xQtd=100,xCusto=128,xPreco=160;
+ const cabLista=yy=>{rot('Nº',M,yy);rot('PEÇA',xPeca,yy);rot('QTD',xQtd,yy,'center');rot('CUSTO',xCusto,yy,'right');rot('PREÇO',xPreco,yy,'right');rot('LUCRO',R,yy,'right');
+  filete(yy+3.2);return yy+3.2;};
+ y=cabLista(y);
+ itens.forEach((it,idx)=>{const c=comp[idx],qty=c.qty,preco=Number(it.preco)||0,lucro=c.lucroUnit*qty;
+  serif('normal',12);const nomeL=doc.splitTextToSize(lp(it.desc).replace(/\s×\d+$/,'')||'(sem descrição)',wPeca);
+  const alt=8.4+(nomeL.length-1)*5.1+4.4+5;
+  if(y+alt>LIMITE)y=cabLista(novaPagina()+2);
+  let b=y+8.4;
+  serif('italic',12.5,OURO_ESC);doc.text(romano(idx+1),M,b);
+  serif('normal',12);nomeL.forEach((l,i)=>doc.text(l,xPeca,b+i*5.1));
+  serif('normal',11);doc.text(fmtN(qty,qty%1?2:0),xQtd,b,{align:'center'});
+  doc.text(fmt(Number(it.custo)||0),xCusto,b,{align:'right'});doc.text(fmt(preco),xPreco,b,{align:'right'});
+  serif('normal',11,lucro<0?VERMELHO:VERDE_ESC);doc.text(fmt(lucro),R,b,{align:'right'});
+  sans('normal',7.4,MUTED);doc.text('margem '+(preco?fmtN(lucro/preco*100,1)+'%':'—'),R,b+4.4,{align:'right'});
+  y=b+(nomeL.length-1)*5.1+4.4+5;filete(y,M,R,FILETE,0.18);});
 
- /* ---- rodapé ---- */
- const n=doc.internal.getNumberOfPages();
- for(let pg=1;pg<=n;pg++){doc.setPage(pg);
-  doc.setDrawColor(...ACCENT);doc.setLineWidth(0.4);doc.line(M,RODAPE_Y,R,RODAPE_Y);
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...MUTED);
-  doc.text('USO INTERNO — mostra custo e margem. Não enviar ao cliente.',M,RODAPE_Y+5.5);
-  doc.setFont('helvetica','normal');
-  doc.text('Página '+pg+' de '+n,R,RODAPE_Y+5.5,{align:'right'});}
+ /* o total, como o "Investimento" da proposta, com custo e lucro ao lado */
+ const totalCusto=itens.reduce((s,it)=>s+(Number(it.custo)||0),0);
+ const totalPreco=itens.reduce((s,it)=>s+(Number(it.preco)||0),0);
+ const totalLucro=comp.reduce((s,c)=>s+c.lucroUnit*c.qty,0);
+ let fy=y+11;
+ if(fy+24>LIMITE)fy=novaPagina()+6;
+ rot('TOTAL DO ORÇAMENTO',R,fy,'right');
+ serif('normal',26);doc.text(fmt(totalPreco),R,fy+11.5,{align:'right'});
+ filete(fy+15.2,R-80,R);filete(fy+16.3,R-80,R);
+ rot('CUSTO TOTAL',M,fy);serif('normal',14);doc.text(fmt(totalCusto),M,fy+8);
+ rot('LUCRO ESTIMADO',M+52,fy);serif('normal',14,totalLucro<0?VERMELHO:VERDE_ESC);doc.text(fmt(totalLucro),M+52,fy+8);
+ sans('normal',7.6,MUTED);doc.text('margem '+(totalPreco?fmtN(totalLucro/totalPreco*100,1)+'%':'—'),M+52,fy+13);
+ }
+ /* rodapé da página 2 em diante: o aviso de uso interno e a numeração */
+ const n=paginas();
+ for(let pg=2;pg<=n;pg++){doc.setPage(pg);
+  filete(RODAPE_Y,M,R,FILETE,0.2);
+  serif('italic',9.5,MUTED);doc.text('Detalhamento de cálculo — uso interno, não enviar ao cliente.',M,RODAPE_Y+5.5);
+  rot(pg+' / '+n,R,RODAPE_Y+5.5,'right');}
  return doc;}
 async function gerarPdfDetalhamentoOrc(){
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  if(!itensOrc(o).length){toast('Este orçamento ainda não tem itens.','info');return;}
  if(!await libPronta('jspdf'))return;
+ await carregarFontesPdf();
  if(entregarPdf(montarPdfDetalhamentoOrc(o),'Detalhamento-ORC-'+pad(o.num)+'-'+textoParaArquivo(cliName(o.cliId))+'.pdf'))toast('PDF do detalhamento gerado — é documento interno, com custo e margem.','success',6000);}
 /* ================= PRODUÇÃO EM PDF =================
    O quadro do PCP não cabe no papel: são sete colunas lado a lado, que a folha corta.
@@ -22017,13 +22090,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.6';
+const APP_VERSAO='2026-12-01.7';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=413;
+const APP_ATUALIZACAO=414;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
