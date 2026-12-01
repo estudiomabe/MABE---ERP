@@ -47,10 +47,21 @@
             "image/png",
             "image/jpeg",
             "application/pdf",
+            "application/x-ofx",
+            "application/ofx",
+            "application/vnd.intu.qfx",
+            "text/csv",
+            "text/comma-separated-values",
+            "application/csv",
+            "text/plain",
+            "application/vnd.ms-excel",
+            "application/octet-stream",
             ".png",
             ".jpg",
             ".jpeg",
-            ".pdf"
+            ".pdf",
+            ".ofx",
+            ".csv"
           ]
         }
       ]

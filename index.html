@@ -3969,6 +3969,7 @@ function afterLogin(){document.body.classList.add('logado');
     depois da do banco, punha por cima dados mais velhos. Continua o botão "Buscar atualizações" em Configurações */
  verificarColunaOrigem();verificarColunaObsFin();verificarColunaLigacaoFin();verificarColunaCompFin();verificarColunaAnexosVenda();verificarColunaPagsVenda();conferirColunaLixeiraVnd();
  const cargas=cargasDoBanco();cargas.forEach(p=>Promise.resolve(p).then(agendarRedesenho,agendarRedesenho));
+ CARGAS_LOGIN=Promise.allSettled(cargas);
  verificarCompartilhado();
  Promise.allSettled(cargas).then(()=>{if($('modal-compart').classList.contains('open'))pintarListaCompart();
   if($('modal-destino-compart').classList.contains('open')&&DESTINO_COMPART.passo===2)pintarListaDestino();});}
@@ -14575,18 +14576,31 @@ function possivelDuplicadoFinanceiro(t,usados){const alvo=new Date(t.data+'T12:0
   &&Math.abs((new Date(String(f.data).slice(0,10)+'T12:00:00')-alvo)/864e5)<=3)||null;}
 /* o formato sai do conteúdo, não do nome: PDF começa com "%PDF", OFX tem as marcas <OFX>/<STMTTRN>, o resto é CSV */
 let FORMATO_EXTRATO='OFX';
-async function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value='';if(!file)return;
- let bytes;try{bytes=new Uint8Array(await file.arrayBuffer());}catch(e){toast('Não foi possível ler o arquivo.','error');return;}
+/* lê o arquivo: {formato, resultado} ou {erro} (excel: é planilha do Excel) */
+async function lerArquivoExtrato(file){
+ let bytes;try{bytes=new Uint8Array(await file.arrayBuffer());}catch(e){return {erro:'não foi possível abrir o arquivo'};}
  const ini=String.fromCharCode.apply(null,bytes.subarray(0,4));
- if(ini.slice(0,2)==='PK'){toast('Este arquivo é uma planilha do Excel. No banco, baixe o extrato em OFX, CSV ou PDF.','error',8000);return;}
- let resultado,formato='';
+ if(ini.slice(0,2)==='PK')return {excel:true,erro:'é uma planilha do Excel'};
+ let formato='';
  try{
-  if(ini==='%PDF'){formato='PDF';resultado=lerExtratoPdf(await textoDoPdf(bytes,inflarPdf)||[]);}
-  else{let texto;try{texto=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(e){texto=new TextDecoder('windows-1252').decode(bytes);}
-   if(/<OFX>|OFXHEADER|<STMTTRN>/i.test(texto)){formato='OFX';resultado=parseOfx(texto);}
-   else{formato='CSV';resultado=lerExtratoCsv(texto,file.name);}}}
- catch(e){toast('Erro ao ler o extrato'+(formato?' em '+formato:'')+': '+((e&&e.message)||e)+'.','error',8000);return;}
- if(resultado.erro){toast('Não consegui ler o extrato em '+formato+': '+resultado.erro+'.','error',12000);return;}
+  if(ini==='%PDF'){formato='PDF';return {formato,resultado:lerExtratoPdf(await textoDoPdf(bytes,inflarPdf)||[])};}
+  let texto;try{texto=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(e){texto=new TextDecoder('windows-1252').decode(bytes);}
+  if(/<OFX>|OFXHEADER|<STMTTRN>/i.test(texto)){formato='OFX';return {formato,resultado:parseOfx(texto)};}
+  formato='CSV';return {formato,resultado:lerExtratoCsv(texto,file.name)};}
+ catch(e){return {formato,erro:String((e&&e.message)||e)};}}
+/* o motivo de não dar para importar, para o aviso (ou '' quando dá) */
+function problemaExtrato(r){
+ if(r.excel)return 'Este arquivo é uma planilha do Excel. No banco, baixe o extrato em OFX, CSV ou PDF.';
+ if(r.erro)return 'Erro ao ler o extrato'+(r.formato?' em '+r.formato:'')+': '+r.erro+'.';
+ if(r.resultado.erro)return 'Não consegui ler o extrato em '+r.formato+': '+r.resultado.erro+'.';
+ if(!r.resultado.itens.length)return 'Nenhum lançamento encontrado neste arquivo '+r.formato+'.';
+ return '';}
+async function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value='';if(!file)return;
+ const r=await lerArquivoExtrato(file),p=problemaExtrato(r);
+ if(p){toast(p,'error',r.resultado&&r.resultado.erro?12000:8000);return;}
+ abrirRevisaoExtrato(r.formato,r.resultado);}
+/* a revisão de sempre (marcar, conferir com o saldo do banco, lançar), venha o arquivo do botão ou do Compartilhar */
+function abrirRevisaoExtrato(formato,resultado){
   const{itens,saldoBanco,dataSaldoBanco,periodo}=resultado;
   if(!itens.length){toast('Nenhum lançamento encontrado neste arquivo '+formato+'.','error');return;}
   FORMATO_EXTRATO=formato;
@@ -17500,12 +17514,14 @@ async function textoDoPdf(bytes,inflar){
   solta();}
  return linhas;}
 /* ================= COMPROVANTE RECEBIDO PELO "COMPARTILHAR" (Android) =================
-   O manifest.json põe o ERP instalado na lista do Compartilhar (imagem e PDF). O sw.js recebe o arquivo, guarda no
+   O manifest.json põe o ERP instalado na lista do Compartilhar (imagem, PDF e o OFX/CSV do extrato). O sw.js recebe o arquivo, guarda no
    cache "mabe-compartilhado" (fica lá até ser anexado ou descartado: "Agora não" mostra de novo na próxima abertura)
    e abre ./?compartilhado=1. Aqui a pessoa escolhe o lançamento, e o arquivo vai pelo mesmo caminho do 📎
    (anexarCompFin). Só no Android com o app instalado pelo Chrome; no iPhone o sistema não oferece isso.
    Desde 28/11/2026 a imagem também é lida (textoDaImagem, Tesseract no aparelho), não só o PDF. */
 const CACHE_COMPART='mabe-compartilhado';
+/* as cargas do banco do último login: o extrato compartilhado espera por elas */
+let CARGAS_LOGIN=null;
 const COMPART={itens:[],textos:[],tipo:'todas',soSem:true,busca:'',gravando:false,urls:[]};
 async function lerCompartilhados(){if(!('caches' in window))return {itens:[],textos:[]};
  const itens=[],textos=[];
@@ -17536,7 +17552,27 @@ async function verificarCompartilhado(){
  const ult=Math.max(...itens.map(hora)),doLote=itens.filter(it=>ult-hora(it)<=10000),velhos=itens.filter(it=>ult-hora(it)>10000);
  if(velhos.length&&chegouAgora){await apagarCompartilhados(velhos.map(x=>x.chave));
   toast((velhos.length>1?'Os arquivos que tinham ficado sem salvar ('+velhos.map(x=>x.file.name).join(', ')+') foram deixados de lado.':'O arquivo que tinha ficado sem salvar ('+velhos[0].file.name+') foi deixado de lado.')+' Se ainda precisar, compartilhe de novo.','info',10000);}
+ if(doLote.length===1&&!ehImagemCompart(doLote[0].file)&&await abrirExtratoCompartilhado(doLote[0]))return;
  COMPART.itens=doLote;DESTINO_COMPART.link=null;abrirDestinoCompart();}
+/* Extrato pelo Compartilhar (desde 30/11/2026): no app do banco, "Compartilhar → Mabe ERP" com o OFX, o CSV ou o PDF do
+   extrato abre direto a revisão da importação, sem baixar e procurar o arquivo. Reconhece pelo conteúdo: OFX, CSV com
+   data e valor, ou PDF com os lançamentos do extrato (o comprovante em PDF não tem, e segue para "Para onde vai?").
+   Espera o Financeiro e as configurações chegarem do banco, para o que já foi importado aparecer como já existente.
+   Sai do aparelho na hora: se a revisão for fechada sem lançar, é só compartilhar de novo. */
+async function abrirExtratoCompartilhado(it){
+ const ehCsv=/\.(csv|txt)$/i.test(it.file.name||'')||/csv|comma-separated/i.test(it.file.type||'');
+ const r=await lerArquivoExtrato(it.file),p=problemaExtrato(r);
+ if(p){
+  /* OFX ou CSV que não deu para ler não serve como comprovante nem anexo: explica e tira do aparelho */
+  if(r.formato==='OFX'||(r.formato==='CSV'&&ehCsv)||r.excel){toast(p+' Compartilhe de novo depois de conferir o arquivo.','error',12000);await apagarCompartilhados([it.chave]);return true;}
+  return false;}
+ await apagarCompartilhados([it.chave]);
+ if(!canEdit()){toast('Chegou um extrato do banco, mas seu nível de acesso não permite importar.','info',8000);return true;}
+ toast('Lendo o extrato '+r.formato+'…','info',3000);
+ if(CARGAS_LOGIN)await CARGAS_LOGIN;
+ navigate('financeiro');
+ abrirRevisaoExtrato(r.formato,r.resultado);
+ return true;}
 /* ----- "Para onde vai?" (desde 29/11/2026) -----
    O que chega pelo Compartilhar pode ir para: o Financeiro (comprovante: lê o PDF ou a imagem e preenche o lançamento,
    o caminho de antes), a Produção (foto da peça: vira o registro do dia de uma ordem do PCP, com o texto escrito na
@@ -21874,13 +21910,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-11-30.1';
+const APP_VERSAO='2026-11-30.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=406;
+const APP_ATUALIZACAO=407;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
