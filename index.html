@@ -1909,6 +1909,13 @@ body.sem-valores .ch-i-val { display:none; }
 .ofx-formato b { color:var(--text); }
 .ofx-formato .ofx-fmt-tag { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--text);border:1px solid var(--border); }
 .ofx-formato .ofx-fmt-nota { flex-basis:100%;font-size:var(--t-rotulo,12px);line-height:1.45; }
+/* notificações no celular */
+.notif-estado { font-size:var(--t-apoio,13px);font-weight:600;color:var(--text-muted); }
+.notif-estado.ok { color:var(--success); } .notif-estado.aviso { color:var(--warning);font-weight:500;line-height:1.5; }
+.lemb-notif { margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface2);display:flex;flex-direction:column;gap:8px;
+  font-size:var(--t-apoio,13px);color:var(--text); }
+.lemb-notif[hidden] { display:none; }
+.lemb-notif .btn { align-self:flex-start; }
 /* R25: os atalhos do "Mais" */
 .mais-grupo { font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 2px 7px; }
 .mais-grupo:first-child { margin-top:0; }
@@ -2710,6 +2717,11 @@ body.sem-valores .ch-i-val { display:none; }
           <button class="btn btn-primary" onclick="saveEmpresaInfo()">💾 Salvar Dados do Estúdio</button>
         </div>
       </div>
+      <div class="config-card" id="cfg-notif-card"><div class="config-title">🔔 Notificações no celular</div>
+        <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:12px;line-height:1.5">O lembrete "Verificar estoque" (dia 30, às 17h) chega como notificação do celular, no topo da tela, mesmo com o ERP fechado. Ative em cada celular que deve receber. No iPhone, o ERP precisa estar instalado na tela de início.</div>
+        <div id="notif-estado" class="notif-estado"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" id="notif-ativar" onclick="ativarNotificacoes()">🔔 Ativar neste aparelho</button><button class="btn btn-ghost" id="notif-teste" onclick="testarNotificacao()" style="display:none">Enviar teste</button><button class="btn btn-ghost" id="notif-desativar" onclick="desativarNotificacoes()" style="display:none">Desativar neste aparelho</button></div>
+      </div>
       <div class="config-card"><div class="config-title">📱 Versão do App</div>
         <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:12px">O ERP funciona instalado no celular e guarda a última versão aberta, para funcionar mesmo sem sinal. Quando sai uma versão nova, aparece um aviso no rodapé.</div>
         <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;margin-bottom:12px">
@@ -2858,7 +2870,7 @@ body.sem-valores .ch-i-val { display:none; }
 <div class="modal-overlay" id="modal-conciliacao"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">🧾 Conferência com o extrato</div><button class="modal-close" onclick="closeModal('modal-conciliacao')">✕</button></div><div class="modal-body" id="conc-corpo"></div><div class="modal-footer"><button class="btn btn-ghost" id="conc-desfazer" onclick="pedirDesfazerAjusteSaldoFin()">↩ Desfazer ajuste do saldo</button><button class="btn btn-primary" id="conc-ajustar" style="display:none" onclick="ajustarSaldoOfx()">Ajustar o saldo</button><button class="btn btn-primary" id="conc-fechar" onclick="closeModal('modal-conciliacao')">Entendi</button></div></div></div>
 <div class="modal-overlay" id="modal-fotos-prod"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">Fotos da peça</div><div class="fop-sub" id="fp-sub"></div></div><button class="modal-close" onclick="closeModal('modal-fotos-prod')">✕</button></div><div class="modal-body"><div id="fp-grade" class="fp-grade"></div><div id="fp-prog" class="fp-prog"></div></div><div class="modal-footer"><input type="file" id="fp-input" accept="image/*" multiple hidden onchange="fotosEscolhidasProd(this)"><button class="btn btn-ghost" onclick="closeModal('modal-fotos-prod')">Fechar</button><button class="btn btn-primary" id="fp-add" onclick="$('fp-input').click()">📷 Adicionar foto</button></div></div></div>
 <div class="modal-overlay" id="modal-mov-est"><div class="modal" style="max-width:420px"><div class="modal-header"><div><div class="modal-title" id="me-tit">Entrada no estoque</div><div class="fop-sub" id="me-sub"></div></div><button class="modal-close" onclick="closeModal('modal-mov-est')">✕</button></div><div class="modal-body"><label class="form-label" for="me-qtd">Quantidade (<span id="me-un">un</span>)</label><div class="me-qtd"><button type="button" class="btn btn-ghost" aria-label="Menos 1" onclick="passoMovEst(-1)">−</button><input type="text" class="form-control" id="me-qtd" inputmode="decimal" autocomplete="off" placeholder="0" oninput="pintarMovEst()" onkeydown="if(event.key==='Enter')salvarMovEst()"><button type="button" class="btn btn-ghost" aria-label="Mais 1" onclick="passoMovEst(1)">+</button></div><div id="me-efeito" class="me-efeito"></div><input type="text" class="form-control" id="me-obs" placeholder="Observação (opcional): fornecedor, pedido, motivo..." style="margin-top:12px"></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-mov-est')">Cancelar</button><button class="btn btn-primary" id="me-ok" onclick="salvarMovEst()">Registrar</button></div></div></div>
-<div class="modal-overlay" id="modal-lembrete-estoque"><div class="modal" style="max-width:460px"><div class="modal-header"><div><div class="modal-title">📦 Verificar estoque</div><div class="fop-sub">Lembrete do dia 30, às 17h</div></div><button class="modal-close" onclick="closeModal('modal-lembrete-estoque')">✕</button></div><div class="modal-body"><p id="lemb-texto" style="margin:0;font-size:var(--t-texto,15px);line-height:1.5"></p></div><div class="modal-footer"><button class="btn btn-ghost" id="lemb-depois" style="margin-right:auto" onclick="adiarLembreteEstoque()">Lembrar depois</button><button class="btn btn-ghost" onclick="abrirEstoqueDoLembrete()">Abrir o estoque</button><button class="btn btn-primary" id="lemb-feito" onclick="marcarEstoqueVerificado()">Já verifiquei</button></div></div></div>
+<div class="modal-overlay" id="modal-lembrete-estoque"><div class="modal" style="max-width:460px"><div class="modal-header"><div><div class="modal-title">📦 Verificar estoque</div><div class="fop-sub">Lembrete do dia 30, às 17h</div></div><button class="modal-close" onclick="closeModal('modal-lembrete-estoque')">✕</button></div><div class="modal-body"><p id="lemb-texto" style="margin:0;font-size:var(--t-texto,15px);line-height:1.5"></p><div id="lemb-notif" class="lemb-notif" hidden><span>Quer este aviso no celular mesmo com o ERP fechado?</span><button type="button" class="btn btn-ghost btn-sm" onclick="ativarNotificacoes().then(pintarDicaNotifLembrete)">🔔 Ativar notificações</button></div></div><div class="modal-footer"><button class="btn btn-ghost" id="lemb-depois" style="margin-right:auto" onclick="adiarLembreteEstoque()">Lembrar depois</button><button class="btn btn-ghost" onclick="abrirEstoqueDoLembrete()">Abrir o estoque</button><button class="btn btn-primary" id="lemb-feito" onclick="marcarEstoqueVerificado()">Já verifiquei</button></div></div></div>
 <div class="modal-overlay" id="modal-destino-compart"><div class="modal" style="max-width:560px"><div class="modal-header"><div><div class="modal-title">📥 Recebido pelo Compartilhar</div><div class="fop-sub">Chegou de outro aplicativo</div></div><button class="modal-close" onclick="fecharDestinoCompart()">✕</button></div><div class="modal-body">
 <div class="cpt-arqs" id="dcp-arqs"></div>
 <div class="cpt-pergunta" id="dcp-pergunta">Para onde vai?</div>
@@ -14027,6 +14039,7 @@ function abrirLembreteEstoque(ym,agora){
   :'O estoque de '+MESES[m-1].toLowerCase()+' ('+fmtD(iso)+') ainda não foi conferido.';
  $('lemb-feito').style.display=feito?'none':'';
  $('lemb-depois').style.display=feito||iso>hj?'none':'';
+ pintarDicaNotifLembrete();
  openModal('modal-lembrete-estoque');}
 /* relê a marcação no servidor antes de gravar: o outro administrador pode ter marcado outro mês nesse meio tempo */
 async function marcarEstoqueVerificado(){if(!isAdmin()){toast('Só administradores marcam o estoque como verificado.','error');return;}
@@ -18592,7 +18605,61 @@ function alternarSecCfg(card,abrir){if(!card)return;
  const on=abrir===undefined?!card.classList.contains('aberta'):!!abrir;
  card.classList.toggle('aberta',on);const b=card.querySelector(':scope > .r26-cab');if(b)b.setAttribute('aria-expanded',on?'true':'false');
  if(on&&abrir===undefined)setTimeout(()=>{if(card.getBoundingClientRect().top<70)card.scrollIntoView({block:'start'});},0);}
-function renderConfig(){montarSecoesCfg();CFG_EDITANDO=false;$('sheets-url').value=DB.config.sheetsUrl||'';const cf=DB.config.cf;
+/* ================= NOTIFICAÇÕES NO CELULAR (PUSH) =================
+   Com o ERP fechado ele não roda no celular: quem lembra é o servidor. Aqui o aparelho é inscrito no serviço de
+   notificações do celular (com a chave pública VAPID; a privada só existe nos segredos do Supabase) e o endereço vai
+   para a tabela push_inscricoes. A função lembrete-estoque do Supabase, chamada pela agenda às 17h, manda o aviso no
+   dia 30 se o estoque do mês não foi marcado; o sw.js mostra a notificação e, no toque, abre o ERP no estoque.
+   "Enviar teste" pede à função um aviso só para este aparelho. Só administradores ativam (o lembrete é deles). */
+const VAPID_PUBLICA='BDh_quK3hMoyOCU5zi2VYm1wmLZNmYOcdZ55MOggo0G132FVc_utFQYzqpgfSTfA7-VuEqS7T9xwANXfCpbHAEA';
+const FUNCAO_LEMBRETE=SUPA_URL+'/functions/v1/lembrete-estoque';
+const pushSuportado=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ehIphoneNotif=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+function bytesDaChave(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}
+const aparelhoNotif=()=>{const u=navigator.userAgent;return /Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iPhone':'Computador';};
+async function inscricaoAtual(){if(!pushSuportado())return null;
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);
+ return reg?reg.pushManager.getSubscription():null;}
+async function pintarEstadoNotif(){const el=$('notif-estado');if(!el)return;
+ const mostra=(txt,cls,a,t,d)=>{el.textContent=txt;el.className='notif-estado'+(cls?' '+cls:'');
+  $('notif-ativar').style.display=a?'':'none';$('notif-teste').style.display=t?'':'none';$('notif-desativar').style.display=d?'':'none';};
+ if(!pushSuportado()){mostra(ehIphoneNotif()?'No iPhone: instale o ERP na tela de início (Compartilhar → Adicionar à Tela de Início), abra por lá e ative aqui.':'Este navegador não recebe notificações.','aviso',false,false,false);return;}
+ if(Notification.permission==='denied'){mostra('As notificações do ERP estão bloqueadas neste aparelho. Libere nas configurações do celular (Notificações) e volte aqui.','aviso',false,false,false);return;}
+ let s=null;try{s=await inscricaoAtual();}catch(e){}
+ if(s)mostra('✔ Ativadas neste aparelho.','ok',false,true,true);else mostra('Ainda não ativadas neste aparelho.','',true,false,false);}
+async function ativarNotificacoes(){if(!isAdmin()){toast('Só administradores ativam as notificações.','error');return;}
+ if(!pushSuportado()){pintarEstadoNotif();toast(ehIphoneNotif()?'No iPhone, instale o ERP na tela de início e ative por lá.':'Este navegador não recebe notificações.','info',8000);return;}
+ const btn=$('notif-ativar');if(btn)btn.disabled=true;
+ try{const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Sem a permissão do celular as notificações não chegam.','info',7000);return;}
+  const reg=await navigator.serviceWorker.ready;
+  let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytesDaChave(VAPID_PUBLICA)});
+  const j=s.toJSON();
+  const {error}=await supa.from('push_inscricoes').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,usuario:(USER&&USER.nome)||'',aparelho:aparelhoNotif()});
+  if(error){try{await s.unsubscribe();}catch(e){}
+   if(/push_inscricoes/i.test(error.message||'')){toast(paraAdmin('Falta criar a tabela das notificações: rode supabase/migracao-notificacoes.sql no SQL Editor do Supabase.','Notificações indisponíveis no momento — avise o administrador.'),'error',10000);return;}
+   throw new Error(error.message);}
+  toast('Notificações ativadas neste aparelho.','success');}
+ catch(e){toast('Não consegui ativar: '+semJargaoDeRede(String(e&&e.message||e))+'.','error',8000);}
+ finally{if(btn)btn.disabled=false;pintarEstadoNotif();}}
+async function desativarNotificacoes(){let s=null;try{s=await inscricaoAtual();}catch(e){}
+ if(s){try{await supa.from('push_inscricoes').delete().eq('endpoint',s.endpoint);}catch(e){}try{await s.unsubscribe();}catch(e){}}
+ toast('Notificações desativadas neste aparelho.','info');pintarEstadoNotif();}
+async function testarNotificacao(){let s=null;try{s=await inscricaoAtual();}catch(e){}if(!s){pintarEstadoNotif();return;}
+ const btn=$('notif-teste');btn.disabled=true;const ctl=new AbortController(),prazo=setTimeout(()=>ctl.abort(),15000);
+ try{const r=await fetch(FUNCAO_LEMBRETE,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:SUPA_KEY},body:JSON.stringify({teste:true,endpoint:s.endpoint})});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j&&j.erro?j.erro:r.status===404?'a função lembrete-estoque ainda não foi publicada no Supabase':'o servidor respondeu '+r.status);
+  if(!(j.enviados>0))throw new Error((j.falhas&&j.falhas[0])||'nada foi enviado');
+  toast('Teste enviado: a notificação deve aparecer em alguns segundos.','success',7000);}
+ catch(e){toast('O teste não foi: '+(e&&e.name==='AbortError'?'o servidor demorou demais':semJargaoDeRede(String(e&&e.message||e)))+'.','error',10000);}
+ finally{clearTimeout(prazo);btn.disabled=false;}}
+/* na janela do lembrete: o convite para ativar, só para quem ainda não ativou neste aparelho (e pode ativar) */
+async function pintarDicaNotifLembrete(){const el=$('lemb-notif');if(!el)return;el.hidden=true;
+ if(!isAdmin()||!pushSuportado()||Notification.permission==='denied')return;
+ let s=null;try{s=await inscricaoAtual();}catch(e){}el.hidden=!!s;}
+function renderConfig(){montarSecoesCfg();CFG_EDITANDO=false;pintarEstadoNotif();$('sheets-url').value=DB.config.sheetsUrl||'';const cf=DB.config.cf;
  $('cfg-aluguel').value=cf.aluguel;$('cfg-iptu').value=cf.iptu;$('cfg-agua').value=cf.agua;$('cfg-energia').value=cf.energia;$('cfg-contador').value=cf.contador;$('cfg-outros').value=cf.outros;
  $('cfg-hmes').value=cf.hmes;if($('cfg-meta-mensal'))$('cfg-meta-mensal').value=metaMensal();$('cfg-imposto').value=cf.imposto;$('cfg-taxa-maquina').value=cf.taxaMaquina||0;$('cfg-markup').value=cf.markup;
  $('cfg-saldo-inicial').value=cf.saldoInicial||0;
@@ -21919,13 +21986,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.2';
+const APP_VERSAO='2026-12-01.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=409;
+const APP_ATUALIZACAO=410;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
@@ -22029,6 +22096,7 @@ async function instalarErp(){
   toast('Recarregue a página para instalar de novo.','info',6000);}}
 function registrarServiceWorker(){
  if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='ABRIR_ROTA'&&USER){try{abrirRota(e.data.rota);}catch(err){}}});
  navigator.serviceWorker.register('sw.js').then(reg=>{SW_REG=reg;
   if(reg.waiting&&navigator.serviceWorker.controller)mostrarAvisoAtualizacao();
   reg.addEventListener('updatefound',()=>{const novo=reg.installing;if(!novo)return;

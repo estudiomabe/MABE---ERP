@@ -11,8 +11,8 @@
    e mostrar o aviso "Nova versão disponível" dentro do app.
    ATUALIZACAO é o contador de publicações mostrado no aviso; sobe junto, e tem que bater
    com APP_VERSAO e APP_ATUALIZACAO do index.html. */
-const VERSAO = '2026-12-01.2';
-const ATUALIZACAO = 409;
+const VERSAO = '2026-12-01.3';
+const ATUALIZACAO = 410;
 const CACHE = 'mabe-erp-' + VERSAO;
 const ESSENCIAIS = [
   './',
@@ -43,6 +43,32 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if (e.data && e.data.tipo === 'ATUALIZAR') self.skipWaiting();
   if (e.data && e.data.tipo === 'VERSAO') e.source.postMessage({ tipo: 'VERSAO', versao: VERSAO, atualizacao: ATUALIZACAO });
+});
+
+/* Notificação do celular (mandada pela função lembrete-estoque do Supabase): aparece mesmo com o ERP fechado */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { corpo: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'ERP Estúdio MABE', {
+    body: d.corpo || '', icon: './icon-192.png', tag: d.tag || 'erp', renotify: true,
+    data: { url: d.url || './' }
+  }));
+});
+/* tocar na notificação: traz para a frente o ERP aberto (e pede a tela do aviso) ou abre o ERP nela */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const alvo = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const abertos = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of abertos) {
+      if (c.url.startsWith(self.registration.scope)) {
+        await c.focus();
+        c.postMessage({ tipo: 'ABRIR_ROTA', rota: new URL(alvo).hash });
+        return;
+      }
+    }
+    await self.clients.openWindow(alvo);
+  })());
 });
 
 const ehDocumento = req => req.mode === 'navigate' || req.destination === 'document';

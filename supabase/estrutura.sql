@@ -419,6 +419,20 @@ create table if not exists public.historico (
   created_at  timestamptz default now()
 );
 
+-- Aparelhos que ativaram as notificações no celular (desde 01/12/2026).
+-- `endpoint` é o endereço que o serviço de notificações do celular deu;
+-- `p256dh` e `auth` são as chaves dele para cifrar a mensagem. Quem
+-- manda o aviso é a função lembrete-estoque (supabase/functions), e a
+-- agenda que a chama está em supabase/migracao-notificacoes.sql.
+create table if not exists public.push_inscricoes (
+  endpoint    text primary key,
+  p256dh      text not null,
+  auth        text not null,
+  usuario     text,
+  aparelho    text,
+  criado_em   timestamptz default now()
+);
+
 -- Buscas que o ERP faz com frequência.
 create index if not exists idx_orcamentos_num   on public.orcamentos (num desc);
 create index if not exists idx_vendas_num       on public.vendas (num desc);
