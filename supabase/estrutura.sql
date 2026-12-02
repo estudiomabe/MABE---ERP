@@ -433,6 +433,31 @@ create table if not exists public.push_inscricoes (
   criado_em   timestamptz default now()
 );
 
+-- Notas fiscais emitidas (desde 02/12/2026), uma linha por nota, ligada ao
+-- pedido quando houver. `tipo` 'servico' (NFS-e) ou 'produto' (NF-e);
+-- `chave` é a chave de acesso da NF-e (44 números) ou o código de
+-- verificação da NFS-e; `status` 'Emitida' ou 'Cancelada'; `arquivos`
+-- [{path, nome, url}] com o PDF e o XML no Storage (orcamentos-anexos/notas/);
+-- `origem` 'manual' (registrada à mão) ou 'erp' (emitida pelo ERP).
+-- Ver supabase/migracao-notas-fiscais.sql.
+create table if not exists public.notas_fiscais (
+  id          text primary key,
+  tipo        text not null default 'servico',
+  numero      text,
+  serie       text,
+  data        date,
+  venda_id    text,
+  cli_id      text,
+  valor       numeric default 0,
+  descricao   text,
+  chave       text,
+  status      text default 'Emitida',
+  obs         text,
+  arquivos    jsonb default '[]'::jsonb,
+  origem      text default 'manual',
+  created_at  timestamptz default now()
+);
+
 -- Buscas que o ERP faz com frequência.
 create index if not exists idx_orcamentos_num   on public.orcamentos (num desc);
 create index if not exists idx_vendas_num       on public.vendas (num desc);
@@ -453,6 +478,7 @@ create unique index if not exists financeiro_um_por_parcela
   where origem = 'pedido' and pag_id is not null
     and status in ('Pago', 'Pendente') and mesclado_com is null;
 create index if not exists idx_historico_id     on public.historico (id desc);
+create index if not exists notas_fiscais_venda_idx on public.notas_fiscais (venda_id);
 create index if not exists idx_usuarios_login   on public.usuarios (login);
 
 -- =====================================================================

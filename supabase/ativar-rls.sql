@@ -177,7 +177,7 @@ declare
   tabelas text[] := array[
     'clientes','fornecedores','produtos','madeiras','ferramentas',
     'vendas','orcamentos','producao','entregas','compras',
-    'financeiro','config','historico'
+    'financeiro','config','historico','notas_fiscais'
   ];
 begin
   foreach t in array tabelas loop
@@ -281,7 +281,7 @@ alter default privileges in schema public revoke all on functions from anon;
 --   tabelas text[] := array[
 --     'clientes','fornecedores','produtos','madeiras','ferramentas',
 --     'vendas','orcamentos','producao','entregas','compras',
---     'financeiro','config','historico','usuarios'
+--     'financeiro','config','historico','notas_fiscais','usuarios'
 --   ];
 -- begin
 --   foreach t in array tabelas loop

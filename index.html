@@ -1936,6 +1936,68 @@ body.sem-valores .fin-fut-soma { display:none; }
   .fin-fut-soma { order:4;flex-basis:100%;text-align:left;margin-left:0; }
   .fin-fut-seta { margin-left:auto; }
 }
+/* Notas fiscais (02/12/2026) */
+#notas-cards { display:none; }
+.nf-aviso { margin-bottom:14px;font-size:var(--t-apoio,13px);line-height:1.55;background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:10px;padding:12px 14px; }
+.nf-aviso[hidden] { display:none; }
+.nf-sql { margin:8px 0 0;font-size:var(--t-mini,11px);line-height:1.5;background:var(--surface2);border-radius:6px;padding:9px 11px;white-space:pre;overflow-x:auto;user-select:all; }
+.nf-st-n { margin-top:4px;font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.nf-prep { margin-bottom:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden; }
+.nf-prep-topo { width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;background:none;border:none;cursor:pointer;font:inherit;color:var(--text);text-align:left; }
+.nf-prep-topo:hover { background:var(--surface2); }
+.nf-prep-tit { font-size:var(--t-campo,15px);font-weight:700; }
+.nf-prep-sub { font-size:var(--t-rotulo,12px);font-weight:700;color:var(--text-muted);background:var(--surface2);border-radius:999px;padding:2px 9px; }
+.nf-prep-n { margin-left:auto;font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.nf-prep-seta { flex-shrink:0;width:20px;height:20px;color:var(--text-muted);transition:transform 0.15s; }
+.nf-prep-topo[aria-expanded="true"] .nf-prep-seta { transform:rotate(180deg); }
+.nf-prep-corpo { border-top:1px solid var(--border);padding:6px 16px 12px; }
+.nf-prep-corpo[hidden] { display:none; }
+.nf-etapas { list-style:none;margin:0;padding:0;display:flex;flex-direction:column; }
+.nf-etapa { display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:var(--t-apoio,13px);line-height:1.45; }
+.nf-etapa:last-child { border-bottom:none; }
+.nf-etapa-marca { flex-shrink:0;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-rotulo,12px);font-weight:700;
+  border:1.5px solid var(--border);color:var(--text-muted);font-family:var(--mono); }
+.nf-etapa.feita .nf-etapa-marca { background:var(--success);border-color:var(--success);color:#fff; }
+.nf-etapa-ok { font-size:var(--t-micro,10px);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--success); }
+.nf-etapa-d { color:var(--text-muted);margin-top:2px; }
+.nf-tipo { display:inline-block;font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.04em;border-radius:6px;padding:2px 7px;border:1px solid var(--border);color:var(--text);background:var(--surface2);white-space:nowrap;font-family:var(--font); }
+.nf-tipo-produto { border-color:var(--text-muted); }
+.nf-serie { font-size:var(--t-rotulo,12px);color:var(--text-muted);font-weight:400; }
+.nf-valor { font-weight:700; }
+.nf-ped { font:inherit;font-family:var(--mono);font-size:var(--t-apoio,13px);font-weight:600;color:var(--text);background:none;border:none;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px; }
+.nf-arqs { display:inline-flex;gap:6px;flex-wrap:wrap; }
+.nf-arq { font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.04em;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 8px;text-decoration:none;background:var(--surface); }
+.nf-arq:hover { background:var(--surface2); }
+.nf-sem-arq { color:var(--text-muted); }
+.nf-vazio { text-align:center;padding:28px 16px !important;color:var(--text-muted);font-size:var(--t-apoio,13px);line-height:1.5; }
+tr.nf-cancelada td, .pedido-card.nf-cancelada .nf-valor { color:var(--text-muted); }
+tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration:line-through; }
+.nf-card-pe { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px; }
+.nf-com-nota { box-shadow:inset 0 0 0 1.5px var(--success); }
+/* formulário */
+.nf-grade-num { grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr); }
+.nf-grade-num.sem-serie { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.nf-ped-info { font-size:var(--t-rotulo,12px);color:var(--text-muted);background:var(--surface2);border-radius:8px;padding:8px 11px;line-height:1.45; }
+.nf-ped-info[hidden] { display:none; }
+.nf-arq-cab { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px; }
+.nf-arq-lista { display:flex;flex-direction:column;gap:6px; }
+.nf-arq-linha { display:flex;align-items:center;gap:10px;font-size:var(--t-apoio,13px);background:var(--surface2);border-radius:8px;padding:7px 10px;min-width:0; }
+.nf-arq-linha a, .nf-arq-linha > span:nth-child(2) { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.nf-arq-linha a { color:var(--text);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px; }
+.nf-arq-tipo { flex-shrink:0;font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.04em;border:1px solid var(--border);border-radius:5px;padding:1px 6px;background:var(--surface); }
+.nf-arq-sobe { flex-shrink:0;font-size:var(--t-mini,11px);color:var(--text-muted); }
+.nf-arq-x { margin-left:auto;flex-shrink:0;width:30px;height:30px;border:none;background:none;color:var(--text-muted);cursor:pointer;border-radius:6px;font-size:14px; }
+.nf-arq-x:hover { background:var(--surface);color:var(--danger); }
+.nf-arq-vazio, .nf-arq-dica { font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.45; }
+.nf-arq-dica { margin-top:6px; }
+@media (max-width:860px){
+  #notas-tabela { display:none; }
+  #notas-cards { display:block; }
+  .nf-prep-topo { flex-wrap:wrap;row-gap:2px;padding:10px 14px; }
+  .nf-prep-n { order:4;flex-basis:100%;margin-left:0; }
+  .nf-prep-seta { margin-left:auto; }
+}
+@media (max-width:520px){ .nf-grade-num { grid-template-columns:minmax(0,1fr) 76px; } .nf-grade-num > .form-group:last-child { grid-column:1 / -1; } .nf-grade-num.sem-serie { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .nf-grade-num.sem-serie > .form-group:last-child { grid-column:auto; } }
 /* orçamento aberto: o quadro das observações gerais, entre o cabeçalho e os itens */
 .orcd-obs-card { margin-top:14px; }
 .orcd-obs-topo { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px; }
@@ -2062,6 +2124,7 @@ body.sem-valores .fin-fut-soma { display:none; }
     <div class="nav-item" onclick="navigate('portfolio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Portfólio<span class="nav-badge" id="badge-portfolio" style="display:none">!</span></div>
     <span class="nav-label">Financeiro</span>
     <div class="nav-item" onclick="navigate('financeiro')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</div>
+    <div class="nav-item" onclick="navigate('notas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6"/><path d="M9 17h4"/><path d="M8 9h2"/></svg>Notas fiscais</div>
     <div class="nav-item" onclick="navigate('centrocustos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 3.5"/></svg>Centro de Custos</div>
     <div class="nav-item" onclick="navigate('relatorios')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Relatórios</div>
     <span class="nav-label">Compras</span>
@@ -2250,6 +2313,21 @@ body.sem-valores .fin-fut-soma { display:none; }
         <div id="fin-conferir-corpo"></div>
       </div>
       <div id="fin-datas-view" style="display:none"></div>
+    </div>
+
+    <!-- NOTAS FISCAIS (02/12/2026): as notas emitidas, ligadas ao pedido; a emissão pelo ERP vem por etapas -->
+    <div class="section" id="section-notas">
+      <div class="nf-aviso" id="nfs-aviso" hidden><div class="so-admin"><b>Falta um passo no banco para guardar as notas.</b> Rode este comando no SQL Editor do Supabase e recarregue o ERP:<pre class="mono nf-sql" id="nfs-sql"></pre></div><div class="so-equipe">O registro de notas ainda não está disponível — avise o administrador.</div></div>
+      <div class="stat-row" id="nfs-stats">
+        <div class="stat-box"><div class="stat-value nf-valor" id="nfs-st-mes">R$0</div><div class="stat-label" id="nfs-st-mes-rot">Emitidas no mês</div><div class="nf-st-n" id="nfs-st-mes-n"></div></div>
+        <div class="stat-box"><div class="stat-value nf-valor" id="nfs-st-ano">R$0</div><div class="stat-label" id="nfs-st-ano-rot">Emitidas no ano</div><div class="nf-st-n" id="nfs-st-ano-n"></div></div>
+        <div class="stat-box"><div class="stat-value nf-valor" id="nfs-st-serv">R$0</div><div class="stat-label">Serviço (NFS-e) no ano</div><div class="nf-st-n" id="nfs-st-serv-n"></div></div>
+        <div class="stat-box"><div class="stat-value nf-valor" id="nfs-st-prod">R$0</div><div class="stat-label">Produto (NF-e) no ano</div><div class="nf-st-n" id="nfs-st-prod-n"></div></div>
+      </div>
+      <div class="nf-prep" id="nfs-prep"><button type="button" class="nf-prep-topo" id="nfs-prep-topo" aria-expanded="false" aria-controls="nfs-prep-corpo" onclick="alternarPreparoNf()"><span class="nf-prep-tit">Emitir nota pelo ERP</span><span class="nf-prep-sub">em preparação</span><span class="nf-prep-n" id="nfs-prep-n"></span><svg class="nf-prep-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="nf-prep-corpo" id="nfs-prep-corpo" hidden></div></div>
+      <div class="period-bar"><div class="fin-busca"><svg class="fin-busca-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="text" class="form-control" id="nfs-busca" placeholder="Buscar: número, cliente, pedido, valor…" autocomplete="off" enterkeyhint="search" aria-label="Buscar nas notas" oninput="filtrarNotas()" onkeydown="if(event.key==='Escape'){event.preventDefault();limparBuscaNotas();}"><button type="button" class="fin-busca-x" id="nfs-busca-x" aria-label="Limpar a busca" title="Limpar" onclick="limparBuscaNotas()" style="display:none">✕</button></div><select class="form-control" id="nfs-f-tipo" style="width:auto;min-width:150px" aria-label="Tipo de nota" onchange="filtrarNotas()"><option value="">Serviço e produto</option><option value="servico">Serviço (NFS-e)</option><option value="produto">Produto (NF-e)</option></select><select class="form-control" id="nfs-f-status" style="width:auto;min-width:130px" aria-label="Situação" onchange="filtrarNotas()"><option value="">Todas</option><option>Emitida</option><option>Cancelada</option></select><span id="nfs-rotulo" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span></div>
+      <div id="notas-cards"></div>
+      <div class="table-wrapper" id="notas-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Notas emitidas</div></div><table><thead><tr><th>Tipo</th><th>Número</th><th>Emissão</th><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Situação</th><th>Arquivos</th><th>Ações</th></tr></thead><tbody id="tb-notas"></tbody></table></div>
     </div>
 
     <div class="section" id="section-centrocustos">
@@ -2967,6 +3045,18 @@ body.sem-valores .fin-fut-soma { display:none; }
 </div></div>
 </div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-usuarios')">Cancelar</button><button class="btn btn-primary" onclick="saveUsuario()">Salvar</button></div></div></div>
 
+<!-- MODAL NOTA FISCAL (registrar a nota emitida fora do ERP) -->
+<div class="modal-overlay" id="modal-notafiscal"><div class="modal"><div class="modal-header"><div class="modal-title" id="mnf-title">Registrar nota fiscal</div><button class="modal-close" onclick="closeModal('modal-notafiscal')">✕</button></div><div class="modal-body"><input type="hidden" id="nfr-id"><div class="form-grid">
+<div class="form-grid form-2"><div class="form-group"><label class="form-label" for="nfr-tipo">Tipo de nota *</label><select class="form-control" id="nfr-tipo" onchange="nfrTipoMudou()"><option value="servico">Serviço (NFS-e)</option><option value="produto">Produto (NF-e)</option></select></div><div class="form-group"><label class="form-label" for="nfr-venda">Pedido</label><select class="form-control" id="nfr-venda" onchange="nfrPedidoMudou()"></select></div></div>
+<div class="nf-ped-info" id="nfr-pedido-info" hidden></div>
+<div class="form-group"><label class="form-label" for="nfr-cli">Cliente</label><select class="form-control" id="nfr-cli"></select></div>
+<div class="form-grid nf-grade-num"><div class="form-group"><label class="form-label" for="nfr-numero">Número *</label><input type="text" class="form-control mono" id="nfr-numero" inputmode="numeric" autocomplete="off" placeholder="Ex: 125"></div><div class="form-group" id="nfr-serie-g"><label class="form-label" for="nfr-serie">Série</label><input type="text" class="form-control mono" id="nfr-serie" inputmode="numeric" autocomplete="off" placeholder="1"></div><div class="form-group"><label class="form-label" for="nfr-data">Emissão *</label><input type="date" class="form-control" id="nfr-data"></div></div>
+<div class="form-grid form-2"><div class="form-group"><label class="form-label" for="nfr-valor">Valor da nota (R$) *</label><input type="number" class="form-control" id="nfr-valor" step="0.01" min="0" placeholder="0,00"></div><div class="form-group"><label class="form-label" for="nfr-status">Situação</label><select class="form-control" id="nfr-status"></select></div></div>
+<div class="form-group"><label class="form-label" for="nfr-chave" id="nfr-chave-rot">Código de verificação</label><input type="text" class="form-control mono" id="nfr-chave" autocomplete="off" placeholder="Opcional — vem na nota"></div>
+<div class="form-group"><label class="form-label" for="nfr-desc">Descrição na nota</label><textarea class="form-control" id="nfr-desc" rows="3" style="resize:vertical;font-family:var(--font)" placeholder="O que a nota descreve (vem dos itens do pedido)"></textarea></div>
+<div class="form-group"><label class="form-label" for="nfr-obs">Observações</label><input type="text" class="form-control" id="nfr-obs" placeholder="Ex: nota só da parte de montagem"></div>
+<div class="form-group"><div class="nf-arq-cab"><span class="form-label" style="margin:0">Arquivos da nota</span><button type="button" class="btn btn-ghost btn-sm" onclick="$('nfr-arq-input').click()">📎 Anexar PDF ou XML</button></div><input type="file" id="nfr-arq-input" multiple accept=".pdf,.xml,application/pdf,text/xml,application/xml" style="display:none" onchange="nfrArquivosEscolhidos(this)"><div id="nfr-arquivos" class="nf-arq-lista"></div><div class="nf-arq-dica">Com o XML, o ERP preenche sozinho o número, a data, o valor e a chave que estiverem em branco.</div></div>
+</div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-notafiscal')">Cancelar</button><button class="btn btn-primary" id="nfr-salvar" onclick="salvarNota()">Salvar</button></div></div></div>
 <!-- MODAL IMPORTAR NF-e -->
 <div class="modal-overlay" id="modal-nf"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">📥 Importar Nota Fiscal</div><button class="modal-close" onclick="closeModal('modal-nf')">✕</button></div><div class="modal-body">
  <div id="nf-cabecalho" style="background:var(--surface2);border-radius:10px;padding:14px 16px;margin-bottom:14px"></div>
@@ -3671,7 +3761,7 @@ const DKEY='erp_mabe_db_v2', SKEY='erp_mabe_session', LASTSEC_KEY='erp_mabe_last
 let DB=null, USER=null;
 function defaultDB(){return{
  usuarios:[{id:'u1',login:'admin',senha:'admin123',nome:'Administrador',perfil:'Administrador',status:'Ativo',ultimo:''}],
- clientes:[],produtos:[],madeiras:[],vendas:[],orcamentos:[],producao:[],financeiro:[],fornecedores:[],compras:[],ferramentas:[],entregas:[],historico:[],
+ clientes:[],produtos:[],madeiras:[],vendas:[],orcamentos:[],producao:[],financeiro:[],fornecedores:[],compras:[],ferramentas:[],entregas:[],historico:[],notas:[],
  config:{sheetsUrl:'',ultimaImportacaoOfx:'',cf:{aluguel:0,iptu:0,agua:0,energia:0,contador:0,outros:0,hmes:176,hsocio:0,haux:0,imposto:6,markup:60,taxaMaquina:0,saldoInicial:0,pixAntecipado:50,taxaParc1:0,taxaParc2:0,taxaParc3:0,taxaParc4:0,taxaParc5:0,taxaParc6:0,taxaParc7:0,taxaParc8:0,taxaParc9:0,taxaParc10:0,prazoOrcDias:15,metaMensal:30000},custosFixosExtras:[],mdoTipos:[{id:'socio',nome:'Sócio',valorHora:0},{id:'auxiliar',nome:'Auxiliar',valorHora:0}],temposProducao:{},folhaPagamento:[],empresa:{endereco:'',bairro:'',cep:'',cidade:'',estado:'',telefone:'',email:'',site:''}},
  seq:{venda:1,compra:1,orc:1,op:1}};}
 function loadDB(){try{DB=JSON.parse(localStorage.getItem(DKEY));}catch(e){DB=null;}
@@ -3764,7 +3854,7 @@ async function buscarAtualizacoesManual(){if(!DB.config.sheetsUrl){toast('Config
    Usuários e Configurações são exclusivos do Administrador. */
 const NIVEIS={
  'Administrador':{desc:'Acesso total, incluindo Usuários, Configurações e Folha de Pagamento.',edita:true,valores:true,secoes:null},
- 'Financeiro':{desc:'Tudo, exceto Usuários e Configurações — não altera custos padrão nem a folha.',edita:true,valores:true,secoes:['dashboard','calendario','tarefas','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','centrocustos','relatorios','compras','fornecedores','servicos','comissoes','documentos','clientes','historico']},
+ 'Financeiro':{desc:'Tudo, exceto Usuários e Configurações — não altera custos padrão nem a folha.',edita:true,valores:true,secoes:['dashboard','calendario','tarefas','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','notas','centrocustos','relatorios','compras','fornecedores','servicos','comissoes','documentos','clientes','historico']},
  'Produção':{desc:'Calendário, Tarefas, PCP, Máquinas, Estoque, Pedidos e Clientes. Não vê Financeiro, Orçamentos, custos nem valores em R$.',edita:true,valores:false,secoes:['dashboard','calendario','tarefas','vendas','pcp','entregas','ferramentas','insumos','portfolio','clientes']},
  'Consulta':{desc:'Mesmas telas do nível Produção, somente leitura.',edita:false,valores:false,secoes:['dashboard','calendario','tarefas','vendas','pcp','entregas','ferramentas','insumos','portfolio','clientes']}
 };
@@ -4047,6 +4137,7 @@ function cargasDoBanco(){
   carregarEntregasSupabase(),
   carregarComprasSupabase(),
   carregarFinanceiroSupabase(),
+  carregarNotasSupabase(),
   carregarConfigSupabase(),
   carregarHistoricoSupabase()];}
 /* As cargas chegam uma a uma, em ordem imprevisível. Em vez de redesenhar
@@ -4130,14 +4221,14 @@ function prepararOrdenacao(sec){
   th.addEventListener('click',()=>ordenarTabela(th));});}
 
 /* ================= NAVEGAÇÃO ================= */
-const TITLES={dashboard:'Dashboard',tarefas:'Tarefas',clientes:'Clientes — CRM',orcamentos:'Orçamentos',vendas:'Pedidos',pcp:'Produção — PCP',entregas:'Entregas & Instalações',ferramentas:'Máquinas & Ferramentas',calendario:'Calendário de Entregas',insumos:'Material/Insumo & Estoque',portfolio:'Portfólio & Estoque',madeiras:'Estoque de Madeiras',financeiro:'Financeiro',centrocustos:'Centro de Custos',relatorios:'Relatórios',fornecedores:'Fornecedores',servicos:'Serviços Terceirizados',comissoes:'Comissões',documentos:'Documentos — Modelo do Orçamento',compras:'Ordens de Compra',usuarios:'Usuários',historico:'Histórico de Edições',configuracoes:'Configurações'};
+const TITLES={dashboard:'Dashboard',tarefas:'Tarefas',clientes:'Clientes — CRM',orcamentos:'Orçamentos',vendas:'Pedidos',pcp:'Produção — PCP',entregas:'Entregas & Instalações',ferramentas:'Máquinas & Ferramentas',calendario:'Calendário de Entregas',insumos:'Material/Insumo & Estoque',portfolio:'Portfólio & Estoque',madeiras:'Estoque de Madeiras',financeiro:'Financeiro',notas:'Notas fiscais',centrocustos:'Centro de Custos',relatorios:'Relatórios',fornecedores:'Fornecedores',servicos:'Serviços Terceirizados',comissoes:'Comissões',documentos:'Documentos — Modelo do Orçamento',compras:'Ordens de Compra',usuarios:'Usuários',historico:'Histórico de Edições',configuracoes:'Configurações'};
 /* No celular o titulo longo empurrava o botao '+ Novo' para a linha de baixo.
    So os nomes que sobram estao aqui; o resto usa o titulo normal. */
 const TITULOS_CURTOS={clientes:'Clientes',pcp:'Produção',entregas:'Entregas',ferramentas:'Máquinas',
  calendario:'Calendário',insumos:'Material/Insumo',portfolio:'Portfólio',madeiras:'Madeiras',
  compras:'Compras',historico:'Histórico',servicos:'Serviços',documentos:'Documentos'};
-const NEWABLE=['clientes','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','fornecedores','servicos','comissoes','compras','usuarios'];
-const BTN_NEW_LABELS={orcamentos:'Novo Orçamento',financeiro:'Adicionar Lançamento',servicos:'Cadastrar Novo Serviço Terceirizado',comissoes:'Nova Pessoa'};
+const NEWABLE=['clientes','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','notas','fornecedores','servicos','comissoes','compras','usuarios'];
+const BTN_NEW_LABELS={orcamentos:'Novo Orçamento',financeiro:'Adicionar Lançamento',notas:'Registrar nota',servicos:'Cadastrar Novo Serviço Terceirizado',comissoes:'Nova Pessoa'};
 let CUR='dashboard';
 /* ================= ROLAGEM ENTRE TELAS =================
    Todas as telas rolam no mesmo #content. Sem isto, a tela nova abria no meio
@@ -4280,6 +4371,7 @@ function navigate(sec){
  if(sec==='entregas'||sec==='calendario')carregarEntregasSupabase();
  if(sec==='compras')carregarComprasSupabase();
  if(sec==='financeiro'||sec==='centrocustos')carregarFinanceiroSupabase();
+ if(sec==='notas'){carregarNotasSupabase();carregarVendasSupabase();}
  /* (r4) o Financeiro mostra dos pedidos o rótulo, a linha de pagamento e os comprovantes dela: a lista de pedidos de
     horas atrás deixava a conta lançada em outro aparelho como "solta" (o 📎 e o Mesclar fora da linha do pedido) */
  if(sec==='financeiro')carregarVendasSupabase();
@@ -4287,7 +4379,7 @@ function navigate(sec){
  if(sec==='historico')carregarHistoricoSupabase();
  if(sec==='usuarios')carregarUsuariosSupabase();
  if(sec==='tarefas')carregarTarefas();}
-function renderSection(s){const map={dashboard:renderDashboard,tarefas:renderTarefas,clientes:renderClientes,insumos:renderInsumos,portfolio:renderPortfolio,madeiras:renderMadeiras,vendas:renderVendas,orcamentos:renderOrcamentos,pcp:renderPCP,entregas:renderEntregas,ferramentas:renderFerramentas,calendario:renderCalendario,financeiro:renderFinanceiro,centrocustos:renderCentroCustos,relatorios:renderRelatorios,servicos:renderServicos,comissoes:renderComissoes,documentos:renderDocumentos,fornecedores:renderFornecedores,compras:renderCompras,usuarios:renderUsuarios,historico:renderHistorico,configuracoes:renderConfig};(map[s]||function(){})();}
+function renderSection(s){const map={dashboard:renderDashboard,tarefas:renderTarefas,clientes:renderClientes,insumos:renderInsumos,portfolio:renderPortfolio,madeiras:renderMadeiras,vendas:renderVendas,orcamentos:renderOrcamentos,pcp:renderPCP,entregas:renderEntregas,ferramentas:renderFerramentas,calendario:renderCalendario,financeiro:renderFinanceiro,notas:renderNotas,centrocustos:renderCentroCustos,relatorios:renderRelatorios,servicos:renderServicos,comissoes:renderComissoes,documentos:renderDocumentos,fornecedores:renderFornecedores,compras:renderCompras,usuarios:renderUsuarios,historico:renderHistorico,configuracoes:renderConfig};(map[s]||function(){})();}
 /* ================= BUSCA GLOBAL =================
    Filtra a seção aberta, como antes, e ao mesmo tempo procura em todos os
    cadastros. Tocar num resultado abre o próprio registro, do mesmo jeito que
@@ -4539,6 +4631,7 @@ function renderTarefas(){const el=$('tarefas-abertas');if(!el||TAR_ARR)return;
 function openNew(){if(!guard())return;
  switch(CUR){
   case 'tarefas':openTarefa();break;
+  case 'notas':novaNota();break;
   case 'clientes':openCliente();break;
   case 'insumos':openProduto('Insumo');break;
   case 'portfolio':openProduto('Portfólio');break;
@@ -7588,7 +7681,7 @@ function renderVendas(){syncPerBar('vnd-per',PER_VND);
  const expandido=VND_EXPANDIDOS.has(v.id);
  const chevron=itens.length?'<button class="btn btn-ghost btn-sm" style="padding:3px 7px;margin-right:4px" title="'+(expandido?'Recolher itens':'Ver itens do pedido')+'" onclick="event.stopPropagation();toggleItensVenda(\''+v.id+'\')">'+(expandido?'▾':'▸')+'</button>':'<span style="display:inline-block;width:29px"></span>';
  const abrirPedido='if(event.target.closest(\'button,select,label,a,input,.status-drop\'))return;editVenda(\''+v.id+'\')';
- const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+plural(itens.length,'item','itens')+'</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+esc(v.status||'—')+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="event.stopPropagation();abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
+ const linhaHeader='<tr style="cursor:pointer" onclick="'+abrirPedido+'"><td class="mono" style="white-space:nowrap">'+chevron+'V-'+pad(v.num)+'</td><td class="mono">'+fmtD(v.data)+'</td><td>'+prazoPedidoCelula(v)+entregueEmHtml(v)+'</td><td>'+esc(cliName(v.cliId))+'</td><td>'+plural(itens.length,'item','itens')+'</td><td class="mono" style="font-weight:700">'+fmt(v.total)+'</td><td>'+esc(v.pag||'—')+'</td><td><span class="badge '+stB+'">'+esc(v.status||'—')+'</span>'+seloFinPendente(v)+(v.status==='Cancelado'?'':barraPagoHtml(v,'vnd-pago'))+'</td><td>'+statusPcpCelula(v)+'</td><td><div style="display:flex;gap:4px;align-items:center">'+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="event.stopPropagation();addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')+(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="event.stopPropagation();gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')+botaoNotaPedido(v,true)+((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="event.stopPropagation();duplicarVenda(\''+v.id+'\')">⧉</button>':'')+actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')")+'</div></td></tr>';
  let linhasItens='';
  if(expandido&&itens.length){
   linhasItens=itens.map(it=>'<tr class="venda-item-row sub-row" style="background:var(--surface2);cursor:pointer" onclick="'+abrirPedido+'"><td></td><td></td><td></td><td colspan="2" style="padding:5px 14px;font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">• '+esc(it.desc||'—')+'</td><td class="mono" style="font-size:var(--t-mini,11px);font-weight:600;color:var(--text)">'+fmt((it.qty||1)*(it.preco||0))+'</td><td class="mono" style="font-size:var(--t-mini,11px);font-weight:400;color:rgba(122,111,98,0.85)">'+(it.qty||1)+' × '+fmt(it.preco||0)+'</td><td></td><td></td><td></td></tr>').join('');
@@ -7610,7 +7703,7 @@ function renderVendasCards(lista,vazio){
    :'<span style="font-size:var(--t-apoio,13px);color:var(--text-muted)">sem itens</span>';
   const acoes=((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" onclick="addItemVendaLista(\''+v.id+'\')">+ Item</button>':'')
    +(verValores()?'<button class="btn btn-ghost btn-sm" title="Gerar Recibo (PDF)" onclick="gerarReciboVenda(\''+v.id+'\')">🧾</button>':'')
-   +'<button class="btn btn-ghost btn-sm" title="Nota Fiscal" onclick="abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>'
+   +botaoNotaPedido(v,false)
    +((canEdit()&&verValores())?'<button class="btn btn-ghost btn-sm" title="Duplicar pedido" onclick="duplicarVenda(\''+v.id+'\')">⧉</button>':'')
    +actionBtns("editVenda('"+v.id+"')","delVenda('"+v.id+"')");
   return '<div class="pedido-card" style="cursor:pointer" onclick="if(event.target.closest(\'button,select,label,a,input,.status-drop\'))return;editVenda(\''+v.id+'\')">'
@@ -7671,7 +7764,6 @@ async function duplicarOrcamento(id){
  commit('criar','Orçamentos','ORC-'+pad(novo.num)+' duplicado de ORC-'+pad(o.num));
  toast('Orçamento ORC-'+pad(novo.num)+' criado a partir de ORC-'+pad(o.num)+'.','success',6000);}
 
-function abrirInfoNotaFiscal(id){openModal('modal-nfe-info');}
 /* Pedido e recibo no mesmo desenho da proposta: cabeçalho com a marca e o contato, título em itálico
    + número, filete dourado, dados do pedido, peças numeradas, total e assinaturas, rodapé numerado. */
 /* Imprime o recibo do pedido aberto — o mesmo PDF do botão 🧾 da lista.
@@ -14412,6 +14504,237 @@ function delFerramenta(id){if(!guard())return;const f=DB.ferramentas.find(x=>x.i
   const {error}=await supa.from('ferramentas').delete().eq('id',id);if(error)throw error;
   commit('excluir','Máquinas',f.nome);syncSheets('ferramentas','delete',{id});});}
 
+/* ================= NOTAS FISCAIS (02/12/2026) =================
+   Etapa 1 de "emitir nota pelo ERP": o arquivo das notas que o estúdio já emite (no portal da Prefeitura ou da SEFAZ),
+   cada uma ligada ao pedido, com o PDF e o XML. Nem todo pedido tem nota: ela só existe quando alguém a registra aqui
+   (pela seção ou pelo 📋 do pedido). Quando o ERP passar a emitir, a nota emitida cai nesta mesma lista.
+   Os dados ficam na tabela notas_fiscais. Sem ela (o SQL ainda não rodou) a seção mostra o comando e trava o registro,
+   para ninguém preencher uma nota e perder tudo no salvar. */
+let NF_TABELA=null; /* null: ainda não sei; true: a tabela responde; false: falta criar */
+const NF_TIPOS={servico:{curto:'Serviço',nome:'Serviço (NFS-e)',doc:'NFS-e',chave:'Código de verificação'},
+ produto:{curto:'Produto',nome:'Produto (NF-e)',doc:'NF-e',chave:'Chave de acesso (44 números)'}};
+const NF_STB={'Emitida':'badge-success','Cancelada':'badge-danger'};
+const NF_FILTRO={tipo:'',status:'',busca:''};
+let NF_PREP_ABERTO=false;
+const NF_SQL="create table if not exists public.notas_fiscais (\n  id text primary key,\n  tipo text not null default 'servico',\n  numero text,\n  serie text,\n  data date,\n  venda_id text,\n  cli_id text,\n  valor numeric default 0,\n  descricao text,\n  chave text,\n  status text default 'Emitida',\n  obs text,\n  arquivos jsonb default '[]'::jsonb,\n  origem text default 'manual',\n  created_at timestamptz default now()\n);\ncreate index if not exists notas_fiscais_venda_idx on public.notas_fiscais (venda_id);";
+/* o caminho até emitir pelo ERP: cada etapa concluída vira feito:true numa próxima versão */
+const NF_ETAPAS=[
+ {feito:true,t:'Seção de Notas fiscais no ERP',d:'Guarda as notas emitidas, ligadas ao pedido, com o PDF e o XML.'},
+ {feito:false,t:'Confirmar com o contador que nota sai em cada venda',d:'Móvel feito aqui: NF-e (produto, SEFAZ-RJ) ou NFS-e (serviço)? A montagem sai separada? Incluir o CNAE de fabricação de móveis? Códigos do serviço, NCM, CFOP e CSOSN.'},
+ {feito:false,t:'Certificado digital A1 do CNPJ',d:'O arquivo .pfx com senha, que assina as notas. Vale 1 ano.'},
+ {feito:false,t:'Inscrições e credenciamentos',d:'Inscrição municipal e alvará em dia (a nota de serviço do Rio sai pelo Emissor Nacional desde 01/01/2026); para nota de produto, inscrição estadual ativa e habilitação como emissor de NF-e na SEFAZ-RJ.'},
+ {feito:false,t:'Contratar um emissor com ligação para o ERP',d:'Um serviço que recebe os dados do ERP e transmite a nota ao Emissor Nacional (serviço) e à SEFAZ-RJ (produto). Ex.: Focus NFe, a partir de cerca de R$ 95 por mês.'},
+ {feito:false,t:'Fechar o banco do ERP e cadastrar os dados fiscais',d:'Antes de ligar a emissão, o acesso ao banco precisa de login. Depois: dados da empresa (inscrições, regime), dos clientes (CPF/CNPJ e endereço completo com CEP) e dos produtos e serviços (códigos).'},
+ {feito:false,t:'Testar no ambiente de teste e liberar o botão "Emitir nota" no pedido',d:'Primeiras notas de teste, sem valor fiscal, antes da primeira de verdade.'}];
+function notaDeSupabase(r){return {id:r.id,tipo:r.tipo==='produto'?'produto':'servico',numero:r.numero||'',serie:r.serie||'',data:r.data||'',
+ vendaId:r.venda_id||'',cliId:r.cli_id||'',valor:Number(r.valor)||0,descricao:r.descricao||'',chave:r.chave||'',status:r.status||'Emitida',
+ obs:r.obs||'',arquivos:Array.isArray(r.arquivos)?r.arquivos:[],origem:r.origem||'manual'};}
+function notaParaSupabase(n){return {id:n.id,tipo:n.tipo,numero:n.numero||null,serie:n.serie||null,data:n.data||null,venda_id:n.vendaId||null,
+ cli_id:n.cliId||null,valor:Number(n.valor)||0,descricao:n.descricao||null,chave:n.chave||null,status:n.status||'Emitida',obs:n.obs||null,
+ arquivos:n.arquivos||[],origem:n.origem||'manual'};}
+/* tabela que não existe: o banco responde PGRST205 ("Could not find the table") — 42P01 nas versões antigas */
+const nfFaltaTabela=e=>!!e&&(e.code==='PGRST205'||e.code==='42P01');
+async function carregarNotasSupabase(){
+ const {data,error}=await supa.from('notas_fiscais').select('*').order('data',{ascending:false});
+ if(error){if(nfFaltaTabela(error)){NF_TABELA=false;DB.notas=[];if(CUR==='notas')renderNotas();return;}erroDeCarga('notas fiscais',error);return;}
+ NF_TABELA=true;DB.notas=(data||[]).map(notaDeSupabase);saveDB();
+ if(CUR==='notas')renderNotas();else if(CUR==='vendas')renderVendas();}
+const listaNotas=()=>Array.isArray(DB.notas)?DB.notas:[];
+const notasDoPedido=vid=>vid?listaNotas().filter(n=>n.vendaId===vid):[];
+const nomeNota=n=>(NF_TIPOS[n.tipo]||NF_TIPOS.servico).doc+(n.numero?' nº '+n.numero:'');
+const codPedidoNf=vid=>{const v=DB.vendas.find(x=>x.id===vid);return v?'V-'+pad(v.num):'';};
+/* o 📋 do pedido: verde quando o pedido já tem nota; o título diz qual */
+function botaoNotaPedido(v,parar){const ns=notasDoPedido(v.id).filter(n=>n.status!=='Cancelada');
+ const tit=ns.length?'Nota fiscal: '+ns.map(nomeNota).join(', '):'Nota fiscal';
+ return '<button class="btn btn-ghost btn-sm'+(ns.length?' nf-com-nota':'')+'" title="'+esc(tit)+'" aria-label="'+esc(tit)+'" onclick="'+(parar?'event.stopPropagation();':'')+'abrirInfoNotaFiscal(\''+v.id+'\')">📋</button>';}
+/* do pedido: sem nota, abre o registro já preenchido; com uma, abre ela; com várias, a seção filtrada pelo pedido */
+function abrirInfoNotaFiscal(id){const v=DB.vendas.find(x=>x.id===id);if(!v)return;
+ const ns=notasDoPedido(id);
+ if(ns.length===1){editarNota(ns[0].id);return;}
+ if(ns.length>1){NF_FILTRO.busca='V-'+pad(v.num);NF_FILTRO.tipo='';NF_FILTRO.status='';navigate('notas');return;}
+ if(!canEdit()){toast('Este pedido ainda não tem nota fiscal registrada.','info');return;}
+ novaNota(id);}
+function arqNotaRotulo(a){const n=String(a.nome||a.path||'').toLowerCase();return /\.xml$/.test(n)?'XML':/\.pdf$/.test(n)?'PDF':'Arquivo';}
+function linksArquivosNota(n){const l=(n.arquivos||[]).filter(a=>a&&/^https?:\/\//i.test(String(a.url||'')));
+ if(!l.length)return '<span class="nf-sem-arq">—</span>';
+ return '<span class="nf-arqs">'+l.map(a=>'<a class="nf-arq" href="'+esc(a.url)+'" target="_blank" rel="noopener" title="'+esc(a.nome||'')+'" onclick="event.stopPropagation()">'+arqNotaRotulo(a)+'</a>').join('')+'</span>';}
+function notaPassaFiltro(n){
+ if(NF_FILTRO.tipo&&n.tipo!==NF_FILTRO.tipo)return false;
+ if(NF_FILTRO.status&&n.status!==NF_FILTRO.status)return false;
+ const q=norm(NF_FILTRO.busca).trim();if(!q)return true;
+ const v=DB.vendas.find(x=>x.id===n.vendaId);
+ const alvo=norm([nomeNota(n),n.numero,n.serie,n.chave,n.descricao,n.obs,fmtD(n.data),v?'V-'+pad(v.num):'',cliName(n.cliId),fmt(n.valor),String(n.valor)].join(' '));
+ return q.split(/\s+/).every(p=>alvo.includes(p));}
+function pintarPreparoNf(){const box=$('nfs-prep');if(!box)return;
+ const feitas=NF_ETAPAS.filter(e=>e.feito).length;
+ $('nfs-prep-n').textContent=feitas+' de '+NF_ETAPAS.length+' etapas';
+ $('nfs-prep-topo').setAttribute('aria-expanded',NF_PREP_ABERTO?'true':'false');
+ const corpo=$('nfs-prep-corpo');corpo.hidden=!NF_PREP_ABERTO;
+ if(NF_PREP_ABERTO)corpo.innerHTML='<ol class="nf-etapas">'+NF_ETAPAS.map((e,i)=>'<li class="nf-etapa'+(e.feito?' feita':'')+'"><span class="nf-etapa-marca" aria-hidden="true">'+(e.feito?'✓':i+1)+'</span><div><b>'+esc(e.t)+'</b>'+(e.feito?' <span class="nf-etapa-ok">pronto</span>':'')+'<div class="nf-etapa-d">'+esc(e.d)+'</div></div></li>').join('')+'</ol>';}
+function alternarPreparoNf(){NF_PREP_ABERTO=!NF_PREP_ABERTO;pintarPreparoNf();}
+function filtrarNotas(){NF_FILTRO.tipo=$('nfs-f-tipo').value;NF_FILTRO.status=$('nfs-f-status').value;NF_FILTRO.busca=$('nfs-busca').value;
+ $('nfs-busca-x').style.display=NF_FILTRO.busca?'':'none';renderNotas();}
+function limparBuscaNotas(){$('nfs-busca').value='';filtrarNotas();$('nfs-busca').focus();}
+function renderNotas(){if(!$('section-notas'))return;
+ $('nfs-aviso').hidden=NF_TABELA!==false;if(NF_TABELA===false)$('nfs-sql').textContent=NF_SQL;
+ pintarPreparoNf();
+ $('nfs-f-tipo').value=NF_FILTRO.tipo;$('nfs-f-status').value=NF_FILTRO.status;
+ if($('nfs-busca').value!==NF_FILTRO.busca)$('nfs-busca').value=NF_FILTRO.busca;
+ $('nfs-busca-x').style.display=NF_FILTRO.busca?'':'none';
+ const todas=NF_TABELA===false?[]:listaNotas(),valem=todas.filter(n=>n.status!=='Cancelada');
+ const hoje=today(),mes=hoje.slice(0,7),ano=hoje.slice(0,4);
+ const soma=l=>l.reduce((a,n)=>a+(Number(n.valor)||0),0);
+ const st=(id,l)=>{$(id).textContent=fmt(soma(l));$(id+'-n').textContent=l.length?plural(l.length,'nota','notas'):'nenhuma nota';};
+ const doAno=valem.filter(n=>String(n.data).slice(0,4)===ano);
+ st('nfs-st-mes',valem.filter(n=>String(n.data).slice(0,7)===mes));
+ st('nfs-st-ano',doAno);
+ st('nfs-st-serv',doAno.filter(n=>n.tipo==='servico'));
+ st('nfs-st-prod',doAno.filter(n=>n.tipo==='produto'));
+ $('nfs-st-mes-rot').textContent='Emitidas em '+new Date(hoje+'T12:00').toLocaleDateString('pt-BR',{month:'long'});
+ $('nfs-st-ano-rot').textContent='Emitidas em '+ano;
+ const lista=todas.filter(notaPassaFiltro).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.numero).localeCompare(String(a.numero),'pt-BR',{numeric:true}));
+ const filtro=NF_FILTRO.tipo||NF_FILTRO.status||NF_FILTRO.busca.trim();
+ $('nfs-rotulo').textContent=todas.length?(filtro?lista.length+' de '+plural(todas.length,'nota','notas'):plural(todas.length,'nota','notas')):'';
+ const vazio=NF_TABELA===false?'A lista aparece assim que o banco estiver pronto para guardar as notas.'
+  :!todas.length?'Nenhuma nota registrada ainda. Use <b>Registrar nota</b>, aqui em cima, ou o 📋 de um pedido.'
+  :'Nenhuma nota com esse filtro.';
+ const ed=canEdit();
+ const acoes=n=>ed?'<button class="btn btn-ghost btn-sm" title="Editar" onclick="event.stopPropagation();editarNota(\''+n.id+'\')">✏️</button><button class="btn btn-danger btn-sm" title="Excluir" onclick="event.stopPropagation();excluirNota(\''+n.id+'\')">🗑️</button>':'';
+ const pedidoBtn=n=>{const c=codPedidoNf(n.vendaId);return c?'<button type="button" class="nf-ped" onclick="event.stopPropagation();abrirPedidoDaNota(\''+n.vendaId+'\')">'+c+'</button>':'<span class="nf-sem-arq">—</span>';};
+ const tipoSelo=n=>'<span class="nf-tipo nf-tipo-'+n.tipo+'">'+(NF_TIPOS[n.tipo]||NF_TIPOS.servico).doc+'</span>';
+ $('tb-notas').innerHTML=lista.length?lista.map(n=>'<tr'+(ed?' style="cursor:pointer" onclick="editarNota(\''+n.id+'\')"':'')+(n.status==='Cancelada'?' class="nf-cancelada"':'')+'>'
+   +'<td>'+tipoSelo(n)+'</td>'
+   +'<td class="mono"><strong>'+esc(n.numero||'—')+'</strong>'+(n.serie?'<span class="nf-serie"> série '+esc(n.serie)+'</span>':'')+'</td>'
+   +'<td class="mono">'+fmtD(n.data)+'</td>'
+   +'<td>'+pedidoBtn(n)+'</td>'
+   +'<td>'+esc(n.cliId?cliName(n.cliId):'—')+'</td>'
+   +'<td class="mono nf-valor">'+fmt(n.valor)+'</td>'
+   +'<td><span class="badge '+(NF_STB[n.status]||'badge-muted')+'">'+esc(n.status||'—')+'</span></td>'
+   +'<td>'+linksArquivosNota(n)+'</td>'
+   +'<td><div class="row-actions">'+acoes(n)+'</div></td></tr>').join('')
+  :'<tr><td colspan="9" class="nf-vazio">'+vazio+'</td></tr>';
+ $('notas-cards').innerHTML=lista.length?lista.map(n=>'<div class="pedido-card'+(n.status==='Cancelada'?' nf-cancelada':'')+'"'+(ed?' style="cursor:pointer" onclick="if(event.target.closest(\'button,a\'))return;editarNota(\''+n.id+'\')"':'')+'>'
+   +'<div class="pc-topo"><span class="pc-num">'+tipoSelo(n)+' '+esc(n.numero||'—')+'</span><span class="pc-data">'+fmtD(n.data)+'</span></div>'
+   +'<div class="pc-cliente">'+esc(n.cliId?cliName(n.cliId):'Sem cliente')+'</div>'
+   +'<div class="pc-valor"><span class="pc-total nf-valor">'+fmt(n.valor)+'</span><span class="pc-status"><span class="badge '+(NF_STB[n.status]||'badge-muted')+'">'+esc(n.status||'—')+'</span></span></div>'
+   +'<div class="nf-card-pe">'+(n.vendaId?pedidoBtn(n):'')+linksArquivosNota(n)+'</div>'
+   +(ed?'<div class="pc-acoes">'+acoes(n)+'</div>':'')
+   +'</div>').join('')
+  :'<div class="table-wrapper pc-vazio"><div class="nf-vazio">'+vazio+'</div></div>';}
+function abrirPedidoDaNota(vid){if(!DB.vendas.some(v=>v.id===vid)){toast('Esse pedido não existe mais.','error');return;}navigate('vendas');editVenda(vid);}
+/* ---- registrar / editar ---- */
+let NFR_NOVOS=[],NFR_ARQ=[],NFR_TIRAR=[],NFR_AUTO={};
+function exigeTabelaNotas(){if(NF_TABELA===true)return true;
+ toast(NF_TABELA===false?paraAdmin('Falta criar a tabela das notas no banco: o comando está no aviso da seção Notas fiscais.','O registro de notas ainda não está disponível — avise o administrador.'):'Ainda carregando as notas. Tente de novo em instantes.','error',7000);
+ return false;}
+function preencherFormNota(n,vid){
+ $('nfr-id').value=n?n.id:'';
+ $('nfr-tipo').value=n?n.tipo:'servico';
+ const vendas=DB.vendas.slice().sort((a,b)=>(b.num||0)-(a.num||0));
+ fillSel('nfr-venda',vendas,v=>pedidoLabel(v)+' · '+fmt(v.total),n?n.vendaId:(vid||''),'— Sem pedido —');
+ fillSel('nfr-cli',DB.clientes.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')),c=>c.nome,n?n.cliId:'','— Selecionar —');
+ $('nfr-numero').value=n?n.numero:'';$('nfr-serie').value=n?n.serie:'';$('nfr-data').value=n?(n.data||''):today();
+ $('nfr-valor').value=n?(Number(n.valor)||''):'';$('nfr-chave').value=n?n.chave:'';$('nfr-desc').value=n?n.descricao:'';$('nfr-obs').value=n?n.obs:'';
+ encherSelectLista('nfr-status',Object.keys(NF_STB),n?n.status:'Emitida');
+ NFR_NOVOS=[];NFR_ARQ=n?(n.arquivos||[]).slice():[];NFR_TIRAR=[];NFR_AUTO={};
+ $('mnf-title').textContent=n?'Editar '+nomeNota(n):'Registrar nota fiscal';
+ nfrTipoMudou();
+ if(!n&&vid)nfrPedidoMudou();else pintarInfoPedidoNf();
+ pintarArquivosNf();}
+function novaNota(vid){if(!guard()||!exigeTabelaNotas())return;preencherFormNota(null,vid);openModal('modal-notafiscal');}
+function editarNota(id){const n=listaNotas().find(x=>x.id===id);if(!n)return;if(!guard()||!exigeTabelaNotas())return;preencherFormNota(n);openModal('modal-notafiscal');}
+function nfrTipoMudou(){const t=NF_TIPOS[$('nfr-tipo').value]||NF_TIPOS.servico;
+ $('nfr-chave-rot').textContent=t.chave;const prod=$('nfr-tipo').value==='produto';$('nfr-serie-g').style.display=prod?'':'none';$('nfr-serie-g').parentElement.classList.toggle('sem-serie',!prod);}
+/* escolher o pedido sugere o cliente, o valor que falta ter nota e a descrição dos itens; o que a pessoa já digitou fica */
+function nfrPedidoMudou(){const v=DB.vendas.find(x=>x.id===$('nfr-venda').value);pintarInfoPedidoNf();if(!v)return;
+ const id=$('nfr-id').value,outras=notasDoPedido(v.id).filter(n=>n.id!==id&&n.status!=='Cancelada');
+ const falta=Math.max(0,Math.round(((Number(v.total)||0)-outras.reduce((a,n)=>a+(Number(n.valor)||0),0))*100)/100);
+ const pode=(campo,el)=>!$(el).value||$(el).value===NFR_AUTO[campo];
+ if(v.cliId&&(!$('nfr-cli').value||$('nfr-cli').value===NFR_AUTO.cli)){$('nfr-cli').value=v.cliId;NFR_AUTO.cli=v.cliId;}
+ if(pode('valor','nfr-valor')&&falta){$('nfr-valor').value=falta;NFR_AUTO.valor=$('nfr-valor').value;}
+ const desc=(v.itens||[]).map(it=>(Number(it.qty)||1)+'× '+String(it.desc||'').trim()).filter(s=>!/×\s*$/.test(s)).join('\n');
+ if(pode('desc','nfr-desc')&&desc){$('nfr-desc').value=desc;NFR_AUTO.desc=desc;}}
+function pintarInfoPedidoNf(){const el=$('nfr-pedido-info'),v=DB.vendas.find(x=>x.id===$('nfr-venda').value);
+ if(!v){el.hidden=true;return;}
+ const id=$('nfr-id').value,outras=notasDoPedido(v.id).filter(n=>n.id!==id&&n.status!=='Cancelada');
+ el.hidden=false;el.innerHTML='Pedido de <b>'+fmt(v.total)+'</b> · '+(outras.length?'já tem '+outras.map(n=>esc(nomeNota(n))+' ('+fmt(n.valor)+')').join(', '):'ainda sem nota');}
+function pintarArquivosNf(){
+ const l=NFR_ARQ.map((a,i)=>'<div class="nf-arq-linha"><span class="nf-arq-tipo">'+arqNotaRotulo(a)+'</span>'+(/^https?:\/\//i.test(String(a.url||''))?'<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.nome||'arquivo')+'</a>':esc(a.nome||'arquivo'))+'<button type="button" class="nf-arq-x" title="Tirar" aria-label="Tirar '+esc(a.nome||'arquivo')+'" onclick="tirarArquivoNf('+i+',false)">✕</button></div>')
+  .concat(NFR_NOVOS.map((f,i)=>'<div class="nf-arq-linha nf-arq-novo"><span class="nf-arq-tipo">'+arqNotaRotulo({nome:f.name})+'</span><span>'+esc(f.name)+'</span><span class="nf-arq-sobe">vai junto ao salvar</span><button type="button" class="nf-arq-x" title="Tirar" aria-label="Tirar '+esc(f.name)+'" onclick="tirarArquivoNf('+i+',true)">✕</button></div>'));
+ $('nfr-arquivos').innerHTML=l.length?l.join(''):'<div class="nf-arq-vazio">Nenhum arquivo. Anexe o PDF (DANFE ou NFS-e) e o XML que o portal entrega.</div>';}
+function tirarArquivoNf(i,novo){if(novo)NFR_NOVOS.splice(i,1);else{const a=NFR_ARQ.splice(i,1)[0];if(a&&a.path)NFR_TIRAR.push(a.path);}
+ $('modal-notafiscal').dataset.sujo='1';pintarArquivosNf();}
+/* XML da nota: pega número, série, data, valor e chave (NF-e, NFS-e do padrão nacional ou do modelo ABRASF da Nota Carioca)
+   e só preenche o campo que está vazio — o que a pessoa digitou não é trocado */
+function lerXmlNotaEmitida(texto){
+ const doc=new DOMParser().parseFromString(texto,'application/xml');if(doc.getElementsByTagName('parsererror').length)return null;
+ const tag=(nome,raiz)=>{const r=raiz||doc,l=r.getElementsByTagNameNS?r.getElementsByTagNameNS('*',nome):[];return l.length?l[0]:(r.getElementsByTagName(nome)[0]||null);};
+ const txt=(nome,raiz)=>{const e=tag(nome,raiz);return e?String(e.textContent||'').trim():'';};
+ const dia=s=>(String(s||'').match(/^\d{4}-\d{2}-\d{2}/)||[''])[0];
+ const infNFe=tag('infNFe');
+ if(infNFe){const ide=tag('ide',infNFe),tot=tag('ICMSTot',infNFe);
+  return {tipo:'produto',numero:txt('nNF',ide),serie:txt('serie',ide),data:dia(txt('dhEmi',ide)||txt('dEmi',ide)),
+   valor:parseFloat(txt('vNF',tot||infNFe))||0,chave:String(infNFe.getAttribute('Id')||'').replace(/^NFe/,'')};}
+ const infNFSe=tag('infNFSe');
+ if(infNFSe){const dps=tag('infDPS');
+  return {tipo:'servico',numero:txt('nNFSe',infNFSe),serie:'',data:dia(txt('dhEmi',dps||infNFSe)||txt('dhProc',infNFSe)),
+   valor:parseFloat(txt('vServ',dps||infNFSe)||txt('vLiq',infNFSe))||0,chave:String(infNFSe.getAttribute('Id')||'').replace(/^NFS/,'')};}
+ const infNfse=tag('InfNfse');
+ if(infNfse){const vals=tag('Valores',infNfse)||tag('ValoresNfse',infNfse);
+  return {tipo:'servico',numero:txt('Numero',infNfse),serie:'',data:dia(txt('DataEmissao',infNfse)),
+   valor:parseFloat(txt('ValorServicos',vals||infNfse)||txt('ValorLiquidoNfse',infNfse))||0,chave:txt('CodigoVerificacao',infNfse)};}
+ return null;}
+async function nfrArquivosEscolhidos(inp){const files=[...(inp.files||[])];inp.value='';if(!files.length)return;
+ const ok=files.filter(f=>/\.(pdf|xml)$/i.test(f.name)&&f.size<=10*1024*1024),fora=files.filter(f=>!ok.includes(f));
+ if(fora.length)toast('Ficaram de fora (só PDF ou XML até 10MB): '+fora.map(f=>f.name).join(', '),'error',7000);
+ NFR_NOVOS=NFR_NOVOS.concat(ok);$('modal-notafiscal').dataset.sujo='1';pintarArquivosNf();
+ const xml=ok.find(f=>/\.xml$/i.test(f.name));if(!xml)return;
+ let d=null;try{d=lerXmlNotaEmitida(await xml.text());}catch(e){d=null;}
+ if(!d){toast('Guardei o XML, mas não reconheci o formato para preencher os campos.','info',6000);return;}
+ const pre=[];const por=(el,val,rot)=>{if(val&&!$(el).value){$(el).value=val;pre.push(rot);}};
+ if(!$('nfr-numero').value&&d.tipo!==$('nfr-tipo').value){$('nfr-tipo').value=d.tipo;nfrTipoMudou();pre.push('tipo');}
+ por('nfr-numero',d.numero,'número');if(d.tipo==='produto')por('nfr-serie',d.serie,'série');
+ if(d.data&&(!$('nfr-data').value||($('nfr-data').value===today()&&!$('nfr-id').value))){if($('nfr-data').value!==d.data){$('nfr-data').value=d.data;pre.push('data');}}
+ if(d.valor&&(!$('nfr-valor').value||$('nfr-valor').value===NFR_AUTO.valor)){$('nfr-valor').value=d.valor;pre.push('valor');}
+ por('nfr-chave',d.chave,d.tipo==='produto'?'chave':'código');
+ if(pre.length)toast('Do XML: '+pre.join(', ')+'. Confira antes de salvar.','success',6000);}
+const tipoArqNf=f=>/\.xml$/i.test(f.name)?'application/xml':'application/pdf';
+async function salvarNota(){if(!guard()||!exigeTabelaNotas())return;
+ const btn=$('nfr-salvar');if(btn.disabled)return;
+ const id=$('nfr-id').value,antigo=id?listaNotas().find(x=>x.id===id):null;
+ const o={tipo:$('nfr-tipo').value==='produto'?'produto':'servico',vendaId:$('nfr-venda').value,cliId:$('nfr-cli').value,
+  numero:$('nfr-numero').value.trim(),serie:$('nfr-tipo').value==='produto'?$('nfr-serie').value.trim():'',data:$('nfr-data').value,
+  valor:Math.round(num('nfr-valor')*100)/100,status:$('nfr-status').value||'Emitida',chave:$('nfr-chave').value.replace(/\s+/g,'').trim(),
+  descricao:$('nfr-desc').value.trim(),obs:$('nfr-obs').value.trim()};
+ if(!o.numero){toast('Informe o número da nota.','error');$('nfr-numero').focus();return;}
+ if(!o.data){toast('Informe a data de emissão.','error');$('nfr-data').focus();return;}
+ if(!(o.valor>0)){toast('Informe o valor da nota.','error');$('nfr-valor').focus();return;}
+ if(o.tipo==='produto'&&o.chave&&!/^\d{44}$/.test(o.chave)){toast('A chave de acesso da NF-e tem 44 números (está com '+o.chave.replace(/\D/g,'').length+').','error',7000);$('nfr-chave').focus();return;}
+ const igual=listaNotas().find(x=>x.id!==id&&x.tipo===o.tipo&&String(x.numero).replace(/^0+/,'')===o.numero.replace(/^0+/,'')&&String(x.serie||'')===String(o.serie||''));
+ if(igual&&!await perguntar('Já existe '+nomeNota(igual)+(igual.serie?' (série '+igual.serie+')':'')+' de '+fmtD(igual.data)+'. Registrar outra com o mesmo número?'))return;
+ btn.disabled=true;const nid=id||uid(),subidas=[];
+ try{
+  for(const f of NFR_NOVOS){const path='notas/'+nid+'/'+uid()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const {error:upErr}=await supa.storage.from('orcamentos-anexos').upload(path,f,{contentType:tipoArqNf(f)});
+   if(upErr)throw new Error('não consegui enviar '+f.name+' ('+upErr.message+')');
+   const {data:pub}=supa.storage.from('orcamentos-anexos').getPublicUrl(path);subidas.push({path,nome:f.name,url:pub.publicUrl});}
+  const reg=Object.assign({id:nid,origem:antigo?antigo.origem:'manual'},o,{arquivos:NFR_ARQ.concat(subidas)});
+  const {error}=await supa.from('notas_fiscais').upsert(notaParaSupabase(reg));
+  if(error)throw new Error(error.message);
+  if(NFR_TIRAR.length)supa.storage.from('orcamentos-anexos').remove(NFR_TIRAR).catch(()=>{});
+  if(antigo)Object.assign(antigo,reg);else{if(!Array.isArray(DB.notas))DB.notas=[];DB.notas.unshift(reg);}
+  delete $('modal-notafiscal').dataset.sujo;closeModal('modal-notafiscal');
+  commit(antigo?'editar':'criar','Notas fiscais',nomeNota(reg)+' — '+fmt(reg.valor)+(reg.vendaId?' — pedido '+codPedidoNf(reg.vendaId):''));
+  toast(antigo?'Nota atualizada.':nomeNota(reg)+' registrada.','success');
+ }catch(e){if(subidas.length)supa.storage.from('orcamentos-anexos').remove(subidas.map(x=>x.path)).catch(()=>{});
+  toast('Não salvei a nota: '+(e.message||e),'error',8000);}
+ finally{btn.disabled=false;}}
+function excluirNota(id){if(!guard())return;const n=listaNotas().find(x=>x.id===id);if(!n)return;
+ if(!Array.isArray(DB.notas))DB.notas=[];
+ excluirComDesfazer('notas',id,nomeNota(n)+' excluída da lista.',async()=>{
+  const {error}=await supa.from('notas_fiscais').delete().eq('id',id);if(error)throw error;
+  const paths=(n.arquivos||[]).map(a=>a.path).filter(Boolean);if(paths.length)supa.storage.from('orcamentos-anexos').remove(paths).catch(()=>{});
+  commit('excluir','Notas fiscais',nomeNota(n)+' — '+fmt(n.valor));});}
 /* ================= FINANCEIRO ================= */
 /* A observação de cada lançamento fica na coluna "obs" da tabela financeiro.
    Enquanto a coluna não existir no banco, o campo fica escondido e nada é enviado — senão toda gravação falharia. */
@@ -21938,6 +22261,7 @@ const TABELAS_RESTAURO=[
  {chave:'entregas',tabela:'entregas',rotulo:'Entregas',conv:e=>entregaParaSupabase(e)},
  {chave:'compras',tabela:'compras',rotulo:'Ordens de compra',conv:c=>compraParaSupabase(c)},
  {chave:'financeiro',tabela:'financeiro',rotulo:'Financeiro',conv:f=>financeiroParaSupabase(f)},
+ {chave:'notas',tabela:'notas_fiscais',rotulo:'Notas fiscais',conv:n=>notaParaSupabase(n)},
  /* com a senha no arquivo, faz sentido restaurar quem entra no sistema */
  {chave:'usuarios',tabela:'usuarios',rotulo:'Usuários e senhas',conv:u=>usuarioParaSupabase(u)}];
 /* a config é chave-valor: cada campo vira uma linha, do mesmo jeito que o ERP grava */
@@ -22152,13 +22476,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-01.9';
+const APP_VERSAO='2026-12-02.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=416;
+const APP_ATUALIZACAO=417;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
