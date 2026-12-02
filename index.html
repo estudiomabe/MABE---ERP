@@ -1998,6 +1998,77 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
   .nf-prep-seta { margin-left:auto; }
 }
 @media (max-width:520px){ .nf-grade-num { grid-template-columns:minmax(0,1fr) 76px; } .nf-grade-num > .form-group:last-child { grid-column:1 / -1; } .nf-grade-num.sem-serie { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .nf-grade-num.sem-serie > .form-group:last-child { grid-column:auto; } }
+/* aba Taxas das Máquinas (02/12/2026) */
+#fin-taxas-view .fd-card { margin-bottom:16px; }
+.txm-topo { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px; }
+.txm-topo .fd-nota { margin:0; }
+.txm-sim-campos { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 12px;max-width:840px; }
+.txm-tres { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.txm-campo { display:flex;flex-direction:column;gap:5px;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted); }
+.txm-res { display:flex;flex-direction:column;gap:8px; }
+.txm-res-l { display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:4px 14px;align-items:center;padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface); }
+.txm-res-l.melhor { border-color:var(--success);box-shadow:inset 3px 0 0 var(--success); }
+.txm-res-l.nao { grid-template-columns:minmax(0,1fr);color:var(--text-muted); }
+.txm-res-nome { font-size:var(--t-apoio,13px);font-weight:700;min-width:0; }
+.txm-res-nome small { display:block;font-weight:500;color:var(--text-muted);font-size:var(--t-rotulo,12px);margin-top:2px; }
+.txm-selo { display:inline-block;font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--success);background:rgba(61,107,79,0.12);border-radius:20px;padding:1px 7px;vertical-align:1px; }
+.txm-res-num { display:flex;flex-direction:column;align-items:flex-end;gap:1px; }
+.txm-res-num span { font-size:var(--t-mini,11px);color:var(--text-muted); }
+.txm-res-num b { font-size:var(--t-corpo,14px); }
+.txm-res-num small { font-size:var(--t-mini,11px);color:var(--text-muted);white-space:nowrap; }
+.txm-recebe { color:var(--success); }
+.txm-repassa { display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;cursor:pointer;font-size:var(--t-apoio,13px);max-width:560px; }
+.txm-repassa input { width:20px;height:20px;margin:1px 0 0;flex-shrink:0;cursor:pointer; }
+.txm-repassa small { display:block;color:var(--text-muted);font-size:var(--t-rotulo,12px);margin-top:1px; }
+.txm-parc-cab { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--border); }
+.txm-parc-cab select { width:auto;min-width:220px; }
+.txm-tab td small { display:block;font-size:var(--t-mini,11px);color:var(--text-muted); }
+.txm-tab tr.txm-atual td { background:var(--surface2);font-weight:700; }
+.txm-res-dif { grid-column:1 / -1;font-size:var(--t-rotulo,12px);color:var(--danger); }
+.txm-tab-wrap { overflow-x:auto;margin-top:8px;max-width:820px; }
+.txm-tab { width:100%;border-collapse:collapse;font-size:var(--t-apoio,13px); }
+.txm-tab th { text-align:right;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:bottom;white-space:nowrap; }
+.txm-tab th:first-child, .txm-tab td:first-child { text-align:left;padding-left:0; }
+.txm-emp { display:block;font-size:var(--t-micro,10px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted); }
+.txm-nome { display:block;font-weight:700;color:var(--text); }
+.txm-tab td { text-align:right;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap; }
+.txm-tab tr:last-child td { border-bottom:0; }
+.txm-forma { font-weight:600; }
+.txm-menor { color:var(--success);font-weight:700; }
+.txm-nao { font-family:var(--font);font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.txm-maqs { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px; }
+.txm-maqs .fd-card { margin-bottom:0 !important; }
+.txm-maq-topo { display:flex;justify-content:space-between;gap:10px;align-items:flex-start; }
+.txm-acoes { display:flex;gap:6px;flex-shrink:0; }
+.txm-linha { display:flex;justify-content:space-between;gap:12px;font-size:var(--t-apoio,13px);padding:3px 0; }
+.txm-linha span { color:var(--text-muted); }
+.txm-resumo { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border); }
+.txm-resumo div { display:flex;flex-direction:column;gap:2px;font-size:var(--t-mini,11px);color:var(--text-muted); }
+.txm-resumo b { font-size:var(--t-corpo,15px);color:var(--text); }
+.txm-extras { display:flex;flex-direction:column; }
+.txm-credito { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px; }
+.txm-parc { display:flex;flex-direction:column;gap:3px;font-size:var(--t-mini,11px);font-weight:600;color:var(--text-muted); }
+.txm-parc input { padding:6px 7px;font-size:var(--t-apoio,13px); }
+.txm-debito { max-width:140px; }
+@media (max-width:860px){
+  #fin-abas { display:grid;grid-template-columns:1fr 1fr;gap:4px; }
+  .txm-sim-campos, .txm-tres { grid-template-columns:minmax(0,1fr); }
+  .txm-res-l { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .txm-parc-cab select { width:100%;min-width:0; }
+  .txm-res-nome { grid-column:1 / -1; }
+  .txm-res-num { align-items:flex-start; }
+  .txm-maqs { grid-template-columns:minmax(0,1fr); }
+  .txm-tab th { white-space:normal;padding:7px 6px; }
+  .txm-tab td { padding:7px 6px; }
+  .txm-cred { display:none; }
+  .txm-res-l { padding:10px 12px;gap:4px 8px; }
+  .txm-res-num b { font-size:var(--t-apoio,13px);white-space:nowrap; }
+  .txm-tab-sim th, .txm-tab-sim td { padding:7px 3px;font-size:var(--t-rotulo,12px); }
+  .txm-tab-sim td.txm-forma { white-space:normal;font-size:var(--t-apoio,13px); }
+  .txm-tab-sim td small { white-space:nowrap; }
+  .txm-credito { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .txm-parc input { min-height:42px;font-size:var(--t-campo,16px); }
+}
 /* orçamento aberto: o quadro das observações gerais, entre o cabeçalho e os itens */
 .orcd-obs-card { margin-top:14px; }
 .orcd-obs-topo { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px; }
@@ -2288,6 +2359,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
         <button type="button" class="per-tab active" role="tab" data-vista="lista" onclick="trocarVistaFin('lista')">Lançamentos</button>
         <button type="button" class="per-tab" role="tab" data-vista="conferir" onclick="trocarVistaFin('conferir')">Conferir com o banco<span class="fin-aba-n" id="fin-conferir-n"></span></button>
         <button type="button" class="per-tab" role="tab" data-vista="datas" onclick="trocarVistaFin('datas')">Datas de Pagamentos e Vencimentos</button>
+        <button type="button" class="per-tab" role="tab" data-vista="taxas" onclick="trocarVistaFin('taxas')">Taxas das Máquinas</button>
       </div>
       <div class="period-bar" id="fin-per-bar">
         <div class="per-tabs">
@@ -2313,6 +2385,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
         <div id="fin-conferir-corpo"></div>
       </div>
       <div id="fin-datas-view" style="display:none"></div>
+      <div id="fin-taxas-view" style="display:none"></div>
     </div>
 
     <!-- NOTAS FISCAIS (02/12/2026): as notas emitidas, ligadas ao pedido; a emissão pelo ERP vem por etapas -->
@@ -3057,6 +3130,15 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
 <div class="form-group"><label class="form-label" for="nfr-obs">Observações</label><input type="text" class="form-control" id="nfr-obs" placeholder="Ex: nota só da parte de montagem"></div>
 <div class="form-group"><div class="nf-arq-cab"><span class="form-label" style="margin:0">Arquivos da nota</span><button type="button" class="btn btn-ghost btn-sm" onclick="$('nfr-arq-input').click()">📎 Anexar PDF ou XML</button></div><input type="file" id="nfr-arq-input" multiple accept=".pdf,.xml,application/pdf,text/xml,application/xml" style="display:none" onchange="nfrArquivosEscolhidos(this)"><div id="nfr-arquivos" class="nf-arq-lista"></div><div class="nf-arq-dica">Com o XML, o ERP preenche sozinho o número, a data, o valor e a chave que estiverem em branco.</div></div>
 </div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-notafiscal')">Cancelar</button><button class="btn btn-primary" id="nfr-salvar" onclick="salvarNota()">Salvar</button></div></div></div>
+<!-- MODAL TAXAS DE UMA MÁQUINA (aba Taxas das Máquinas do Financeiro) -->
+<div class="modal-overlay" id="modal-taxamaq"><div class="modal"><div class="modal-header"><div class="modal-title" id="mtxm-title">Nova máquina</div><button class="modal-close" onclick="closeModal('modal-taxamaq')">✕</button></div><div class="modal-body"><input type="hidden" id="txm-id"><div class="form-grid">
+<div class="form-grid form-2"><div class="form-group"><label class="form-label" for="txm-empresa">Empresa *</label><input type="text" class="form-control" id="txm-empresa" placeholder="Ex: InfinitePay"></div><div class="form-group"><label class="form-label" for="txm-nome">Tipo</label><input type="text" class="form-control" id="txm-nome" placeholder="Ex: Maquininha, Link de pagamento"></div></div>
+<div class="form-grid form-2"><div class="form-group"><label class="form-label" for="txm-recebe">Recebimento</label><input type="text" class="form-control" id="txm-recebe" placeholder="Ex: Recebe na hora"></div><div class="form-group"><label class="form-label" for="txm-bandeiras">Bandeiras</label><input type="text" class="form-control" id="txm-bandeiras" placeholder="Ex: Mastercard e Visa (mesmas taxas)"></div></div>
+<div class="form-grid txm-tres"><div class="form-group"><label class="form-label" for="txm-debito">Débito (%)</label><input type="number" class="form-control mono" id="txm-debito" min="0" max="100" step="0.01" inputmode="decimal"></div><div class="form-group"><label class="form-label" for="txm-antec-auto">Antecipação automática (% ao mês)</label><input type="number" class="form-control mono" id="txm-antec-auto" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Não tem"></div><div class="form-group"><label class="form-label" for="txm-antec-pontual">Antecipação pontual (% ao mês)</label><input type="number" class="form-control mono" id="txm-antec-pontual" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Não tem"></div></div>
+<div class="form-group"><span class="form-label">Crédito (%) — deixe em branco o que a máquina não faz</span><div class="txm-credito" id="txm-credito"></div></div>
+<div class="form-group"><label class="form-label" for="txm-extras">Outras taxas — uma por linha, "nome: valor"</label><textarea class="form-control" id="txm-extras" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Pix: Isento&#10;Boleto pago: R$ 1,99 cada"></textarea></div>
+<div class="form-group"><label class="form-label" for="txm-obs">Observações</label><input type="text" class="form-control" id="txm-obs"></div>
+</div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-taxamaq')">Cancelar</button><button class="btn btn-primary" id="txm-salvar" onclick="salvarMaquinaTxm()">Salvar</button></div></div></div>
 <!-- MODAL IMPORTAR NF-e -->
 <div class="modal-overlay" id="modal-nf"><div class="modal modal-lg"><div class="modal-header"><div class="modal-title">📥 Importar Nota Fiscal</div><button class="modal-close" onclick="closeModal('modal-nf')">✕</button></div><div class="modal-body">
  <div id="nf-cabecalho" style="background:var(--surface2);border-radius:10px;padding:14px 16px;margin-bottom:14px"></div>
@@ -4777,7 +4859,7 @@ const quandoPeriodoFin=()=>PER_FIN.modo==='tudo'?'':PER_FIN.modo==='ano'?String(
 /* a barra (some na aba Conferir com o banco, como a lista) e os rótulos "Recebido em out/2026" / "Pago em 2026" */
 function pintarPeriodoFin(){const barra=$('fin-per-bar');if(!barra)return;
  syncPerBar('fin-per',PER_FIN);
- barra.style.display=(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO)||FIN_VISTA==='datas'?'none':'';
+ barra.style.display=(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO)||FIN_VISTA==='datas'||FIN_VISTA==='taxas'?'none':'';
  const quando=quandoPeriodoFin();
  [['fin-ent','Recebido'],['fin-sai','Pago']].forEach(([id,nome])=>{const v=$(id),l=v&&v.parentElement&&v.parentElement.querySelector('.stat-label');if(!l)return;
   if(l.dataset.rotulo===undefined)l.dataset.rotulo=l.textContent;
@@ -14735,6 +14817,140 @@ function excluirNota(id){if(!guard())return;const n=listaNotas().find(x=>x.id===
   const {error}=await supa.from('notas_fiscais').delete().eq('id',id);if(error)throw error;
   const paths=(n.arquivos||[]).map(a=>a.path).filter(Boolean);if(paths.length)supa.storage.from('orcamentos-anexos').remove(paths).catch(()=>{});
   commit('excluir','Notas fiscais',nomeNota(n)+' — '+fmt(n.valor));});}
+/* ================= TAXAS DAS MÁQUINAS (02/12/2026) =================
+   Aba do Financeiro para comparar o que cada maquininha e cada link de pagamento cobra, e quanto sobra de uma venda.
+   Guardado num campo só da tabela config, 'taxasMaquinas': {maquinas:[{id,empresa,nome,recebe,bandeiras,debito,
+   credito:[à vista, 2x, 3x, ...] (vazio = não parcela nesse número), antecAuto, antecPontual (% ao mês; vazio = a máquina
+   não antecipa, porque já paga logo), extras:[{rot,val}], obs}], em, por}.
+   Enquanto ninguém editar, valem as taxas da Stone tiradas dos prints do app em 02/12/2026 (iguais em Mastercard e Visa). */
+const TAXAS_MAQ_INICIAIS=[
+ {id:'stone-maq',empresa:'Stone',nome:'Maquininha',recebe:'Sem antecipação',bandeiras:'Mastercard e Visa (mesmas taxas)',debito:0.79,
+  credito:[1.43,1.94,1.94,1.94,1.94,1.94,2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19],
+  antecAuto:1.80,antecPontual:2.10,
+  extras:[{rot:'Pix na maquininha',val:'Isento'},
+   {rot:'Pix para outras contas',val:'Isento'},{rot:'Gerar boleto',val:'Isento'},{rot:'Boleto pago',val:'R$ 1,99 cada'}],obs:''},
+ {id:'stone-link',empresa:'Stone',nome:'Link de pagamento',recebe:'Recebe no dia seguinte',bandeiras:'Mastercard e Visa (mesmas taxas)',debito:1.29,
+  credito:[3.70,5.09,5.97,6.85,7.74,8.62,9.73,10.61,11.49,12.37,13.25,14.13,15.01,15.89,16.77,17.65,18.54,19.42,20.30,21.18,22.06],extras:[],obs:''}];
+const TXM_MAX_PARC=24;
+let TXM_SIM={valor:'',forma:'1',repassa:false,maq:'',antec:''};
+const TXM_ANTEC={auto:{rot:'Antecipação automática',campo:'antecAuto'},pontual:{rot:'Antecipação pontual',campo:'antecPontual'}};
+let TXM_FILA=Promise.resolve();
+const copiaTxm=x=>JSON.parse(JSON.stringify(x));
+function maquinasTaxas(){const t=DB.config.taxasMaquinas;return t&&Array.isArray(t.maquinas)?t.maquinas:copiaTxm(TAXAS_MAQ_INICIAIS);}
+const numTxm=v=>v===null||v===undefined||v===''||isNaN(Number(v))?null:Number(v);
+/* a taxa de uma forma de pagamento: 'd' débito, '1' crédito à vista, '2'… parcelado; null quando a máquina não faz */
+function taxaMaq(m,k){return k==='d'?numTxm(m.debito):numTxm((m.credito||[])[Number(k)-1]);}
+const pctTxm=v=>v===null?'—':fmtN(v,2)+'%';
+const rotFormaTxm=k=>k==='d'?'Débito':k==='1'?'Crédito à vista':'Crédito '+k+'x';
+const nomeMaq=m=>(m.empresa?m.empresa+' — ':'')+(m.nome||'');
+function formasTxm(ms){const n=Math.max(1,...ms.map(m=>(m.credito||[]).length));
+ return ['d'].concat(Array.from({length:n},(_,i)=>String(i+1))).filter(k=>ms.some(m=>taxaMaq(m,k)!==null));}
+function renderTaxasFin(){const el=$('fin-taxas-view');if(!el)return;
+ const ms=maquinasTaxas(),pode=canEdit(),formas=formasTxm(ms),t=DB.config.taxasMaquinas;
+ if(!formas.includes(TXM_SIM.forma))TXM_SIM.forma=formas.includes('1')?'1':(formas[0]||'1');
+ let h='<div class="txm-topo"><div class="fd-nota txm-fonte">'+(t&&t.em?'Atualizado em '+fmtD(String(t.em).slice(0,10))+(t.por?' por '+esc(t.por):''):'Taxas da Stone tiradas dos prints do app em 02/12/2026.')+'</div>'
+  +(pode?'<button type="button" class="btn btn-ghost btn-sm" onclick="novaMaquinaTxm()">+ Adicionar máquina</button>':'')+'</div>';
+ /* simulador de venda: o valor, a forma de pagamento e, se quiser, a taxa repassada ao cliente */
+ if(!ms.some(m=>m.id===TXM_SIM.maq))TXM_SIM.maq=ms.length?ms[0].id:'';
+ h+='<div class="fd-card txm-sim"><div class="fd-tit">Simulador de venda<span class="fd-resumo">Quanto o cliente paga, quanto a máquina leva e quanto sobra para você.</span></div><div class="txm-sim-campos">'
+  +'<label class="txm-campo"><span>Valor da venda (R$)</span><input type="number" class="form-control" id="txm-valor" min="0" step="0.01" inputmode="decimal" placeholder="Ex: 5000" value="'+esc(TXM_SIM.valor)+'" oninput="simularTaxasFin()"></label>'
+  +'<label class="txm-campo"><span>Como o cliente paga</span><select class="form-control" id="txm-forma" onchange="simularTaxasFin()">'+formas.map(k=>'<option value="'+k+'"'+(k===TXM_SIM.forma?' selected':'')+'>'+rotFormaTxm(k)+'</option>').join('')+'</select></label>'
+  +'<label class="txm-campo"><span>Antecipação</span><select class="form-control" id="txm-antec" onchange="simularTaxasFin()">'
+   +[['','Sem antecipação'],['auto','Automática'],['pontual','Pontual']].map(([v,rot])=>{const tx=v?ms.map(m=>numTxm(m[TXM_ANTEC[v].campo])).find(x=>x!==null):null;
+     return '<option value="'+v+'"'+(v===(TXM_SIM.antec||'')?' selected':'')+'>'+rot+(tx!==undefined&&tx!==null?' ('+fmtN(tx,2)+'% ao mês)':'')+'</option>';}).join('')+'</select></label>'
+  +'</div><label class="txm-repassa"><input type="checkbox" id="txm-repassa"'+(TXM_SIM.repassa?' checked':'')+' onchange="simularTaxasFin()"><span><b>Repassar a taxa ao cliente</b><small>O cliente paga o acréscimo e você recebe o valor cheio da venda.</small></span></label>'
+  +'<div id="txm-sim-res"></div>'
+  +'<div class="txm-parc-cab"><div class="fd-tit">Todas as formas de pagamento</div>'+(ms.length>1?'<select class="form-control" id="txm-maq" aria-label="Máquina" onchange="simularTaxasFin()">'+ms.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===TXM_SIM.maq?' selected':'')+'>'+esc(nomeMaq(m))+'</option>').join('')+'</select>':'')+'</div>'
+  +'<div id="txm-sim-parc"></div></div>';
+ /* comparação */
+ const melhor=k=>{const v=ms.map(m=>taxaMaq(m,k)).filter(x=>x!==null);return v.length>1?Math.min(...v):null;};
+ h+='<div class="fd-card"><div class="fd-tit">Comparação das taxas<span class="fd-resumo">Por forma de pagamento. Em verde, a menor taxa da linha.</span></div>'
+  +'<div class="txm-tab-wrap"><table class="txm-tab"><thead><tr><th>Forma</th>'+ms.map(m=>'<th><span class="txm-emp">'+esc(m.empresa||'—')+'</span><span class="txm-nome">'+esc(m.nome||'')+'</span></th>').join('')+'</tr></thead><tbody>'
+  +formas.map(k=>{const b=melhor(k);return '<tr><td class="txm-forma">'+(k==='d'||k==='1'?rotFormaTxm(k):'<span class="txm-cred">Crédito </span>'+k+'x')+'</td>'+ms.map(m=>{const v=taxaMaq(m,k);
+    return '<td class="mono'+(v!==null&&b!==null&&v===b?' txm-menor':'')+'">'+(v===null?'<span class="txm-nao">não faz</span>':pctTxm(v))+'</td>';}).join('')+'</tr>';}).join('')
+  +'</tbody></table></div><div class="fd-nota">A taxa da maquininha é <b>sem antecipação</b>: no crédito, o dinheiro cai no prazo normal; para receber antes, entra a taxa de antecipação. O link de pagamento já recebe no dia seguinte, e por isso cobra mais.</div></div>';
+ /* uma ficha por máquina */
+ h+='<div class="txm-maqs">'+ms.map(m=>'<div class="fd-card txm-maq"><div class="txm-maq-topo"><div><div class="fd-tit">'+esc(nomeMaq(m))+'</div>'
+   +(m.recebe?'<div class="txm-linha"><span>Recebimento</span>'+esc(m.recebe)+'</div>':'')
+   +(m.bandeiras?'<div class="txm-linha"><span>Bandeiras</span>'+esc(m.bandeiras)+'</div>':'')+'</div>'
+   +(pode?'<div class="txm-acoes"><button type="button" class="btn btn-ghost btn-sm" title="Editar taxas" onclick="editarMaquinaTxm(\''+esc(m.id)+'\')">✏️</button><button type="button" class="btn btn-danger btn-sm" title="Excluir" onclick="excluirMaquinaTxm(\''+esc(m.id)+'\')">🗑️</button></div>':'')+'</div>'
+   +'<div class="txm-resumo"><div><span>Débito</span><b class="mono">'+pctTxm(taxaMaq(m,'d'))+'</b></div><div><span>Crédito à vista</span><b class="mono">'+pctTxm(taxaMaq(m,'1'))+'</b></div>'
+   +'<div><span>Parcela até</span><b class="mono">'+((m.credito||[]).length>1?(m.credito.length)+'x':'—')+'</b></div></div>'
+   +(numTxm(m.antecAuto)!==null||numTxm(m.antecPontual)!==null?'<div class="txm-extras">'+[['Antecipação automática',m.antecAuto],['Antecipação pontual',m.antecPontual]].filter(x=>numTxm(x[1])!==null).map(x=>'<div class="txm-linha"><span>'+x[0]+'</span>'+fmtN(x[1],2)+'% ao mês</div>').join('')+'</div>':'')
+   +((m.extras||[]).length?'<div class="txm-extras">'+m.extras.map(x=>'<div class="txm-linha"><span>'+esc(x.rot)+'</span>'+esc(x.val)+'</div>').join('')+'</div>':'')
+   +(m.obs?'<div class="fd-nota">'+esc(m.obs)+'</div>':'')+'</div>').join('')
+  +(ms.length?'':'<div class="fd-card fd-vazio">Nenhuma máquina cadastrada.</div>')+'</div>';
+ el.innerHTML=h;simularTaxasFin(true);}
+/* uma venda numa máquina. A taxa da máquina sai do valor cobrado; com antecipação, sai também o custo de receber antes:
+   a taxa ao mês vezes os meses que cada parcela levaria para cair (a 1ª em 1 mês, a 2ª em 2…), sobre o que sobrou da
+   parcela — no total, taxa × (n + 1) ÷ 2 meses. É a conta proporcional; o valor exato da Stone aparece no app dela.
+   Débito e máquina sem taxa de antecipação (o link já paga no dia seguinte) não antecipam.
+   Com repasse, o valor cobrado sobe até sobrar o valor cheio: o menor centavo que ainda deixa o valor inteiro. */
+function vendaTxm(valor,m,k,repassa,antec){const t=taxaMaq(m,k);if(t===null)return null;
+ const n=k==='d'?1:Number(k),ta=k!=='d'&&antec?numTxm(m[TXM_ANTEC[antec].campo]):null,fa=ta?ta/100*(n+1)/2:0;
+ const partes=c=>{const taxa=Math.round(c*t)/100,ant=Math.round((c-taxa)*fa*100)/100;return {taxa,ant,recebe:Math.round((c-taxa-ant)*100)/100};};
+ let cobra=valor;
+ if(repassa){cobra=Math.ceil(valor/((1-t/100)*(1-fa))*100-1e-6)/100;
+  while(partes(cobra).recebe<valor)cobra=Math.round(cobra*100+1)/100;
+  while(cobra>valor&&partes(Math.round(cobra*100-1)/100).recebe>=valor)cobra=Math.round(cobra*100-1)/100;}
+ const p=partes(cobra);
+ return {t,ta,cobra,taxa:p.taxa,ant:p.ant,recebe:p.recebe,n,parcela:Math.round(cobra/n*100)/100,custo:Math.round((cobra-p.recebe)*100)/100,
+  efetiva:cobra?Math.round((cobra-p.recebe)/cobra*10000)/100:0};}
+function simularTaxasFin(soDesenhar){const res=$('txm-sim-res');if(!res)return;
+ if(!soDesenhar){TXM_SIM.valor=$('txm-valor').value;TXM_SIM.forma=$('txm-forma').value;TXM_SIM.repassa=$('txm-repassa').checked;TXM_SIM.antec=$('txm-antec').value;if($('txm-maq'))TXM_SIM.maq=$('txm-maq').value;}
+ const valor=Number(TXM_SIM.valor)||0,k=TXM_SIM.forma,rep=!!TXM_SIM.repassa,an=TXM_SIM.antec||'',ms=maquinasTaxas(),parc=$('txm-sim-parc');
+ if(!valor){res.innerHTML='<div class="fd-nota">Digite o valor da venda para simular.</div>';parc.innerHTML='';return;}
+ const parcTxt=v=>v.n>1?v.n+'× de '+fmt(v.parcela):'à vista';
+ /* 1. a forma escolhida em cada máquina, da mais barata para a mais cara */
+ const l=ms.map(m=>({m,v:vendaTxm(valor,m,k,rep,an)})),com=l.filter(x=>x.v).sort((a,b)=>a.v.custo-b.v.custo),sem=l.filter(x=>!x.v);
+ const custo=x=>rep?x.v.cobra-valor:x.v.custo,base=com.length?custo(com[0]):0;
+ const semAntec=x=>an&&k!=='d'&&!x.v.ta;
+ res.innerHTML='<div class="txm-res">'+com.map((x,i)=>'<div class="txm-res-l'+(i===0&&com.length>1?' melhor':'')+'"><div class="txm-res-nome">'+esc(nomeMaq(x.m))
+   +(i===0&&com.length>1?' <span class="txm-selo">mais barato</span>':'')+'<small>taxa '+pctTxm(x.v.t)+(x.v.ta?' + antecipação '+fmtN(x.v.ta,2)+'% ao mês':semAntec(x)?' · já recebe sem antecipar':'')+'</small></div>'
+   +'<div class="txm-res-num"><span>Cliente paga</span><b class="mono">'+fmt(x.v.cobra)+'</b><small>'+parcTxt(x.v)+'</small></div>'
+   +'<div class="txm-res-num"><span>'+(x.v.ant?'Taxas':'Taxa')+'</span><b class="mono">− '+fmt(x.v.custo)+'</b>'+(x.v.ant?'<small>máquina '+fmt(x.v.taxa)+'</small><small>antecipação '+fmt(x.v.ant)+'</small>':'')+'</div>'
+   +'<div class="txm-res-num"><span>Você recebe</span><b class="mono txm-recebe">'+fmt(x.v.recebe)+'</b></div>'
+   +(i>0?'<div class="txm-res-dif">'+fmt(custo(x)-base)+(rep?' a mais para o cliente':' a menos para você')+' que na mais barata</div>':'')+'</div>').join('')
+  +sem.map(x=>'<div class="txm-res-l nao"><div class="txm-res-nome">'+esc(nomeMaq(x.m))+'<small>não faz '+rotFormaTxm(k).toLowerCase()+'</small></div></div>').join('')+'</div>';
+ /* 2. todas as formas de pagamento numa máquina */
+ const m=ms.find(x=>x.id===TXM_SIM.maq)||ms[0];if(!m){parc.innerHTML='';return;}
+ const linhas=formasTxm([m]);
+ parc.innerHTML='<div class="txm-tab-wrap"><table class="txm-tab txm-tab-sim"><thead><tr><th>Forma</th><th>Taxa</th><th>Cliente paga</th><th>Você recebe</th></tr></thead><tbody>'
+  +linhas.map(f=>{const v=vendaTxm(valor,m,f,rep,an);return '<tr'+(f===k?' class="txm-atual"':'')+'><td class="txm-forma">'+(f==='d'||f==='1'?rotFormaTxm(f):'<span class="txm-cred">Crédito </span>'+f+'x')+'</td>'
+   +'<td class="mono">'+pctTxm(v.ant?v.efetiva:v.t)+(v.ant?'<small>com antecipação</small>':'')+'</td><td class="mono">'+fmt(v.cobra)+(v.n>1?'<small>'+v.n+'× '+fmt(v.parcela)+'</small>':'')+'</td><td class="mono txm-recebe">'+fmt(v.recebe)+'</td></tr>';}).join('')
+  +'</tbody></table></div>'+(an?'<div class="fd-nota">Antecipação: estimativa proporcional — a taxa ao mês vezes os meses que cada parcela levaria para cair. O valor exato aparece no app da máquina na hora de antecipar.</div>':'')+(rep?'<div class="fd-nota">Com o repasse, o valor cobrado sobe até a taxa sair dele e sobrar o valor cheio. Diferença de alguns centavos vem do arredondamento.</div>':'');}
+/* ---- cadastrar / editar ---- */
+function montarFormTxm(m){$('txm-id').value=m?m.id:'';$('txm-empresa').value=m?m.empresa||'':'';$('txm-nome').value=m?m.nome||'':'';
+ $('txm-recebe').value=m?m.recebe||'':'';$('txm-bandeiras').value=m?m.bandeiras||'':'';$('txm-debito').value=m&&numTxm(m.debito)!==null?m.debito:'';
+ $('txm-antec-auto').value=m&&numTxm(m.antecAuto)!==null?m.antecAuto:'';$('txm-antec-pontual').value=m&&numTxm(m.antecPontual)!==null?m.antecPontual:'';
+ $('txm-credito').innerHTML=Array.from({length:TXM_MAX_PARC},(_,i)=>{const v=m?numTxm((m.credito||[])[i]):null;
+  return '<label class="txm-parc"><span>'+(i?(i+1)+'x':'À vista')+'</span><input type="number" class="form-control mono" data-parc="'+i+'" min="0" max="100" step="0.01" inputmode="decimal" value="'+(v===null?'':v)+'"></label>';}).join('');
+ $('txm-extras').value=m?(m.extras||[]).map(x=>x.rot+': '+x.val).join('\n'):'';$('txm-obs').value=m?m.obs||'':'';
+ $('mtxm-title').textContent=m?'Taxas — '+nomeMaq(m):'Nova máquina';}
+function novaMaquinaTxm(){if(!guard())return;montarFormTxm(null);openModal('modal-taxamaq');$('txm-empresa').focus();}
+function editarMaquinaTxm(id){if(!guard())return;const m=maquinasTaxas().find(x=>x.id===id);if(!m)return;montarFormTxm(m);openModal('modal-taxamaq');}
+async function salvarMaquinaTxm(){if(!guard())return;const btn=$('txm-salvar');if(btn.disabled)return;
+ const empresa=$('txm-empresa').value.trim(),nome=$('txm-nome').value.trim();
+ if(!empresa){toast('Informe a empresa (Stone, InfinitePay, PagBank…).','error');$('txm-empresa').focus();return;}
+ const lerPct=el=>{const t=String(el.value).trim();if(t==='')return null;const v=Number(t);return isNaN(v)||v<0||v>100?NaN:Math.round(v*100)/100;};
+ const debito=lerPct($('txm-debito')),antecAuto=lerPct($('txm-antec-auto')),antecPontual=lerPct($('txm-antec-pontual'));const credito=[...document.querySelectorAll('#txm-credito input')].map(lerPct);
+ if(Number.isNaN(debito)||Number.isNaN(antecAuto)||Number.isNaN(antecPontual)||credito.some(Number.isNaN)){toast('As taxas vão de 0 a 100 (%).','error');return;}
+ while(credito.length&&credito[credito.length-1]===null)credito.pop();
+ const extras=$('txm-extras').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(':');return i>0?{rot:s.slice(0,i).trim(),val:s.slice(i+1).trim()}:{rot:s,val:''};});
+ const id=$('txm-id').value,lista=copiaTxm(maquinasTaxas());
+ const m={id:id||uid(),empresa,nome,recebe:$('txm-recebe').value.trim(),bandeiras:$('txm-bandeiras').value.trim(),debito,credito,antecAuto,antecPontual,extras,obs:$('txm-obs').value.trim()};
+ const pos=lista.findIndex(x=>x.id===id);if(pos>=0)lista[pos]=m;else lista.push(m);
+ btn.disabled=true;const ok=await salvarTaxasMaq(lista,(pos>=0?'Taxas atualizadas: ':'Máquina nova: ')+nomeMaq(m));btn.disabled=false;
+ if(ok){delete $('modal-taxamaq').dataset.sujo;closeModal('modal-taxamaq');toast('Taxas salvas.','success');}}
+async function excluirMaquinaTxm(id){if(!guard())return;const lista=copiaTxm(maquinasTaxas()),m=lista.find(x=>x.id===id);if(!m)return;
+ if(!await perguntar('Tirar '+nomeMaq(m)+' da comparação de taxas?'))return;
+ if(await salvarTaxasMaq(lista.filter(x=>x.id!==id),'Máquina tirada das taxas: '+nomeMaq(m)))toast(nomeMaq(m)+' saiu da comparação.','info');}
+/* grava a lista inteira; só troca a da tela depois que o banco aceitou */
+function salvarTaxasMaq(lista,det){const novo={maquinas:lista,em:new Date().toISOString(),por:USER?USER.nome:''},valor=JSON.stringify(novo);
+ return TXM_FILA=TXM_FILA.then(async()=>{const {error}=await supa.from('config').upsert({campo:'taxasMaquinas',valor});
+  if(error){toast('Não salvei as taxas: '+error.message,'error');return false;}
+  DB.config.taxasMaquinas=novo;saveDB();syncSheets('config','upsert',{campo:'taxasMaquinas',valor});log('editar','Financeiro',det);
+  if(CUR==='financeiro'&&FIN_VISTA==='taxas')renderTaxasFin();return true;}).catch(e=>{toast('Não salvei as taxas: '+(e&&e.message||e),'error');return false;});}
 /* ================= FINANCEIRO ================= */
 /* A observação de cada lançamento fica na coluna "obs" da tabela financeiro.
    Enquanto a coluna não existir no banco, o campo fica escondido e nada é enviado — senão toda gravação falharia. */
@@ -15504,7 +15720,7 @@ function renderFinanceiro(){pintarPeriodoFin();const ym=today().slice(0,7);
  SUGESTOES_FIN_MEMO=FIN_LIGACAO_NO_BANCO?sugestoesFinAgora():null;CONF_SALDO_FIN_MEMO={};
  try{pintarAbasFin();
   if(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO){renderConferirBancoFin();return;}
-  if(FIN_VISTA==='datas')return;}
+  if(FIN_VISTA==='datas'||FIN_VISTA==='taxas')return;}
  finally{SUGESTOES_FIN_MEMO=null;CONF_SALDO_FIN_MEMO=null;}
  const fTipo=$('fin-tipo-filter')?$('fin-tipo-filter').value:'';
  const fSt=$('fin-status-filter')?$('fin-status-filter').value:'';
@@ -17497,7 +17713,7 @@ function mudarDiaFolhaFin(inp){if(!guard()){renderDatasFin();return;}
  const ag=agendaContas();if(v)ag.folha[id]={dia:v};else delete ag.folha[id];
  const p=(DB.config.folhaPagamento||[]).find(x=>x.id===id);
  salvarAgendaFin('Folha: '+(p?p.nome:'pessoa')+' recebe '+(v?'dia '+v:'sem dia marcado'));renderDatasFin();}
-function trocarVistaFin(v){FIN_VISTA=v==='conferir'||v==='datas'?v:'lista';irAoTopo();FIN_MOSTRAR=FIN_PASSO;renderFinanceiro();
+function trocarVistaFin(v){FIN_VISTA=v==='conferir'||v==='datas'||v==='taxas'?v:'lista';irAoTopo();FIN_MOSTRAR=FIN_PASSO;renderFinanceiro();
  if(FIN_VISTA==='conferir'&&FIN_LIGACAO_NO_BANCO)conferirProblemasNoServidorFin();}
 /* mesclagem pela metade que só este aparelho vê (a resposta de uma gravação se perdeu): ao abrir Conferir com o
    banco, relê do servidor os lançamentos envolvidos e mostra como estão de fato */
@@ -17507,7 +17723,7 @@ async function conferirProblemasNoServidorFin(){const ps=problemasMesclaFin();if
  if(await relerFinanceiroFin([...ids],true)&&FIN_VISTA==='conferir'&&CUR==='financeiro')renderFinanceiro();}
 /* abas e contador; sem as colunas de origem no banco o Financeiro fica como sempre foi */
 function pintarAbasFin(){const abas=$('fin-abas');if(!abas)return;
- const on=FIN_LIGACAO_NO_BANCO,vista=FIN_VISTA==='datas'?'datas':on?FIN_VISTA:'lista';
+ const on=FIN_LIGACAO_NO_BANCO,vista=FIN_VISTA==='datas'||FIN_VISTA==='taxas'?FIN_VISTA:on?FIN_VISTA:'lista';
  /* a aba das datas não depende do banco: as abas aparecem sempre, e a de conferir só com as colunas de origem */
  abas.style.display='';
  const bConf=abas.querySelector('[data-vista="conferir"]');if(bConf)bConf.style.display=on?'':'none';
@@ -17515,9 +17731,11 @@ function pintarAbasFin(){const abas=$('fin-abas');if(!abas)return;
  $('fin-lista-view').style.display=vista==='lista'?'':'none';
  $('fin-conferir-view').style.display=vista==='conferir'?'':'none';
  $('fin-datas-view').style.display=vista==='datas'?'':'none';
+ $('fin-taxas-view').style.display=vista==='taxas'?'':'none';
  /* nas datas, os números do topo (saldo, recebido, pago) e o período ficam de fora: a aba tem o mês dela */
- const st=$('fin-stats');if(st)st.style.display=vista==='datas'?'none':'';
+ const st=$('fin-stats');if(st)st.style.display=vista==='datas'||vista==='taxas'?'none':'';
  if(vista==='datas')renderDatasFin();
+ if(vista==='taxas')renderTaxasFin();
  const el=$('fin-conferir-n');if(!el)return;
  let n=0;if(on){const s=sugestoesFinAgora();n=s.semDuvida.length+s.confira.length+s.antigos.length+problemasMesclaFin().length;}
  el.textContent=n?String(n):'';el.title=n?n+' para conferir':'';}
@@ -19403,6 +19621,8 @@ async function carregarConfigSupabase(){
   else if(campo==='custosFixosExtras'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.custosFixosExtras=arr;}catch(e){}}
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
+  else if(campo==='taxasMaquinas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&Array.isArray(o.maquinas))DB.config.taxasMaquinas=o;}catch(e){}
+   if(CUR==='financeiro'&&FIN_VISTA==='taxas')renderTaxasFin();}
   else if(campo==='agendaContas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.agendaContas=o;}catch(e){}}
   else if(campo==='fotosProdutos'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.fotosProdutos=o;}catch(e){}}
   else if(campo==='lembreteEstoque'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&!Array.isArray(o))DB.config.lembreteEstoque=o;}catch(e){}}
@@ -22285,6 +22505,7 @@ function linhasConfigDoBackup(cfg){
  if(cfg.fotosProdutos)põe('fotosProdutos',JSON.stringify(cfg.fotosProdutos));
  if(cfg.ultimaImportacaoOfx)põe('ultimaImportacaoOfx',cfg.ultimaImportacaoOfx);
  if(cfg.saldoBancoOfx)põe('saldoBancoOfx',JSON.stringify(cfg.saldoBancoOfx));
+ if(cfg.taxasMaquinas)põe('taxasMaquinas',JSON.stringify(cfg.taxasMaquinas));
  return linhas;}
 /* Dois arquivos diferentes entram por aqui:
    - o .json que o próprio ERP baixa, com os dados já no formato das telas;
@@ -22476,13 +22697,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-02.1';
+const APP_VERSAO='2026-12-02.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=417;
+const APP_ATUALIZACAO=418;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
