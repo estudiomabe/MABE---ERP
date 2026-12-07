@@ -1062,7 +1062,9 @@ e não numera nada.
     texto das observações;
   - "Valor gasto neste pedido", só leitura: as saídas do Financeiro
     (inclusive as do extrato) em que o pedido foi escolhido na coluna
-    Pedido, com o total e quanto ainda falta pagar — o vínculo é pelo
+    Pedido, mais a taxa da maquininha dos repasses juntados com as vendas
+    dele (desde 07/12/2026: também uma linha no Resultado do pedido,
+    contra a taxa de máquina prevista no orçamento), com o total e quanto ainda falta pagar — o vínculo é pelo
     número V-0000, não pelo nome do cliente — e o comparativo com o que o
     orçamento de origem previu em materiais/insumos e serviços
     terceirizados, vezes a quantidade de cada item;
@@ -1353,10 +1355,15 @@ e não numera nada.
     e o lote. A mesma transação (mesmo FITID na conta, mesma data, valor
     e tipo) vem desmarcada e não entra de novo; o FITID que o banco
     repetiu para outra transação ganha uma chave longa
-    (FITID|data|valor|tipo); o parecido (mesmo tipo e valor, até 3 dias)
-    vem desmarcado como possível duplicado, mas só quando é um lançamento
-    feito à mão ou vindo de pedido: outra linha do banco, com outro FITID,
-    é outro pagamento e não desmarca nada. Enquanto se marca, a janela
+    (FITID|data|valor|tipo); o parecido com um lançamento feito à mão ou
+    vindo de pedido (mesmo tipo e valor, até 3 dias) vinha desmarcado como
+    possível duplicado, e o dinheiro sumia do Saldo Atual (que conta só as
+    linhas do banco). Desde 07/12/2026 vem MARCADO, com o aviso "parece o
+    mesmo dinheiro de…": entra como linha do banco e aparece nas sugestões
+    de Mesclar; o aviso do fim da importação diz quantas são. Continua
+    desmarcado só sem as colunas de origem, ou quando o parecido é outra
+    linha do banco do mesmo dia num arquivo sem FITID. Outra linha do
+    banco, com outro FITID, é outro pagamento e não desmarca nada. Enquanto se marca, a janela
     compara o No banco depois da importação com o saldo que o banco
     declara no arquivo (LEDGERBAL). Com esse saldo no arquivo, depois de
     importar a conferência lista o que explica a diferença: lançamentos
@@ -1419,7 +1426,15 @@ e não numera nada.
     somam menos que o repasse e pergunta quando a taxa passa de 20%.
     Cada venda continua ligada à sua linha de pagamento do pedido e conta
     como a conta dela (o Salvar do pedido não cria outra). Separar desfaz
-    o repasse inteiro.
+    o repasse inteiro. Na janela, "Procure o pedido" (desde 07/12/2026)
+    acha o pedido pelo número ou pelo cliente, de qualquer data (o pedido
+    da coluna Pedido da linha do banco vem preenchido): "Pôr na lista"
+    para o lançamento dele que pode entrar, e "Criar e juntar" para o
+    pagamento sem lançamento (cria pelo mesmo caminho do Criar da ficha
+    do pedido e põe marcado; Juntar continua um toque à parte). A taxa de
+    cada repasse aparece no "Valor gasto" e no Resultado do pedido das
+    vendas dele (dividida pelo valor quando o repasse tem mais de um
+    pedido).
   - Comprovante pelo Compartilhar do Android (desde 27/11/2026): com o ERP
     instalado pelo Chrome, ele aparece na lista do "Compartilhar" de
     outros aplicativos (ex.: o comprovante da Cora). manifest.json tem o

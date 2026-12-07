@@ -1373,6 +1373,13 @@ body.sem-valores .toast-valor { display:none; }
 .rp-resumo { flex:1 1 100%;display:flex;flex-direction:column;gap:3px;font-size:var(--t-apoio,13px);margin-bottom:4px; }
 .rp-resumo .cb-saldo-linha .mono { font-weight:700;white-space:nowrap; }
 .rp-dica { font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.45; }
+.rp-busca { margin-top:16px;padding-top:12px;border-top:1px solid var(--border); }
+.rp-busca .form-control { margin-top:6px; }
+.rp-ped { margin-top:8px;padding:10px 12px;border:1px dashed var(--border);border-radius:9px; }
+.rp-ped-tit { font-weight:700;font-size:var(--t-corpo,13px); }
+.rp-pag { display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap; }
+.rp-pag .rp-info { flex:1 1 200px;min-width:0; }
+.rp-pag .btn { flex-shrink:0; }
 .rp-vendas { gap:6px; }
 .rp-venda { display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--t-apoio,13px);line-height:1.35; }
 .rp-venda-txt { min-width:0;word-break:break-word;color:var(--text);font-weight:600; }
@@ -2360,7 +2367,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
 <div id="vnd-pags-soma" style="font-size:var(--t-rotulo,12px);margin-top:8px;font-weight:600"></div>
 <div id="vnd-pags-aviso" style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:4px"></div>
 <div id="vnd-pags-sql" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px"><div class="so-admin">Para guardar os comprovantes, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists pags jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Comprovantes indisponíveis no momento — avise o administrador.</div></div>
-</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido".</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div id="vnd-turnos" style="display:none"></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div><div id="vnd-resultado" class="vr-box" style="display:none"></div></div></div>
+</div><div class="form-group campo-origem"><label class="form-label">Origem do cliente</label><select class="form-control" id="vnd-origem"><option value="">— Não informado —</option><option>Indicação</option><option>Instagram</option><option>Google</option><option>Site</option><option>WhatsApp</option><option>Cliente recorrente</option><option>Arquiteto / parceiro</option><option>Feira / evento</option><option>Outro</option></select></div><div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><label class="form-label" style="margin:0">Itens do Pedido</label><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="vnd-lix-btn" onclick="abrirLixeiraVnd()">🗑️ Lixeira</button><button class="btn btn-ghost btn-sm" onclick="abrirTipoItemPedido()">+ Adicionar Item ao Pedido</button></div></div><div id="vnd-itens" style="display:flex;flex-direction:column;gap:7px"></div><div style="margin-top:10px;text-align:right;font-weight:700;font-size:var(--t-texto,15px)">Total: <span id="vnd-total" style="color:var(--accent);font-family:var(--mono)">R$ 0,00</span></div></div><div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="vnd-obs" rows="4" style="resize:vertical;font-family:var(--font)" placeholder="Combinados com o cliente, detalhes da entrega..."></textarea></div><div id="vnd-do-orc" style="display:none"></div><div id="vnd-visao-geral" style="display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:4px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">📅 Visão Geral</div><div id="vnd-visao-geral-corpo" style="display:flex;flex-direction:column"></div></div><div id="vnd-gastos" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">💸 Valor gasto neste pedido</div></div><div class="hp-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px">Vem do Financeiro: as saídas, inclusive as do extrato, em que este pedido foi escolhido na coluna "Pedido", e a taxa da maquininha dos repasses juntados com as vendas dele.</div><div id="vnd-gastos-corpo"></div><div id="vnd-gastos-total"></div></div><div id="vnd-horas" style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em">⏱️ Horas trabalhadas neste projeto</div><button type="button" class="btn btn-ghost btn-sm" id="vnd-horas-add" onclick="addLinhaHoras()">+ Adicionar Horas</button></div><div id="vnd-horas-dica" style="font-size:var(--t-rotulo,12px);margin:-4px 0 8px"></div><div id="vnd-horas-aviso" style="display:none;font-size:var(--t-rotulo,12px);line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--warning,#c9a227);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div class="so-admin">Para guardar as horas, falta uma coluna no banco. Rode esta linha no SQL Editor do Supabase e recarregue o ERP:<div class="mono" style="margin-top:6px;font-size:var(--t-mini,11px);background:var(--surface2);border-radius:6px;padding:7px 9px;user-select:all">alter table public.vendas add column if not exists horas jsonb default '[]'::jsonb;</div></div><div class="so-equipe">Lançamento de horas indisponível no momento — avise o administrador.</div></div><div id="vnd-turnos" style="display:none"></div><div class="hp-cabecalho" id="vnd-horas-cab" style="display:none"><span>Data</span><span>Mão de obra</span><span>Horas</span><span>Valor (R$)</span><span>Observações</span><span></span></div><div id="vnd-horas-corpo" style="display:flex;flex-direction:column;gap:7px"></div><div id="vnd-horas-total"></div></div><div id="vnd-resultado" class="vr-box" style="display:none"></div></div></div>
         <div class="config-card orc-anexos-zona" id="vnd-anexos-zona" style="margin-top:14px" ondragenter="anexoPedidoArrastando(event,true)" ondragover="anexoPedidoArrastando(event,true)" ondragleave="anexoPedidoArrastando(event,false)" ondrop="anexoPedidoSolto(event)">
           <div class="orc-anexos-aviso">Solte os arquivos para anexar</div>
           <div class="table-toolbar" style="padding:0 0 10px"><div class="table-toolbar-title">📎 Anexos de Referência<span class="orc-anexos-dica"> — ou arraste os arquivos para cá</span></div><button class="btn btn-ghost btn-sm" id="vnd-anexo-btn" onclick="document.getElementById('vnd-anexo-input').click()">+ Anexar Arquivo</button></div>
@@ -2451,7 +2458,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
       <div class="modal-header"><div class="modal-title">📥 Importar Extrato Bancário</div><button class="modal-close" onclick="closeModal('modal-ofx')">✕</button></div>
       <div class="modal-body">
         <div id="ofx-formato" class="ofx-formato"></div>
-        <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:12px">Revise os lançamentos abaixo antes de confirmar. Itens já existentes no financeiro (mesma data/valor/descrição) e possíveis duplicados (um lançamento seu, feito à mão ou vindo de pedido, de mesmo valor e até 3 dias de diferença, mesmo com outra descrição) vêm desmarcados — confira antes de marcar.</div>
+        <div style="font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-bottom:12px">Revise os lançamentos abaixo antes de confirmar. Os que já estão no ERP vêm desmarcados. A linha que parece um lançamento seu (feito à mão ou vindo de pedido, de mesmo valor e até 3 dias de diferença) vem marcada: ela entra como linha do banco, para o saldo bater com o extrato, e depois você mescla os dois em Conferir com o banco.</div>
         <div id="ofx-saldo-comparacao" style="margin-bottom:12px"></div>
         <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-ghost btn-sm" onclick="marcarTodosOfx(true)">Marcar todos</button><button class="btn btn-ghost btn-sm" onclick="marcarTodosOfx(false)">Desmarcar todos</button></div>
         <div id="ofx-itens-lista" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto"></div>
@@ -3739,8 +3746,8 @@ function resumoSecPedido(k){
  if(k==='obs'){const t=String($('vnd-obs').value||'').replace(/\s+/g,' ').trim();return R(t||'Nenhuma');}
  if(k==='datas'){const p=$('vg-entrega-prevista'),e=$('vnd-entregue-em');
   return R(e&&e.value?'Entregue em '+fmtD(e.value):p&&p.value?'Entrega prevista '+fmtD(p.value):'—');}
- if(k==='gastos'){if(!v)return R('—');const g=gastosDoPedido(v),s=g.reduce((a,x)=>a+(Number(x.val)||0),0);
-  return R(!g.length?'Nada lançado':(g.length===1?'1 lançamento':g.length+' lançamentos')+(vv?' · '+fmt(s):''));}
+ if(k==='gastos'){if(!v)return R('—');const g=gastosDoPedido(v),tx=taxasMaquininhaDoPedido(v),n=g.length+tx.length,s=g.reduce((a,x)=>a+(Number(x.val)||0),0)+tx.reduce((a,t)=>a+t.val,0);
+  return R(!n?'Nada lançado':(n===1?'1 lançamento':n+' lançamentos')+(vv?' · '+fmt(s):''));}
  if(k==='horas'){const hs=horasDoPedidoForm().concat(v?linhasDosTurnos(v):[]),h=hs.reduce((s,l)=>s+(Number(l.horas)||0),0),val=hs.reduce((s,l)=>s+(Number(l.valor)||0),0);
   return R(!hs.length?'Nada lançado':fmtN(h,h%1?1:0)+' h'+(vv?' · '+fmt(val):''));}
  if(k==='res'){const el=$('vnd-resultado');if(!vv||!el||el.dataset.lucroReal===undefined)return R('—');
@@ -7071,6 +7078,11 @@ function pintarResultadoPedido(){
   {rot:'Materiais e serviços',orc:go?go.total:0,real:gs.reduce((s,g)=>s+(Number(g.val)||0),0)},
   {rot:'Mão de obra',orc:ho?ho.valor:0,real:totV},
   {rot:'Custo fixo da oficina',orc:co?co.valor:0,real:totH*custoFixoHoraAtual()}];
+ /* a taxa da maquininha dos repasses juntados; o previsto é a taxa de máquina da ficha dos itens aprovados do orçamento.
+    Sem repasse juntado a linha não aparece (o pedido fica como antes) */
+ const txR=taxasMaquininhaDoPedido(v).reduce((s,t)=>s+t.val,0);
+ if(txR>0){const oo=orcDoPedido(v);let txO=0;if(oo)itensOrc(oo).forEach(it=>{txO+=Number(it.maquinaVal)||0;});
+  L.push({rot:'Taxa da maquininha',orc:txO,real:txR});}
  const cO=L.reduce((s,x)=>s+x.orc,0),cR=L.reduce((s,x)=>s+x.real,0);
  const lP=total-cO-imp,lR=total-cR-imp;el.dataset.lucroReal=String(lR);
  const sinal=n=>n>0.005?'+':(n<-0.005?'−':'');
@@ -7100,7 +7112,7 @@ function pintarResultadoPedido(){
  if(!totH)falta.push('nenhuma hora trabalhada (turnos ou horas lançadas)');
  if(falta.length)h+='<div class="vr-falta">⚠ '+falta.join(' e ')+': o lucro real aparece maior do que foi.</div>';
  if(!temOrc)h+='<div class="vr-dica">Sem orçamento vinculado: não há o previsto para comparar.</div>';
- h+='<div class="vr-dica">Lucro = valor do pedido − materiais e serviços − mão de obra − custo fixo da oficina − imposto. A mesma conta da Análise dos pedidos entregues, no painel.</div>';
+ h+='<div class="vr-dica">Lucro = valor do pedido − materiais e serviços − mão de obra − custo fixo da oficina'+(txR>0?' − taxa da maquininha':'')+' − imposto. A mesma conta da Análise dos pedidos entregues, no painel.</div>';
  el.innerHTML=h;el.style.display='';}
 /* Orçado × trabalhado, com a diferença embaixo. */
 function comparativoHoras(totH,totV,orcado){
@@ -7384,24 +7396,40 @@ function lancamentoEhDoPedido(f,v){const vid=vendaIdDoFin(f);if(vid)return vid==
 function gastosDoPedido(v){if(!v)return [];
  return finVisiveis().filter(f=>f.tipo==='Saída'&&f.status!=='Cancelado'&&lancamentoEhDoPedido(f,v))
   .sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));}
+/* a taxa da maquininha que ficou com este pedido (pedido do dono, 07/12): a de cada repasse juntado em que entrou uma
+   venda dele (Juntar repasse: o bruto menos o que caiu no banco). Com vendas de mais de um pedido no mesmo repasse, a
+   taxa é dividida na proporção do valor das vendas de cada um */
+function taxasMaquininhaDoPedido(v){if(!v)return [];
+ const porId=new Map(DB.financeiro.map(f=>[f.id,f])),out=[];
+ DB.financeiro.forEach(w=>{if(!ehRepasseFin(w)||w.status==='Cancelado'||finAbsorvidoNa(w,porId))return;
+  const ls=(w.mesclagem.de||[]).map(d=>d&&porId.get(d.id)).filter(Boolean);
+  const tot=ls.reduce((s,l)=>s+(Number(l.val)||0),0),meu=ls.filter(l=>lancamentoEhDoPedido(l,v)).reduce((s,l)=>s+(Number(l.val)||0),0);
+  const taxa=taxaRepasseFin(w);if(!(meu>0)||!(tot>0)||!(taxa>0.004))return;
+  out.push({w,bruto:meu,val:Math.round(taxa*meu/tot*100)/100,pct:taxa/tot*100,dividido:meu<tot-0.004});});
+ return out.sort((a,b)=>dataFin(a.w).localeCompare(dataFin(b.w)));}
 function renderGastosPedido(v){
  const corpo=$('vnd-gastos-corpo'),tot=$('vnd-gastos-total');if(!corpo)return;
  if(!v){corpo.innerHTML='<div class="gp-vazio">Salve o pedido primeiro. Depois, cada saída do Financeiro direcionada a ele aparece aqui.</div>';
   tot.innerHTML='';return;}
- const L=gastosDoPedido(v);
- if(!L.length){corpo.innerHTML='<div class="gp-vazio">Nenhuma saída do Financeiro ligada a este pedido ainda.</div>';
+ const L=gastosDoPedido(v),TX=taxasMaquininhaDoPedido(v);
+ if(!L.length&&!TX.length){corpo.innerHTML='<div class="gp-vazio">Nenhuma saída do Financeiro ligada a este pedido ainda.</div>';
   /* mesmo sem gasto, o orçado já interessa: é o teto antes de começar a comprar */
   tot.innerHTML=comparativoGastos(0,gastoOrcadoDoPedido(v));return;}
  corpo.innerHTML=L.map(g=>'<div class="gp-item'+(canEdit()?' clicavel" onclick="editFin(\''+g.id+'\')" title="Abrir este lançamento no Financeiro':'')+'">'
   +'<div class="gp-info"><div class="gp-desc">'+esc(g.desc||'—')+'</div>'
   +'<div class="gp-meta">'+fmtD(g.data)+(g.centroCusto?' · '+esc(g.centroCusto):'')+(g.status==='Pendente'?' · <span class="gp-pend">Pendente</span>':'')+'</div></div>'
-  +'<div class="gp-valor">'+fmt(g.val)+'</div></div>').join('');
- const total=L.reduce((s,g)=>s+(Number(g.val)||0),0);
+  +'<div class="gp-valor">'+fmt(g.val)+'</div></div>').join('')
+  +TX.map(t=>'<div class="gp-item'+(canEdit()?' clicavel" onclick="editFin(\''+t.w.id+'\')" title="Abrir o repasse no Financeiro':'')+'">'
+   +'<div class="gp-info"><div class="gp-desc">Taxa da maquininha</div>'
+   +'<div class="gp-meta">repasse de '+fmtD(dataFin(t.w))+' · vendas '+fmt(t.bruto)+' · '+fmtN(t.pct,1)+'%'+(t.dividido?' · a parte deste pedido':'')+'</div></div>'
+   +'<div class="gp-valor">'+fmt(t.val)+'</div></div>').join('');
+ const totalSai=L.reduce((s,g)=>s+(Number(g.val)||0),0),totalTx=TX.reduce((s,t)=>s+t.val,0),total=totalSai+totalTx,nL=L.length+TX.length;
  const pend=L.filter(g=>g.status==='Pendente').reduce((s,g)=>s+(Number(g.val)||0),0);
  tot.innerHTML='<div class="hp-totais"><div class="hp-tot-linha hp-tot-geral" style="border-top:none;margin-top:0;padding-top:3px"><span class="hp-nome">Total gasto'
-  +(L.length>1?' ('+L.length+' lançamentos)':'')+'</span><span class="hp-nums"><span style="color:var(--accent)">'+fmt(total)+'</span></span></div>'
+  +(nL>1?' ('+nL+' lançamentos)':'')+'</span><span class="hp-nums"><span style="color:var(--accent)">'+fmt(total)+'</span></span></div>'
   +(pend?'<div class="hp-tot-linha"><span class="hp-nome">ainda a pagar</span><span class="hp-nums"><span class="gp-pend">'+fmt(pend)+'</span></span></div>':'')
-  +'</div>'+comparativoGastos(total,gastoOrcadoDoPedido(v));}
+  +(totalTx?'<div class="hp-tot-linha"><span class="hp-nome">inclui a taxa da maquininha (fora do comparativo, que é de materiais e serviços)</span><span class="hp-nums"><span>'+fmt(totalTx)+'</span></span></div>':'')
+  +'</div>'+comparativoGastos(totalSai,gastoOrcadoDoPedido(v));}
 /* O que o orçamento de origem previu gastar fora de casa: materiais/insumos e
    serviços terceirizados de cada item. Na ficha do item eles valem para 1
    unidade, então multiplicam pela quantidade do item. Custo fixo, mão de obra,
@@ -7526,7 +7554,8 @@ function analiseEntregues(){
   if(c.compara){T.co+=c.orc;T.cr+=c.real;T.hco+=c.hOrc;T.hcr+=c.hReal;T.nc++;}
   /* lucro real: o que sobrou do valor do pedido depois do que saiu de verdade */
   const total=Number(v.total)||0,imp=total*impPct/100;
-  const l={total,gasto:g.real,mdo:m.real,cf:c.real,impPct,imp,valor:total-g.real-m.real-c.real-imp,
+  const tx=taxasMaquininhaDoPedido(v).reduce((s,t)=>s+t.val,0);
+  const l={total,gasto:g.real,mdo:m.real,cf:c.real,tx,impPct,imp,valor:total-g.real-m.real-c.real-tx-imp,
    falta:!g.lancado&&!m.lancado?'sem gasto nem mão de obra lançados':!g.lancado?'sem gasto lançado':!m.lancado?'sem mão de obra apontada':''};
   l.pct=total>0?l.valor/total*100:null;
   T.lt+=total;T.lv+=l.valor;T.nl++;
@@ -7539,7 +7568,7 @@ function analiseEntregues(){
 /* "1 dia", "19 dias", "no mesmo dia" */
 const diasTxt=n=>n===0?'no mesmo dia':fmtN(n,n%1?1:0)+(Math.abs(n)===1?' dia':' dias');
 /* "Pedido R$ 4.800 − materiais e serviços R$ 1.200 − ..." (dica do valor na tela) */
-function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais e serviços '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
+function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais e serviços '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+(l.tx>0?' − taxa da maquininha '+fmt(l.tx):'')+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
 function renderAnaliseEntregues(){
  const corpo=$('dash-analise'),pe=$('dash-analise-pe');if(!corpo)return;
  const {linhas,T}=analiseEntregues();
@@ -15380,6 +15409,7 @@ function problemaExtrato(r){
 async function importarExtratoOfx(ev){const file=ev.target.files[0];ev.target.value='';if(!file)return;
  const r=await lerArquivoExtrato(file),p=problemaExtrato(r);
  if(p){toast(p,'error',r.resultado&&r.resultado.erro?12000:8000);return;}
+ await ligacaoFin();
  abrirRevisaoExtrato(r.formato,r.resultado);}
 /* a revisão de sempre (marcar, conferir com o saldo do banco, lançar), venha o arquivo do botão ou do Compartilhar */
 function abrirRevisaoExtrato(formato,resultado){
@@ -15391,12 +15421,19 @@ function abrirRevisaoExtrato(formato,resultado){
   pintarFormatoExtrato();
   const usadosExt=new Set();
   $('ofx-itens-lista').innerHTML=itens.map((t,i)=>{const dup=!!t.jaNoErp||jaExisteFinanceiro(t,usadosExt);const parecido=dup?null:possivelDuplicadoFinanceiro(t,usadosExt);
+   /* parece um lançamento SEU (à mão, do pedido, da compra): a linha do banco entra assim mesmo. O Saldo Atual conta só
+      as linhas do banco, então deixá-la de fora tirava esse dinheiro do saldo; o lançamento seu não conta em dobro
+      (fica fora do banco) e os dois aparecem juntos em Conferir com o banco, para Mesclar. Só com as colunas de origem:
+      sem elas o saldo soma tudo o que está pago, e aí a linha continua desmarcada, como antes. O parecido que é outra
+      linha do banco (arquivo sem identificador, mesmo dia) também continua desmarcado */
+   const seu=!!parecido&&FIN_LIGACAO_NO_BANCO&&origemConfFin(parecido)!=='extrato';t.pareceSeu=seu;
    const outro=t.fitidDeOutro;
    const aviso=(t.jaNoErp?' · <span style="color:var(--warning)">já está no ERP (mesmo identificador do banco)</span>'
     :dup?' · <span style="color:var(--warning)">já existe no financeiro</span>'
+    :seu?' · <span style="color:var(--warning)">parece o mesmo dinheiro de "'+esc(parecido.desc)+'" ('+fmtD(parecido.data)+'): entra como linha do banco; depois, mescle em Conferir com o banco</span>'
     :parecido?' · <span style="color:var(--warning)">possível duplicado de "'+esc(parecido.desc)+'" ('+fmtD(parecido.data)+')</span>':'')
     +(outro?' · <span style="color:var(--warning)">o banco repetiu o identificador de "'+esc(outro.desc)+'" ('+fmtD(outro.data)+', '+fmt(outro.val)+'): confira se é outra transação</span>':'');
-   return '<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;cursor:pointer"><input type="checkbox" class="ofx-item-check" value="'+i+'" onchange="ofxMarcou()" '+(dup||parecido?'':'checked')+' style="width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)"><div style="flex:1;min-width:0"><strong>'+esc(t.desc)+'</strong><div style="font-size:var(--t-mini,11px);color:var(--text-muted)">'+fmtD(t.data)+aviso+'</div></div><span class="mono" style="font-weight:700;flex-shrink:0;color:'+(t.tipo==='Entrada'?'var(--success)':'var(--danger)')+'">'+(t.tipo==='Entrada'?'+':'−')+' '+fmt(t.val)+'</span></label>';
+   return '<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;cursor:pointer"><input type="checkbox" class="ofx-item-check" value="'+i+'" onchange="ofxMarcou()" '+(dup||(parecido&&!seu)?'':'checked')+' style="width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)"><div style="flex:1;min-width:0"><strong>'+esc(t.desc)+'</strong><div style="font-size:var(--t-mini,11px);color:var(--text-muted)">'+fmtD(t.data)+aviso+'</div></div><span class="mono" style="font-weight:700;flex-shrink:0;color:'+(t.tipo==='Entrada'?'var(--success)':'var(--danger)')+'">'+(t.tipo==='Entrada'?'+':'−')+' '+fmt(t.val)+'</span></label>';
   }).join('');
   ofxMarcou();
   openModal('modal-ofx');}
@@ -15699,6 +15736,8 @@ async function confirmarImportacaoOfx(){if(!guard())return;
  const repetidos=idxs.filter(repetido).length;
  const avisoRep=repetidos?' '+repetidos+' item(ns) marcado(s) já estava(m) no ERP (mesmo identificador do banco) e não entrou(aram) de novo.':'';
  const novos=idxs.filter(i=>!repetido(i)).map(i=>linhaDoExtratoFin(OFX_ITENS[i],OFX_CONTA,lote));
+ const nSeus=idxs.filter(i=>!repetido(i)&&OFX_ITENS[i].pareceSeu).length;
+ const avisoSeus=nSeus?(nSeus===1?'1 linha parece um lançamento seu':nSeus+' linhas parecem lançamentos seus')+': mescle em Conferir com o banco. ':'';
  if(novos.length){
   const {error}=await supa.from('financeiro').insert(novos.map(n=>financeiroParaSupabase(n)));
   if(error){const jaNoErp='algum item deste extrato já está no ERP (talvez importado em outro aparelho). Recarregue o ERP e importe de novo: os repetidos aparecem como já existentes.';
@@ -15709,7 +15748,7 @@ async function confirmarImportacaoOfx(){if(!guard())return;
  novos.forEach(n=>syncSheets('financeiro','upsert',n));
  supa.from('config').upsert({campo:'ultimaImportacaoOfx',valor:DB.config.ultimaImportacaoOfx}).then(({error})=>{if(error)toast('Não consegui salvar a data da última importação: '+error.message,'error');});
  closeModal('modal-ofx');
- if(OFX_SALDO_BANCO===null){toast(novos.length+' lançamento(s) importado(s)! Este arquivo não trouxe o saldo do banco, então não deu para conferir.'+avisoRep,'info',7000);return;}
+ if(OFX_SALDO_BANCO===null){toast(novos.length+' lançamento(s) importado(s)! '+avisoSeus+'Este arquivo não trouxe o saldo do banco, então não deu para conferir.'+avisoRep,'info',nSeus?10000:7000);return;}
  const naoImportados=OFX_ITENS.filter((_,i)=>!idxs.includes(i));OFX_NAO_IMPORTADOS=naoImportados;
  const an=analisarConciliacaoOfx(naoImportados);
  /* o saldo é igualado sozinho (ajustarSaldoSozinhoFin), só no extrato mais recente e sem bloqueio. O saldo que o banco
@@ -15728,7 +15767,7 @@ async function confirmarImportacaoOfx(){if(!guard())return;
    const novas=(an.faltandoDestas||[]).filter(t=>t.data<=s.data&&!ja.some(x=>chaveFaltaFin(x)===chaveFaltaFin(t)));
    if(novas.length)await guardarSaldoBancoFin(Object.assign({},s,{faltandoLinhas:ja.concat(novas)}));}}
  renderFinanceiro();
- const feito=novos.length?novos.length+' lançamento(s) importado(s). ':'Extrato conferido. ';
+ const feito=(novos.length?novos.length+' lançamento(s) importado(s). ':'Extrato conferido. ')+avisoSeus;
  /* ajustado: o aviso com o Desfazer, sem a conferência (não sobra diferença para explicar) */
  if(auto.ajustou){avisoSaldoAjustadoFin(feito,auto,avisoRep);return;}
  const naoAjustou=auto.motivo?' O saldo não foi ajustado: '+auto.motivo
@@ -18197,20 +18236,111 @@ function itemRepasseHtml(it,i){const l=it.ls[0],off=!!it.semLig,stTxt=f=>f.statu
   +(off?'<div class="rp-meta rp-alerta">'+esc('Ainda não ligada ao pagamento do pedido V-'+pad(it.semLig.num)+': na ficha do pedido, use "Ligar pagamentos antigos" antes.')+'</div>':'')+'</div>'
   +'<span class="rp-val">'+fmt(it.val)+'</span></label>';}
 /* abre a janela (manter: redesenha a mesma janela, depois de uma recusa) */
-function abrirJuntarRepasseFin(wId,manter){if(!manter&&!guard())return;
+function abrirJuntarRepasseFin(wId,manter,marcar){if(!manter&&!guard())return;
  if(!FIN_LIGACAO_NO_BANCO){toast(paraAdmin('Juntar repasse precisa das colunas de origem no banco (supabase/migracao-financeiro-origem.sql).','Juntar repasse ainda não está disponível — avise o administrador.'),'error',8000);return;}
  const w=DB.financeiro.find(f=>f.id===wId),prob=problemaBancoRepasseFin(w);
  if(prob){if(!manter)toast('Esta linha do banco não pode receber um repasse: '+prob,'error',8000);closeModal('modal-repasse');return;}
- const itens=candidatasRepasseFin(w),dw=dataFin(w);REPASSE_ABERTO={wId,itens};
+ /* as vendas postas na lista pela busca (de qualquer data) continuam nela enquanto a janela é a mesma */
+ const ant=manter&&REPASSE_ABERTO&&REPASSE_ABERTO.wId===wId?REPASSE_ABERTO:null;
+ const extras=ant?ant.extras.slice():[],busca=ant?ant.busca:pedidoDaLinhaRepasseFin(w);
+ const itens=candidatasRepasseFin(w),dw=dataFin(w);
+ extras.forEach(id=>{const l=DB.financeiro.find(x=>x.id===id);
+  if(vendaParaRepasseFin(l)&&l.id!==w.id&&!itens.some(it=>it.ls.some(x=>x.id===id)))itens.push(itemAvulsoRepasseFin(l,w));});
+ REPASSE_ABERTO={wId,itens,extras,busca};
  $('repasse-corpo').innerHTML='<div class="cb-intro">Marque as vendas que caíram na maquininha e vieram neste depósito. Fica a linha do banco, com as vendas guardadas dentro dela (elas saem das listas e das contas), e a diferença fica guardada como a taxa da maquininha. Separar desfaz.</div>'
   +'<div class="cb-lados rp-banco">'+ladoBancoFin(w)+'</div>'
   +'<div class="rp-sub">Vendas fora do banco de '+fmtD(addDays(dw,-45))+' a '+fmtD(addDays(dw,3))+(itens.some(it=>it.grupo)?', e as parcelas seguintes do cartão vendido nesse período':'')+'</div>'
   +(itens.length?'<div class="rp-lista">'+itens.map(itemRepasseHtml).join('')+'</div>'
-   :'<div class="cb-vazio" style="margin-top:8px">Nenhuma venda fora do banco nesse período (paga ou a receber, ainda não juntada). Se a venda não está no Financeiro, lance-a antes; se já foi mesclada com outra linha do banco, separe antes.</div>');
+   :'<div class="cb-vazio" style="margin-top:8px">Nenhuma venda fora do banco nesse período (paga ou a receber, ainda não juntada). Procure o pedido logo abaixo; se a venda já foi mesclada com outra linha do banco, separe antes.</div>')
+  +'<div class="rp-busca"><div class="rp-sub" style="margin-top:0">Não está na lista? Procure o pedido (qualquer data)</div>'
+  +'<input type="search" class="form-control" id="rp-busca" placeholder="Número do pedido (ex.: 31) ou nome do cliente" autocomplete="off" oninput="mudarBuscaRepasseFin(this.value)">'
+  +'<div id="rp-busca-res"></div></div>';
+ const bx=$('rp-busca');if(bx)bx.value=busca||'';
+ /* as marcas pedidas (a venda que acabou de entrar pela busca, e as que já estavam marcadas) */
+ if(marcar instanceof Set)document.querySelectorAll('#repasse-corpo .rp-chk').forEach(c=>{const it=itens[Number(c.dataset.i)];
+  if(it&&!c.disabled&&it.ls.some(l=>marcar.has(l.id)))c.checked=true;});
+ pintarBuscaRepasseFin();
  resumoRepasseFin();
  if(!$('modal-repasse').classList.contains('open'))openModal('modal-repasse');}
 /* a cada marca: a soma das marcadas, o repasse e a taxa (em R$ e %) */
 function marcarRepasseFin(){resumoRepasseFin();}
+/* a busca de pedido da janela Juntar repasse (pedido do dono, 07/12): a janela de 45 dias deixava de fora o pagamento
+   de outro período e o pagamento cujo lançamento tinha sido excluído no Financeiro (o banco já tinha o dinheiro).
+   Procura pelo número ou pelo cliente; o pedido já escolhido na coluna Pedido da linha do banco vem preenchido */
+function pedidoDaLinhaRepasseFin(w){if(!w)return '';
+ const vid=vendaIdDoFin(w);let v=vid?DB.vendas.find(x=>x.id===vid):null;
+ if(!v){const m=String(w.cat||'').trim().match(/^V-(\d+)/);if(m)v=DB.vendas.find(x=>Number(x.num)===Number(m[1]));}
+ return v?'V-'+pad(v.num):'';}
+function itemAvulsoRepasseFin(l,w){const d=dataFin(l),v=vendaDoFinConf(l,DB.vendas);
+ return {chave:l.id,ls:[l],data:d,val:Math.round(Number(l.val)*100)/100,maq:true,dias:diasEntreFin(d,dataFin(w)),grupo:null,venda:v||null,
+  semLig:pedidoSemLigacaoFin(l,DB.vendas)||null};}
+function pedidosDaBuscaRepasseFin(q){const s=semAcento(String(q||'').trim());if(!s)return [];
+ const n=s.replace(/^v\s*-?\s*/,'');
+ const acha=/^\d+$/.test(n)?v=>Number(v.num)===Number(n):v=>semAcento(cliName(v.cliId)).includes(s);
+ return DB.vendas.filter(v=>v.status!=='Cancelado'&&acha(v)).sort((a,b)=>Number(b.num)-Number(a.num)).slice(0,6);}
+function mudarBuscaRepasseFin(t){if(!REPASSE_ABERTO)return;REPASSE_ABERTO.busca=t;pintarBuscaRepasseFin();}
+/* as vendas marcadas agora (para não perder as marcas quando a janela é redesenhada) */
+function idsMarcadosRepasseFin(){return new Set(vendasMarcadasRepasseFin().map(l=>l.id));}
+/* um pedido achado: os lançamentos dele que podem entrar no repasse e os pagamentos dele sem lançamento */
+function pedidoRepasseHtml(v,st){const w=DB.financeiro.find(x=>x.id===st.wId);
+ const naLista=id=>st.itens.some(it=>it.ls.some(x=>x.id===id));
+ const doPed=finVisiveis().filter(l=>l.id!==st.wId&&vendaParaRepasseFin(l)&&lancamentoEhDoPedido(l,v));
+ const livres=doPed.filter(l=>!naLista(l.id)),jaNaLista=doPed.length-livres.length;
+ /* o pagamento sem lançamento só é oferecido com as linhas de pagamento no banco e sem conta antiga do pedido ainda sem
+    ligação (a conta antiga pode ser este mesmo pagamento: criar faria a conta em dobro) */
+ const soltos=DB.financeiro.some(l=>l.tipo==='Entrada'&&origemConfFin(l)!=='extrato'&&l.status!=='Cancelado'&&!l.pagId&&lancamentoEhDoPedido(l,v));
+ const semLanc=!PAGS_VENDA_NO_BANCO||modo317()||soltos?[]:(v.pags||[]).filter(p=>p&&p.id&&Number(p.valor)>0&&!p.finPendente
+  &&!DB.financeiro.some(l=>l.pagId===p.id&&(l.status!=='Cancelado'||l.mescladoCom)));
+ const stTxt=s=>s==='Pago'?'recebido':'a receber';
+ let h='<div class="rp-ped"><div class="rp-ped-tit">'+escCodV(pedidoLabel(v))+'</div>'
+  +'<div class="rp-meta">'+esc([fmtD(v.data),v.status||'',fmt(Number(v.total)||0)].filter(Boolean).join(' · '))+'</div>';
+ h+=livres.map(l=>{const r=formaRecebFin(l,v);
+  return '<div class="rp-pag"><div class="rp-info"><div class="rp-desc">'+esc(l.desc||'—')+'</div><div class="rp-meta">'
+   +esc([fmtD(dataFin(l)),stTxt(l.status),PAG_LABELS[r.forma]||'',w?'repasse '+textoDiasFin(diasEntreFin(dataFin(l),dataFin(w))):''].filter(Boolean).join(' · '))+'</div></div>'
+   +'<span class="rp-val">'+fmt(l.val)+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="porNaListaRepasseFin(\''+l.id+'\')">Pôr na lista</button></div>';}).join('');
+ h+=semLanc.map(p=>{const i=v.pags.indexOf(p)+1;
+  return '<div class="rp-pag"><div class="rp-info"><div class="rp-desc">Pagamento '+i+' · '+esc(PAG_LABELS[p.forma]||p.forma||'')+'</div><div class="rp-meta">'
+   +esc([fmtD(p.data),stTxt(p.status),'sem lançamento no Financeiro'].filter(Boolean).join(' · '))+'</div></div>'
+   +'<span class="rp-val">'+fmt(p.valor)+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="criarEJuntarRepasseFin(\''+v.id+'\',\''+p.id+'\')">Criar e juntar</button></div>';}).join('');
+ if(!livres.length&&!semLanc.length)h+='<div class="rp-dica" style="margin-top:6px">'+(jaNaLista?'Os pagamentos deste pedido que podem entrar já estão na lista acima.'
+  :soltos?'Este pedido tem conta antiga ainda sem ligação com os pagamentos: abra o pedido e use "Ligar pagamentos antigos" antes.'
+  :'Nada deste pedido para juntar: os pagamentos dele já estão no banco, já foram juntados ou não têm valor.')+'</div>';
+ else if(jaNaLista)h+='<div class="rp-dica" style="margin-top:6px">'+(jaNaLista===1?'Outro pagamento deste pedido já está':'Outros '+jaNaLista+' pagamentos deste pedido já estão')+' na lista acima.</div>';
+ return h+'</div>';}
+function pintarBuscaRepasseFin(){const st=REPASSE_ABERTO,el=$('rp-busca-res');if(!st||!el)return;
+ const q=String(st.busca||'').trim();if(!q){el.innerHTML='';return;}
+ const peds=pedidosDaBuscaRepasseFin(q);
+ el.innerHTML=peds.length?peds.map(v=>pedidoRepasseHtml(v,st)).join(''):'<div class="rp-dica" style="margin-top:8px">Nenhum pedido com "'+esc(q)+'".</div>';}
+/* põe na lista um lançamento achado pela busca, já marcado */
+function porNaListaRepasseFin(id){const st=REPASSE_ABERTO;if(!st)return;
+ const marc=idsMarcadosRepasseFin();marc.add(id);if(!st.extras.includes(id))st.extras.push(id);
+ abrirJuntarRepasseFin(st.wId,true,marc);}
+/* o pagamento do pedido sem lançamento (excluído no Financeiro, ou "não lançar"): cria o lançamento pelo mesmo caminho
+   do botão Criar da ficha do pedido (ele entra fora do banco: o Saldo Atual não muda) e o põe marcado na lista. Juntar
+   continua sendo um toque à parte, com a taxa à vista */
+async function criarEJuntarRepasseFin(vid,pid){const st=REPASSE_ABERTO;if(!st||!guard())return;
+ const wId=st.wId,marc=idsMarcadosRepasseFin(),volta=()=>{if(REPASSE_ABERTO&&REPASSE_ABERTO.wId===wId)abrirJuntarRepasseFin(wId,true,marc);};
+ const v0=DB.vendas.find(x=>x.id===vid),p0=v0&&(v0.pags||[]).find(x=>x.id===pid);
+ if(!p0){toast('Este pagamento não está mais no pedido. Procure de novo.','error',7000);volta();return;}
+ const rot=pedidoLabel(v0)+' · '+(PAG_LABELS[p0.forma]||p0.forma||'')+' · '+fmt(p0.valor);
+ if(!await perguntar('Criar no Financeiro o lançamento deste pagamento e pôr na lista do repasse?\n\n'+rot
+  +'\n\nEle entra fora do banco (o Saldo Atual não muda). Depois, confira a taxa e toque em Juntar.'))return;
+ if(!await exigeConexao('criar o lançamento deste pagamento','porque o ERP confere no servidor o que está no Financeiro deste pedido'))return;
+ if(!await conferirSincAgora()){toast('A ligação com o Financeiro ainda não foi conferida no servidor. Tente de novo em instantes.','error',7000);return;}
+ const estado=await comFilaDaVenda(vid,()=>lerEstadoPedido(vid,[pid]));
+ if(!estado.ok){toast('Não consegui ler o Financeiro deste pedido ('+estado.msg+'). Nada foi mudado.','error',8000);return;}
+ const v=estado.v,L=(v.pags||[]).find(x=>x.id===pid);
+ if(!L){toast('Este pagamento não está mais salvo no pedido (tirado em outro aparelho?).','error',8000);volta();return;}
+ const cls=classificarFinPedido(v,estado.fins,v.pags.map(x=>x.id),ctxSinc()),c=cls.de(pid);
+ if(!c.X.length){
+  if(cls.soltos.some(l=>!l.vendaId)){toast('Este pedido tem conta no Financeiro ainda sem ligação com os pagamentos. Abra o pedido e use “Ligar pagamentos antigos”: criar outra deixaria a conta em dobro.','error',9000);volta();return;}
+  const ok=await acaoLinhaPag(vid,pid,'criar',{decisao:'criar',cancVistos:c.canc.map(l=>l.id)});
+  if(!ok){volta();return;}}
+ const novos=DB.financeiro.filter(l=>l.pagId===pid&&vendaParaRepasseFin(l)).map(l=>l.id);
+ if(!novos.length)toast(c.X.length?'Este pagamento já tem lançamento no Financeiro, e ele não pode entrar num repasse (já está no banco ou juntado).':'O lançamento foi criado, mas não apareceu para juntar. Feche e abra a janela de novo.','info',8000);
+ if(REPASSE_ABERTO&&REPASSE_ABERTO.wId===wId){novos.forEach(id=>{marc.add(id);if(!REPASSE_ABERTO.extras.includes(id))REPASSE_ABERTO.extras.push(id);});}
+ if(CUR==='financeiro')renderFinanceiro();
+ volta();}
 function vendasMarcadasRepasseFin(){const st=REPASSE_ABERTO;if(!st)return [];
  return [...document.querySelectorAll('#repasse-corpo .rp-chk')].filter(c=>c.checked&&!c.disabled).map(c=>st.itens[Number(c.dataset.i)]).filter(Boolean).flatMap(it=>it.ls);}
 function resumoRepasseFin(){const st=REPASSE_ABERTO,el=$('repasse-resumo');if(!st||!el)return;
@@ -18383,6 +18513,7 @@ async function abrirExtratoCompartilhado(it){
  toast('Lendo o extrato '+r.formato+'…','info',3000);
  if(CARGAS_LOGIN)await CARGAS_LOGIN;
  navigate('financeiro');
+ await ligacaoFin();
  abrirRevisaoExtrato(r.formato,r.resultado);
  return true;}
 /* ----- "Para onde vai?" (desde 29/11/2026) -----
@@ -18662,7 +18793,9 @@ async function escolherCompart(id){if(COMPART.gravando||!guard())return;
  await apagarCompartilhados(COMPART.itens.map(i=>i.chave));COMPART.itens=[];
  closeModal('modal-compart');abrirCompFin(id);}
 /* ----- Trazer para o ERP: as linhas do extrato que ficaram de fora -----
-   Na importação, a linha que parecia já estar no ERP ("possível duplicado") vem desmarcada; as que ficam de fora são
+   Na importação, a linha que alguém desmarcou (ou que veio desmarcada: desde 07/12/2026 a parecida com um lançamento
+   seu vem marcada, e só o "possível duplicado" sem colunas de origem ou de outra linha do banco vem desmarcado) fica
+   de fora do ERP; as que ficam de fora são
    guardadas com o saldo do banco (config saldoBancoOfx.faltandoLinhas) e travam o ajuste do saldo. Trazer cria cada
    uma como linha do banco igual à importação (linhaDoExtratoFin), com a mesma conferência do identificador do banco
    (único na conta; a cópia cancelada não entra de novo: reative-a). Depois ela entra nas sugestões de Conferir com o
@@ -21466,7 +21599,9 @@ e não numera nada.
     texto das observações;
   - "Valor gasto neste pedido", só leitura: as saídas do Financeiro
     (inclusive as do extrato) em que o pedido foi escolhido na coluna
-    Pedido, com o total e quanto ainda falta pagar — o vínculo é pelo
+    Pedido, mais a taxa da maquininha dos repasses juntados com as vendas
+    dele (desde 07/12/2026: também uma linha no Resultado do pedido,
+    contra a taxa de máquina prevista no orçamento), com o total e quanto ainda falta pagar — o vínculo é pelo
     número V-0000, não pelo nome do cliente — e o comparativo com o que o
     orçamento de origem previu em materiais/insumos e serviços
     terceirizados, vezes a quantidade de cada item;
@@ -21757,10 +21892,15 @@ e não numera nada.
     e o lote. A mesma transação (mesmo FITID na conta, mesma data, valor
     e tipo) vem desmarcada e não entra de novo; o FITID que o banco
     repetiu para outra transação ganha uma chave longa
-    (FITID|data|valor|tipo); o parecido (mesmo tipo e valor, até 3 dias)
-    vem desmarcado como possível duplicado, mas só quando é um lançamento
-    feito à mão ou vindo de pedido: outra linha do banco, com outro FITID,
-    é outro pagamento e não desmarca nada. Enquanto se marca, a janela
+    (FITID|data|valor|tipo); o parecido com um lançamento feito à mão ou
+    vindo de pedido (mesmo tipo e valor, até 3 dias) vinha desmarcado como
+    possível duplicado, e o dinheiro sumia do Saldo Atual (que conta só as
+    linhas do banco). Desde 07/12/2026 vem MARCADO, com o aviso "parece o
+    mesmo dinheiro de…": entra como linha do banco e aparece nas sugestões
+    de Mesclar; o aviso do fim da importação diz quantas são. Continua
+    desmarcado só sem as colunas de origem, ou quando o parecido é outra
+    linha do banco do mesmo dia num arquivo sem FITID. Outra linha do
+    banco, com outro FITID, é outro pagamento e não desmarca nada. Enquanto se marca, a janela
     compara o No banco depois da importação com o saldo que o banco
     declara no arquivo (LEDGERBAL). Com esse saldo no arquivo, depois de
     importar a conferência lista o que explica a diferença: lançamentos
@@ -21823,7 +21963,15 @@ e não numera nada.
     somam menos que o repasse e pergunta quando a taxa passa de 20%.
     Cada venda continua ligada à sua linha de pagamento do pedido e conta
     como a conta dela (o Salvar do pedido não cria outra). Separar desfaz
-    o repasse inteiro.
+    o repasse inteiro. Na janela, "Procure o pedido" (desde 07/12/2026)
+    acha o pedido pelo número ou pelo cliente, de qualquer data (o pedido
+    da coluna Pedido da linha do banco vem preenchido): "Pôr na lista"
+    para o lançamento dele que pode entrar, e "Criar e juntar" para o
+    pagamento sem lançamento (cria pelo mesmo caminho do Criar da ficha
+    do pedido e põe marcado; Juntar continua um toque à parte). A taxa de
+    cada repasse aparece no "Valor gasto" e no Resultado do pedido das
+    vendas dele (dividida pelo valor quando o repasse tem mais de um
+    pedido).
   - Comprovante pelo Compartilhar do Android (desde 27/11/2026): com o ERP
     instalado pelo Chrome, ele aparece na lista do "Compartilhar" de
     outros aplicativos (ex.: o comprovante da Cora). manifest.json tem o
@@ -22793,13 +22941,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-07.2';
+const APP_VERSAO='2026-12-07.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=421;
+const APP_ATUALIZACAO=422;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
