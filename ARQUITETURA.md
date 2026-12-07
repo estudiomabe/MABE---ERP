@@ -1,6 +1,6 @@
 # Arquitetura do ERP — Estúdio Mabe
 
-Documento técnico gerado automaticamente pelo próprio sistema em 02/12/2026.
+Documento técnico gerado automaticamente pelo próprio sistema em 07/12/2026.
 Descreve COMO este ERP foi projetado e construído — tecnologias, banco de dados,
 módulos e regras de negócio — para que o sistema possa ser recriado do zero,
 mesmo sem acesso ao código-fonte original.
@@ -853,7 +853,7 @@ e não numera nada.
   proporcional aos dias, mas nunca menos do que o já pago no mês. Entre as duas faixas, desde
   23/11/2026, a Meta (some em Tudo, num período que ainda não começou ou
   com meta 0): o Faturamento do período contra a meta (Configurações →
-  Meta do Painel, cf.metaMensal, 30.000 por padrão; no Ano, × 12), uma
+  Metas do Painel, cf.metaMensal, 30.000 por padrão; no Ano, × 12), uma
   barra com a marca do ponto de equilíbrio, quanto falta para a meta e
   para o equilíbrio (ou o lucro estimado depois dele) e, no período que
   ainda corre, a projeção pelo ritmo. Equilíbrio = (custo fixo das
@@ -864,7 +864,15 @@ e não numera nada.
   fechados anteriores com folha lançada. A margem de contribuição vem
   dos itens aprovados com ficha: preço − materiais, serviços, frete,
   comissão, máquina e o imposto das Configurações; a mão de obra da ficha
-  fica de fora porque é o pessoal da folha. Gráficos: Faturamento e Lucro (duas
+  fica de fora porque é o pessoal da folha. Desde 07/12/2026 o cartão é
+  "Metas" e leva também a meta de lucro (cf.metaLucro, 10.000 por padrão;
+  0 esconde): o lucro contra a meta, contado com as despesas fixas do
+  período inteiro (faturamento − custos dos pedidos − custo fixo e folha do
+  mês todo), porque no mês que corre o cartão Lucro desconta só até hoje.
+  Ao lado, a Dica (#dash-meta-dica): faturamento necessário = (custo fixo +
+  folha + meta de lucro) ÷ margem de contribuição, e quantas vendas isso dá
+  pelo ticket médio dos 6 meses até o mês visto (ticketDaDica; no Ano, os
+  pedidos do ano). Gráficos: Faturamento e Lucro (duas
   linhas com as mesmas contas dos cartões; escala comum, porque o lucro
   pode ficar negativo, e o mês que ainda não começou fica sem ponto: 6 meses até o mês escolhido, os 12
   meses do ano ou um por ano), embaixo dele Orçamentos e Pedidos (desde
@@ -2038,4 +2046,4 @@ são as partes mais complexas do sistema.
 
 
 ---
-Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 02/12/2026.
+Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 07/12/2026.
