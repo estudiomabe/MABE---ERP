@@ -187,6 +187,7 @@ button.salvando { opacity:0.6;cursor:progress; }
 .meta-dica::before { background:var(--success); }
 .meta-dica-txt { font-size:var(--t-texto,15px);line-height:1.55; }
 .meta-dica-txt strong, .meta-dica-agora strong { font-family:var(--mono);font-weight:800;letter-spacing:-.3px;white-space:nowrap; }
+.meta-dica-eq { margin-top:10px; }
 .meta-dica-agora { font-size:var(--t-apoio,13px);line-height:1.5;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border); }
 .meta-dica-agora .meta-ok { color:var(--success);font-family:var(--font);letter-spacing:0;white-space:normal; }
 @media (max-width:860px) {
@@ -5126,11 +5127,18 @@ function pintarMeta(M){const box=$('dash-meta'),linha=$('dash-meta-linha'),dica=
   else{const Y=Math.ceil(X.fatLucro),tk=ticketDaDica(PER),Z=tk?Math.ceil(Y/tk.val):null;
    d+='<div class="meta-dica-txt">Para lucrar <strong>'+fmt(X.metaLucro)+'</strong> '+(ano?'no ano':'no mês')+' você precisa faturar <strong>'+fmt(Y)+'</strong>'
     +(tk?', ou seja, fazer <strong>'+plural(Z,'venda','vendas')+'</strong> com ticket médio de <strong>'+fmt(Math.round(tk.val))+'</strong>.':'.')+'</div>';
-   const n=M.vPer.length,falta=Y-fat;
+   /* o ponto de equilíbrio (lucro zero) em vendas, a pedido do dono (07/12): o mínimo para o período se pagar */
+   const E=Math.ceil(X.equil),ZE=tk?Math.ceil(E/tk.val):null;
+   d+='<div class="meta-dica-txt meta-dica-eq">Para pagar as contas '+(ano?'do ano':'do mês')+' (ponto de equilíbrio, lucro zero) você precisa faturar <strong>'+fmt(E)+'</strong>'
+    +(tk?', ou seja, fazer <strong>'+plural(ZE,'venda','vendas')+'</strong>.':'.')+'</div>';
+   const n=M.vPer.length,falta=Y-fat,faltaE=E-fat;
    d+='<div class="meta-dica-agora">'+(ano?'No ano':'No mês')+(c.parcial?' até agora':'')+': <strong>'+plural(n,'venda','vendas')+'</strong>, <strong>'+fmt(fat)+'</strong> faturados. '
-    +(falta>0?'Faltam <strong>'+fmt(falta)+'</strong>'+(tk?', perto de <strong>'+plural(Math.ceil(falta/tk.val),'venda','vendas')+'</strong>':'')+'.'
-     :'<strong class="meta-ok">O faturamento necessário já foi alcançado.</strong>')+'</div>';
+    +(falta>0?'Para o lucro de '+fmt(X.metaLucro)+' faltam <strong>'+fmt(falta)+'</strong>'+(tk?', perto de <strong>'+plural(Math.ceil(falta/tk.val),'venda','vendas')+'</strong>':'')+'.'
+     :'<strong class="meta-ok">O faturamento necessário já foi alcançado.</strong>')
+    +(falta>0?' '+(faltaE>0?'Para o equilíbrio faltam <strong>'+fmt(faltaE)+'</strong>'+(tk?', perto de <strong>'+plural(Math.ceil(faltaE/tk.val),'venda','vendas')+'</strong>':'')+'.'
+     :'<strong class="meta-ok">O ponto de equilíbrio já foi alcançado.</strong>'):'')+'</div>';
    d+='<div class="kpi-como meta-conta">'+fmt(Y)+' = (custo fixo '+fmt(X.fixo)+' + folha '+fmt(X.folha)+' + lucro de '+fmt(X.metaLucro)+') ÷ margem de contribuição de '+fmtN(X.mc.pct*100,0)+'%.'
+    +' Equilíbrio: '+fmt(E)+' = (custo fixo + folha) ÷ a mesma margem.'
     +(tk?' Ticket médio: a média de '+plural(tk.n,'pedido','pedidos')+' '+tk.rot+'.':' Sem pedidos para calcular o ticket médio.')
     +' É uma estimativa: o lucro de verdade depende do custo de cada pedido.</div>';}
   dica.innerHTML=d;}
@@ -21406,7 +21414,8 @@ e não numera nada.
   0 esconde): o lucro contra a meta, contado com as despesas fixas do
   período inteiro (faturamento − custos dos pedidos − custo fixo e folha do
   mês todo), porque no mês que corre o cartão Lucro desconta só até hoje.
-  Ao lado, a Dica (#dash-meta-dica): faturamento necessário = (custo fixo +
+  Ao lado, a Dica (#dash-meta-dica; desde 07/12/2026 também o ponto de
+  equilíbrio em faturamento e em vendas, e quanto falta para ele): faturamento necessário = (custo fixo +
   folha + meta de lucro) ÷ margem de contribuição, e quantas vendas isso dá
   pelo ticket médio dos 6 meses até o mês visto (ticketDaDica; no Ano, os
   pedidos do ano). As contas dos dois cartões ficam fechadas atrás do "i"
@@ -22941,13 +22950,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-07.3';
+const APP_VERSAO='2026-12-07.4';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=422;
+const APP_ATUALIZACAO=423;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

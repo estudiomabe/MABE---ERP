@@ -869,7 +869,8 @@ e não numera nada.
   0 esconde): o lucro contra a meta, contado com as despesas fixas do
   período inteiro (faturamento − custos dos pedidos − custo fixo e folha do
   mês todo), porque no mês que corre o cartão Lucro desconta só até hoje.
-  Ao lado, a Dica (#dash-meta-dica): faturamento necessário = (custo fixo +
+  Ao lado, a Dica (#dash-meta-dica; desde 07/12/2026 também o ponto de
+  equilíbrio em faturamento e em vendas, e quanto falta para ele): faturamento necessário = (custo fixo +
   folha + meta de lucro) ÷ margem de contribuição, e quantas vendas isso dá
   pelo ticket médio dos 6 meses até o mês visto (ticketDaDica; no Ano, os
   pedidos do ano). As contas dos dois cartões ficam fechadas atrás do "i"
