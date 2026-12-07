@@ -184,7 +184,6 @@ button.salvando { opacity:0.6;cursor:progress; }
 .meta-bloco .meta-topo { margin-bottom:8px; }
 .meta-rot { font-size:var(--t-rotulo,12px);font-weight:700;margin-bottom:2px; }
 .meta-fat.meta-neg { color:var(--danger); }
-.meta-obs { color:var(--text-muted);font-size:var(--t-rotulo,12px); }
 .meta-dica::before { background:var(--success); }
 .meta-dica-txt { font-size:var(--t-texto,15px);line-height:1.55; }
 .meta-dica-txt strong, .meta-dica-agora strong { font-family:var(--mono);font-weight:800;letter-spacing:-.3px;white-space:nowrap; }
@@ -5068,11 +5067,13 @@ function pintarMeta(M){const box=$('dash-meta'),linha=$('dash-meta-linha'),dica=
  if(!X){linha.style.display='none';box.innerHTML='';dica.innerHTML='';return;}
  const ano=PER.modo==='ano',fat=M.faturamento,c=M.corrido,per=ano?'o ano':'o mês',doPer=ano?'do ano':'do mês';
  const eq=X.equil,passou=eq!==null&&fat>=eq,temLucro=X.metaLucro>0;
+ /* as contas ficam fechadas atrás do "i" (alternarComo), como nos outros cartões do painel; "Ver as contas" abre todas */
+ const BI='<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button>';
  const bloco=(rot,num,de,pct,cls,barra,linhas)=>'<div class="meta-bloco"><div class="meta-topo"><div><div class="meta-rot">'+rot+'</div>'
   +'<div class="meta-num"><span class="meta-fat'+(valorNegativo(num)?' meta-neg':'')+'">'+(valorNegativo(num)?'−':'')+fmt(Math.abs(num))+'</span> <span class="meta-de">de '+fmt(de)+'</span></div></div>'
   +'<div class="meta-pct meta-'+cls+'">'+fmtN(Math.max(0,pct),0)+'%</div></div>'+barra
   +'<div class="meta-linhas">'+linhas.map(l=>'<div>'+l+'</div>').join('')+'</div></div>';
- let h='<div class="kpi-label meta-tit">'+(ano?'Metas do ano':'Metas do mês')+'</div>';
+ let h='<div class="kpi-label meta-tit">'+(ano?'Metas do ano':'Metas do mês')+BI+'</div>';
  /* ---- faturamento ---- */
  if(X.meta>0){
   const pct=fat/X.meta*100,larg=Math.min(100,Math.max(0,pct));
@@ -5096,7 +5097,6 @@ function pintarMeta(M){const box=$('dash-meta'),linha=$('dash-meta-linha'),dica=
   const pct=luc/X.metaLucro*100,larg=Math.min(100,Math.max(0,pct)),cls=luc>=X.metaLucro?'ok':luc>0?'bom':'baixo';
   const linhas=[luc>=X.metaLucro?'<strong class="meta-ok">Meta de lucro batida</strong> · '+fmt(luc-X.metaLucro)+' acima'
    :'Faltam <strong>'+fmt(X.metaLucro-luc)+'</strong> de lucro para a meta'];
-  if(c.parcial)linhas.push('<span class="meta-obs">Já desconta as despesas fixas '+doPer+' inteiro ('+fmt(desp)+'). O cartão Lucro, acima, desconta só até hoje ('+fmt(M.despesas)+').</span>');
   h+=bloco('Lucro',luc,X.metaLucro,pct,cls,
    '<div class="meta-barra" role="img" aria-label="'+fmtN(Math.max(0,pct),0)+'% da meta de lucro"><div class="meta-enchido meta-'+cls+'" style="width:'+larg+'%"></div></div><div style="height:8px"></div>',linhas);}
  let folhaTxt;
@@ -5106,14 +5106,15 @@ function pintarMeta(M){const box=$('dash-meta'),linha=$('dash-meta-linha'),dica=
    :fo.fonte==='media'?' (média dos últimos '+fo.nMedia+(fo.nMedia===1?' mês':' meses')+' com folha lançada; no mês, até agora: '+fmt(fo.lanc)+')'
    :' (lista das Configurações: nada lançado no centro de custo Folha de Pagamento)');}
  const mcTxt=X.mc?'margem de contribuição de '+fmtN(X.mc.pct*100,0)+'% ('+X.mc.n+(X.mc.n===1?' item aprovado':' itens aprovados')+' com ficha; o que sobra do preço depois de materiais, serviços, frete, comissão, máquina e imposto)':'';
- h+='<div class="meta-conta">'+(eq!==null?'Ponto de equilíbrio '+fmt(eq)+' = (custo fixo '+fmt(X.fixo)+' + '+folhaTxt+') ÷ '+mcTxt
+ h+='<div class="kpi-como meta-conta">'+(eq!==null?'Ponto de equilíbrio '+fmt(eq)+' = (custo fixo '+fmt(X.fixo)+' + '+folhaTxt+') ÷ '+mcTxt
   :'Sem itens aprovados com ficha para calcular o ponto de equilíbrio.')
-  +(temLucro?'<br>Lucro da meta = faturamento − custos dos pedidos '+fmt(M.custosPedidos.total)+' − despesas fixas '+doPer+' inteiro '+fmt(desp)+'.':'')+'</div>';
+  +(temLucro?'<br>Lucro da meta = faturamento − custos dos pedidos '+fmt(M.custosPedidos.total)+' − despesas fixas '+doPer+' inteiro '+fmt(desp)+'.'
+   +(c.parcial?' O cartão Lucro, acima, desconta as despesas fixas só até hoje ('+fmt(M.despesas)+'); por isso os dois números são diferentes enquanto '+per+' corre.':''):'')+'</div>';
  box.innerHTML=h;
  /* ---- a Dica, ao lado ---- */
  if(!temLucro){dica.innerHTML='';dica.style.display='none';linha.classList.add('so-metas');}
  else{linha.classList.remove('so-metas');dica.style.display='';
-  let d='<div class="kpi-label meta-tit">Dica</div>';
+  let d='<div class="kpi-label meta-tit">Dica'+(X.fatLucro===null?'':BI)+'</div>';
   if(X.fatLucro===null)d+='<div class="meta-dica-txt">Ainda não dá para dizer quanto faturar para lucrar <strong>'+fmt(X.metaLucro)+'</strong>: falta pelo menos um orçamento aprovado com ficha (materiais ou horas) para o ERP conhecer a sua margem.</div>';
   else{const Y=Math.ceil(X.fatLucro),tk=ticketDaDica(PER),Z=tk?Math.ceil(Y/tk.val):null;
    d+='<div class="meta-dica-txt">Para lucrar <strong>'+fmt(X.metaLucro)+'</strong> '+(ano?'no ano':'no mês')+' você precisa faturar <strong>'+fmt(Y)+'</strong>'
@@ -5122,7 +5123,7 @@ function pintarMeta(M){const box=$('dash-meta'),linha=$('dash-meta-linha'),dica=
    d+='<div class="meta-dica-agora">'+(ano?'No ano':'No mês')+(c.parcial?' até agora':'')+': <strong>'+plural(n,'venda','vendas')+'</strong>, <strong>'+fmt(fat)+'</strong> faturados. '
     +(falta>0?'Faltam <strong>'+fmt(falta)+'</strong>'+(tk?', perto de <strong>'+plural(Math.ceil(falta/tk.val),'venda','vendas')+'</strong>':'')+'.'
      :'<strong class="meta-ok">O faturamento necessário já foi alcançado.</strong>')+'</div>';
-   d+='<div class="meta-conta">'+fmt(Y)+' = (custo fixo '+fmt(X.fixo)+' + folha '+fmt(X.folha)+' + lucro de '+fmt(X.metaLucro)+') ÷ margem de contribuição de '+fmtN(X.mc.pct*100,0)+'%.'
+   d+='<div class="kpi-como meta-conta">'+fmt(Y)+' = (custo fixo '+fmt(X.fixo)+' + folha '+fmt(X.folha)+' + lucro de '+fmt(X.metaLucro)+') ÷ margem de contribuição de '+fmtN(X.mc.pct*100,0)+'%.'
     +(tk?' Ticket médio: a média de '+plural(tk.n,'pedido','pedidos')+' '+tk.rot+'.':' Sem pedidos para calcular o ticket médio.')
     +' É uma estimativa: o lucro de verdade depende do custo de cada pedido.</div>';}
   dica.innerHTML=d;}
@@ -5156,7 +5157,7 @@ function pintarDelta(id,atual,anterior,bom,emPontos){
 /* ================= COMO É CALCULADO =================
    O texto de cada "i" do painel, com os números do período. Um cartão abre sozinho (alternarComo); o "Ver as contas"
    abre todos (body.dash-contas, lembrado neste aparelho). */
-function alternarComo(b){const c=b&&b.closest('.kpi-card,.chart-card,#dash-analise-box');if(c)c.classList.toggle('como-aberto');}
+function alternarComo(b){const c=b&&b.closest('.kpi-card,.chart-card,.meta-card,#dash-analise-box');if(c)c.classList.toggle('como-aberto');}
 function alternarContasPainel(liga){const on=liga===undefined?!document.body.classList.contains('dash-contas'):!!liga;
  document.body.classList.toggle('dash-contas',on);
  const b=$('dash-btn-contas');if(b)b.textContent=on?'📐 Esconder as contas':'📐 Ver as contas';
@@ -21275,7 +21276,9 @@ e não numera nada.
   Ao lado, a Dica (#dash-meta-dica): faturamento necessário = (custo fixo +
   folha + meta de lucro) ÷ margem de contribuição, e quantas vendas isso dá
   pelo ticket médio dos 6 meses até o mês visto (ticketDaDica; no Ano, os
-  pedidos do ano). Gráficos: Faturamento e Lucro (duas
+  pedidos do ano). As contas dos dois cartões ficam fechadas atrás do "i"
+  (.kpi-como dentro do .meta-card), como nos outros cartões; "Ver as
+  contas" abre também. Gráficos: Faturamento e Lucro (duas
   linhas com as mesmas contas dos cartões; escala comum, porque o lucro
   pode ficar negativo, e o mês que ainda não começou fica sem ponto: 6 meses até o mês escolhido, os 12
   meses do ano ou um por ano), embaixo dele Orçamentos e Pedidos (desde
@@ -22790,13 +22793,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-07.1';
+const APP_VERSAO='2026-12-07.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=420;
+const APP_ATUALIZACAO=421;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

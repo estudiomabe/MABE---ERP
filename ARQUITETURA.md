@@ -872,7 +872,9 @@ e não numera nada.
   Ao lado, a Dica (#dash-meta-dica): faturamento necessário = (custo fixo +
   folha + meta de lucro) ÷ margem de contribuição, e quantas vendas isso dá
   pelo ticket médio dos 6 meses até o mês visto (ticketDaDica; no Ano, os
-  pedidos do ano). Gráficos: Faturamento e Lucro (duas
+  pedidos do ano). As contas dos dois cartões ficam fechadas atrás do "i"
+  (.kpi-como dentro do .meta-card), como nos outros cartões; "Ver as
+  contas" abre também. Gráficos: Faturamento e Lucro (duas
   linhas com as mesmas contas dos cartões; escala comum, porque o lucro
   pode ficar negativo, e o mês que ainda não começou fica sem ponto: 6 meses até o mês escolhido, os 12
   meses do ano ou um por ano), embaixo dele Orçamentos e Pedidos (desde
