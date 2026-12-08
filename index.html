@@ -17256,6 +17256,25 @@ async function relerFinanceiroFin(ids,quieto){
   if(i>=0)out[id]=Object.assign(DB.financeiro[i],novo);else{DB.financeiro.push(novo);out[id]=novo;}});
  saveDB();return out;}
 const AVISO_SEM_CONFERIR_FIN='Não deu para conferir no servidor como ficou: abra Conferir com o banco de novo quando o sinal melhorar.';
+/* (08/12/2026, pedido do Mateus) Mesclar em Conferir com o banco: o pagamento do pedido ligado ao lançamento passa a
+   Já recebido, com a data do banco, como o "Juntar" da ficha do pedido já fazia. Antes ele ficava "a receber" e o
+   % pago do pedido e o A Receber do painel só mudavam depois de "Ajustar a linha ao banco" e Salvar. Só entrada ligada
+   a uma linha de pagamento. Fica como está: cartão parcelado (a data da linha é a da 1ª parcela), linha com ligação em
+   andamento ou marcada sem Financeiro. O valor não muda: se o banco recebeu outro, a ficha segue com "Ajustar a linha
+   ao banco". Devolve o número do pedido atualizado, ou '' */
+const pedidoDoMesclarFin=f=>!!f&&f.tipo==='Entrada'&&!!f.pagId&&!!f.vendaId?DB.vendas.find(v=>v.id===f.vendaId)||null:null;
+async function pedidoAcompanhaMesclaFin(w){const v=pedidoDoMesclarFin(w);if(!v)return '';
+ const dataB=String(w.data||'').slice(0,10);
+ const r=await comFilaDaVenda(v.id,()=>gravarPagsDoPedido(v.id,pags=>{const p=pags.find(x=>x&&x.id===w.pagId);
+  if(!p||p.finPendente||p.semFinanceiro)return null;
+  if(p.forma==='cartao'&&Math.max(1,Number(p.parcelas)||1)>1)return null;
+  if(p.status==='Pago'&&(!dataB||p.data===dataB))return null;
+  p.status='Pago';if(dataB)p.data=dataB;p.sinc=fotoDaLinha(p,taxaDaLinha(p,p.sinc,ctxSinc()));return pags;}));
+ const rot='V-'+pad(v.num);
+ if(!r.ok){toast('Mesclado, mas o pagamento do pedido '+rot+' não passou a Já recebido ('+r.msg+'). Abra o pedido, toque em "Ajustar a linha ao banco" e salve.','error',10000);return '';}
+ if(r.semMudanca)return '';
+ log('editar','Pedidos','Pagamento de '+rot+' passou a Já recebido ('+fmtD(dataB)+') ao mesclar com a linha do banco');
+ return rot;}
 /* Mesclar: a linha do banco (wId) absorve o seu lançamento (lId). Grava primeiro a linha do banco e depois o outro,
    cada um só se ninguém o mesclou nesse meio tempo; se o outro não for, a linha do banco volta como estava. Depois
    de uma falha, relê os dois: a resposta pode ter se perdido com a gravação feita. Precisa de internet (opc.lote:
@@ -17329,8 +17348,9 @@ async function mesclarFin(wId,lId,opc){opc=opc||{};if(!guard())return false;
  Object.assign(w,plano.depois,{mesclagem:plano.mesclagem});Object.assign(l,{status:'Cancelado',mescladoCom:w.id,mesclagem:{absorvidoPor:w.id,statusAnterior:plano.mesclagem.de[0].statusAnterior,em}});
  saveDB();syncSheets('financeiro','upsert',w);syncSheets('financeiro','delete',{id:l.id});
  log('editar','Financeiro','Mesclado: "'+l.desc+'" ('+fmtD(l.data)+', '+fmt(l.val)+') na linha do banco de '+fmtD(w.data)+(opc.antigo?' (caso antigo: a linha do banco voltou a valer)':''));
+ opc.pedidoRecebido=opc.pedido?await pedidoAcompanhaMesclaFin(w):'';
  if(!opc.lote){renderSection(CUR);updateBadges();atualizarGastosDoPedidoAberto();
-  toast('Mesclado. Ficou a linha do banco de '+fmtD(w.data)+', com o nome "'+w.desc+'".','success',6000);}
+  toast('Mesclado. Ficou a linha do banco de '+fmtD(w.data)+', com o nome "'+w.desc+'".'+(opc.pedidoRecebido?' O pagamento do pedido '+opc.pedidoRecebido+' passou a Já recebido.':''),'success',7000);}
  return true;}
 /* Separar: devolve a linha do banco e o lançamento absorvido como eram. Na linha do banco volta só o que ainda está
    como o Mesclar deixou: o que foi mudado depois fica. opc.naoSugerir anota o par em nao_juntar. A lista de quem
@@ -17474,22 +17494,24 @@ async function mesclarTodosSemDuvida(ids){if(!guard())return;
  const lista=Array.isArray(ids)?sd.filter(s=>ids.includes(s.w.id+'|'+s.l.id)):sd.slice(0,CB_LIM_FIN);
  if(!lista.length){toast('Nada sem dúvida para mesclar agora.','info');return;}
  if(!await exigeConexao('mesclar','porque o ERP confere no servidor se outro aparelho já mexeu nestes lançamentos'))return;
- let ok=0,falhas=0,parou=0;
- for(let i=0;i<lista.length;i++){const s=lista[i],o={lote:true};
-  if(await mesclarFin(s.w.id,s.l.id,o)){ok++;continue;}
+ let ok=0,falhas=0,parou=0;const peds=[];
+ for(let i=0;i<lista.length;i++){const s=lista[i],o={lote:true,pedido:true};
+  if(await mesclarFin(s.w.id,s.l.id,o)){ok++;if(o.pedidoRecebido)peds.push(o.pedidoRecebido);continue;}
   falhas++;
   /* sem resposta do servidor (o sinal caiu): para aqui, em vez de um aviso de erro por par */
   if(o.semResposta){parou=lista.length-i-1;break;}}
  saveDB();renderSection(CUR);updateBadges();atualizarGastosDoPedidoAberto();
  const feitos=ok?(ok===1?'1 par mesclado':ok+' pares mesclados'):'nenhum par mesclado';
  if(parou){toast('Sem conexão com o servidor: '+feitos+'. Os outros '+(parou+falhas)+' ficam para quando o sinal voltar (veja o aviso acima): abra Conferir com o banco de novo e confira.','error',12000);return;}
- toast((ok?(ok===1?'1 par mesclado.':ok+' pares mesclados.'):'Nenhum par mesclado.')+(falhas?' '+falhas+' não foi(ram): veja os avisos e confira de novo.':''),falhas?'error':'success',8000);}
+ const txtPeds=peds.length?' '+(peds.length===1?'O pagamento do pedido '+peds[0]+' passou':'Os pagamentos dos pedidos '+peds.join(', ')+' passaram')+' a Já recebido.':'';
+ toast((ok?(ok===1?'1 par mesclado.':ok+' pares mesclados.'):'Nenhum par mesclado.')+txtPeds+(falhas?' '+falhas+' não foi(ram): veja os avisos e confira de novo.':''),falhas?'error':'success',8000);}
 /* as perguntas ficam fora das funções travadas (um confirm aberto não pode segurar a trava) */
 async function pedirMesclarTodosFin(){const sd=sugestoesFinAgora().semDuvida;if(!sd.length)return;
  const tela=semDuvidaNaTelaFin(sd),n=tela.length,resto=sd.length-n;
  if(!n){toast('Os pares mudaram desde que a lista foi montada. Confira de novo.','info');renderFinanceiro();return;}
  /* cada lançamento seu (Pago) deixa de contar no Recebido/Pago; o Saldo Atual (só o banco, desde 04/11) não muda */
  if(!await perguntar((n===1?'Mesclar este par sem dúvida?':'Mesclar estes '+n+' pares sem dúvida?')+'\n\nEm cada um fica a linha do banco, com o nome e o pedido do seu lançamento, e o seu deixa de contar (a linha do banco já conta esse dinheiro). O Saldo Atual não muda: ele já é o dinheiro do banco.'
+  +(tela.some(s=>pedidoDoMesclarFin(s.l))?'\n\nO pagamento do pedido ligado a cada um passa a Já recebido, com a data do banco.':'')
   +'\n\nSe algum destes foi pago em dinheiro, no cartão de crédito ou por outra conta, ele não é o mesmo dinheiro: toque em "Não é o mesmo" nele antes.'
   +'\n\nDá para desfazer um a um com Separar.'
   +(resto>0?'\n\nOs outros '+resto+' aparecem depois, para você conferir antes.':'')))return;
@@ -17513,8 +17535,9 @@ async function pedirMesclarFin(btn){const c=btn.closest('.cb-par');if(!c)return;
    +(alertas.length?'\n\nAtenção: '+alertas.join(' · '):'')
    +(outros.length?'\n\nEsta linha do banco também pode ser de: '+outros.map(linhaSeuTxtFin).join('; ')+'.':'')
    +(l.status==='Pendente'?'\n\nA conta "'+l.desc+'" está pendente: mesclando, ela passa a contar como paga por esta linha do banco e sai do "'+(l.tipo==='Entrada'?'a receber':'a pagar')+'".':'')
+   +(pedidoDoMesclarFin(l)?'\n\nO pagamento do pedido V-'+pad(pedidoDoMesclarFin(l).num)+' passa a Já recebido, com a data do banco ('+fmtD(w.data)+').':'')
    +'\n\nFica a linha do banco, com o seu nome; o seu sai das listas e das contas. Separar desfaz.'))return;}
- return depoisDestravarFin(()=>mesclarFin(wId,lId,{antigo:tipo==='an',sd:tipo==='sd',visto:tipo==='cf'?{l:l.status,w:w.status}:null}));}
+ return depoisDestravarFin(()=>mesclarFin(wId,lId,{antigo:tipo==='an',sd:tipo==='sd',visto:tipo==='cf'?{l:l.status,w:w.status}:null,pedido:true}));}
 async function naoEhOMesmoFin(btn){const c=btn.closest('.cb-par');if(!c)return;
  const w=DB.financeiro.find(f=>f.id===c.dataset.w),l=DB.financeiro.find(f=>f.id===c.dataset.l);if(!w||!l)return;
  if(!await perguntar('Não é o mesmo dinheiro?\n\nBanco: '+linhaBancoTxtFin(w)+'\nSeu lançamento: '+linhaSeuTxtFin(l)+'\n\nEstes dois não serão sugeridos de novo (o aviso seguinte tem Desfazer).',{sim:'Não é o mesmo'}))return;
@@ -22963,13 +22986,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-07.5';
+const APP_VERSAO='2026-12-08.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=424;
+const APP_ATUALIZACAO=425;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
