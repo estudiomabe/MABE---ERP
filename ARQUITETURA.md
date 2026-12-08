@@ -1003,7 +1003,8 @@ e não numera nada.
     também arrastando para a área) gravam na hora, e as imagens marcadas
     "Mostrar no orçamento" entram na proposta.
   - Na tela do orçamento saem ainda o PDF "Detalhamento de Cálculo"
-    (documento interno, com custo e margem de cada item) e a impressão; a
+    (documento interno, com custo e margem de cada item; antes de gerar,
+    a mesma caixa da proposta para marcar os itens) e a impressão; a
     proposta diz a validade em dias (VALIDADE_PROPOSTA_DIAS). Excluir o
     orçamento mantém as OPs ligadas a ele, só desvinculadas.
 - Pedidos (Vendas) — lista de pedidos gerados manualmente ou a partir da

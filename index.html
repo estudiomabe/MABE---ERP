@@ -2988,7 +2988,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
 <!-- MODALS -->
 <!-- MODAL APROVAR ORÇAMENTO -->
 <!-- MODAL GERAR PDF -->
-<div class="modal-overlay" id="modal-pdf-orc"><div class="modal"><div class="modal-header"><div class="modal-title">📄 Gerar Proposta PDF</div><button class="modal-close" onclick="closeModal('modal-pdf-orc')">✕</button></div><div class="modal-body">
+<div class="modal-overlay" id="modal-pdf-orc"><div class="modal"><div class="modal-header"><div class="modal-title" id="pdf-orc-titulo">📄 Gerar Proposta PDF</div><button class="modal-close" onclick="closeModal('modal-pdf-orc')">✕</button></div><div class="modal-body">
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted);margin-bottom:14px">Marque os itens que devem entrar no PDF:</p>
 <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-ghost btn-sm" onclick="marcarTodosItensPdf(true)">Marcar todos</button><button class="btn btn-ghost btn-sm" onclick="marcarTodosItensPdf(false)">Desmarcar todos</button></div>
 <div id="pdf-itens-lista" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
@@ -2997,7 +2997,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted);margin-bottom:10px">Imagens de referência que entram no final do PDF:</p>
 <div id="pdf-refs-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </div>
-</div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-pdf-orc')">Cancelar</button><button class="btn btn-primary" onclick="gerarPdfOrcamento()">📄 Gerar Proposta PDF</button></div></div></div>
+</div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-pdf-orc')">Cancelar</button><button class="btn btn-primary" id="pdf-orc-gerar" onclick="gerarPdfDoModal()">📄 Gerar Proposta PDF</button></div></div></div>
 <div class="modal-overlay" id="modal-aprovar-orc"><div class="modal" style="width:660px"><div class="modal-header"><div class="modal-title">✔ Aprovar Orçamento</div><button class="modal-close" onclick="closeModal('modal-aprovar-orc')">✕</button></div><div class="modal-body aprv-corpo">
 <input type="hidden" id="aprv-orc-id">
 <p style="font-size:var(--t-apoio,13px);color:var(--text-muted)" id="aprv-orc-desc"></p>
@@ -9071,7 +9071,7 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
  const podeDecidir=canEdit()&&itens.length>0&&o.status!=='Aprovado'&&o.status!=='Reprovado'&&o.status!=='Concluído';
  const aprovarBtn=podeDecidir?'<button class="btn btn-primary btn-sm" onclick="abrirAprovarOrc(\''+o.id+'\')">✔ Aprovar</button>':'';
  const reprovarBtn=podeDecidir?'<button class="btn btn-danger btn-sm" onclick="rejeitarOrcamento(\''+o.id+'\')">✗ Reprovar</button>':'';
- $('orcd-acoes').innerHTML=aprovarBtn+reprovarBtn+'<button class="btn btn-ghost btn-sm" onclick="abrirPdfOrcamento()">📄 Gerar Proposta PDF</button><button class="btn btn-ghost btn-sm" onclick="gerarPdfDetalhamentoOrc()">🧮 Gerar PDF Detalhamento de Cálculo</button><button class="btn btn-ghost btn-sm" onclick="gerarContratoOrcamento()">📝 Gerar contrato</button><button class="btn btn-ghost btn-sm" onclick="imprimirOrcamento()">🖨️ Imprimir</button>';
+ $('orcd-acoes').innerHTML=aprovarBtn+reprovarBtn+'<button class="btn btn-ghost btn-sm" onclick="abrirPdfOrcamento()">📄 Gerar Proposta PDF</button><button class="btn btn-ghost btn-sm" onclick="abrirPdfOrcamento(\'detalhe\')">🧮 Gerar PDF Detalhamento de Cálculo</button><button class="btn btn-ghost btn-sm" onclick="gerarContratoOrcamento()">📝 Gerar contrato</button><button class="btn btn-ghost btn-sm" onclick="imprimirOrcamento()">🖨️ Imprimir</button>';
  const tipoL={'sob_medida':'🔨 Sob medida','catalogo':'📦 Catálogo','novo_produto':'🆕 Novo produto'};
  $('tb-orc-itens').innerHTML=itens.map(it=>{
   let precoCell='<span style="font-weight:700">'+fmt(it.preco)+'</span>';
@@ -12646,15 +12646,21 @@ async function salvarItemCatalogo(){if(!guard())return;const c=calcCatalogo();if
  toast('Item salvo!','success');
  ORC_VOLTAR='detalhe';orcShow('detalhe');renderOrcDetalhe();}
 function abrirPdfOrcamentoLista(id){ORC_ATUAL_ID=id;abrirPdfOrcamento();}
-function abrirPdfOrcamento(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
+/* a mesma caixa de escolher itens serve à proposta e ao detalhamento de cálculo (pedido de 07/12/2026) */
+let PDF_ORC_MODO='proposta';
+function abrirPdfOrcamento(modo){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
+ PDF_ORC_MODO=modo==='detalhe'?'detalhe':'proposta';
  const itens=itensOrc(o);
  if(!itens.length){toast('Este orçamento não tem itens.','error');return;}
+ const tituloPdf=PDF_ORC_MODO==='detalhe'?'🧮 Gerar PDF Detalhamento de Cálculo':'📄 Gerar Proposta PDF';
+ $('pdf-orc-titulo').textContent=tituloPdf;$('pdf-orc-gerar').textContent=tituloPdf;
  $('pdf-itens-lista').innerHTML=itens.map(it=>'<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;cursor:pointer"><input type="checkbox" class="pdf-item-check" value="'+it.id+'" data-preco="'+(it.preco||0)+'" checked style="width:16px;height:16px;flex-shrink:0" onchange="atualizarTotalPdf()"><div style="flex:1;min-width:0"><strong>'+esc(it.desc)+'</strong><div style="font-size:var(--t-mini,11px);color:var(--text-muted)">Qtd: '+(it.qty||1)+'</div></div><span class="mono" style="font-weight:700;flex-shrink:0">'+fmt(it.preco)+'</span></label>').join('');
  atualizarTotalPdf();
  const imgs=(o.anexos||[]).filter(anexoEhImagem);
- $('pdf-refs-bloco').style.display=imgs.length?'block':'none';
+ $('pdf-refs-bloco').style.display=imgs.length&&PDF_ORC_MODO==='proposta'?'block':'none';
  $('pdf-refs-lista').innerHTML=imgs.map(a=>'<div style="width:104px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)"><img src="'+a.url+'" style="width:100%;height:70px;object-fit:cover;display:block">'+caixaAnexoNoOrc(a,';padding-top:6px;font-size:var(--t-mini,11px)')+'</div>').join('');
  openModal('modal-pdf-orc');}
+function gerarPdfDoModal(){return PDF_ORC_MODO==='detalhe'?gerarPdfDetalhamentoOrc():gerarPdfOrcamento();}
 function marcarTodosItensPdf(v){document.querySelectorAll('.pdf-item-check').forEach(c=>c.checked=v);atualizarTotalPdf();}
 function atualizarTotalPdf(){let t=0;document.querySelectorAll('.pdf-item-check:checked').forEach(c=>t+=Number(c.dataset.preco)||0);$('pdf-total-sel').textContent=fmt(t);}
 /* texto livre com linhas em branco: no PDF cada uma virava um buraco — junta em quebra simples */
@@ -14020,7 +14026,7 @@ function composicaoDoItem(it){
    com os campos em caixinhas cinza, como na ficha. Cada item cabe numa página: se não couber, é reduzido inteiro. A página 1 é a capa, como a da proposta; cada item começa numa página.
    Os números saem de composicaoDoItem, a mesma conta de antes: só o desenho mudou. Uma caixa comprida (muitos
    materiais, descrição longa) continua na página seguinte, na mesma coluna, com "(continuação)". */
-function montarPdfDetalhamentoOrc(o){
+function montarPdfDetalhamentoOrc(o,itensSel){
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF();
  const F=fontesPdfNoDoc(doc);
@@ -14031,7 +14037,9 @@ function montarPdfDetalhamentoOrc(o){
  let LIM=LIMITE;
  const GAP=6,COLW=(R-M-GAP)/2,X1=M,X2=M+COLW+GAP;
  const PAD=3.8,ENTRE=4;
- const itens=itensOrc(o);
+ const itens=itensSel||itensOrc(o);
+ /* com só parte dos itens, o total da última página não é o do orçamento inteiro */
+ const parcial=itens.length<itensOrc(o).length;
  /* as fontes não têm emoji nem setas: tiram-se do texto */
  const lp=v=>String(v===undefined||v===null?'':v).replace(/[←-⇿☀-➿]/g,'').replace(/[\u{1F000}-\u{1FAFF}]/gu,'').replace(/️/g,'').trim();
  const num=(v,casas)=>fmtN(Number(v)||0,(Number(v)||0)%1?(casas||1):0);
@@ -14258,7 +14266,7 @@ function montarPdfDetalhamentoOrc(o){
  /* ================= última página: o resumo do orçamento (com mais de um item) ================= */
  if(itens.length>1){
  let y=novaPagina()+6;
- serif('italic',26);doc.text('Resumo do orçamento',M,y);
+ serif('italic',26);doc.text(parcial?'Resumo dos itens escolhidos':'Resumo do orçamento',M,y);
  rot('Nº ORC-'+pad(o.num),R,y,'right');
  y+=4.5;filete(y);y+=12;
  /* a lista dos itens com custo, preço e lucro */
@@ -14285,7 +14293,7 @@ function montarPdfDetalhamentoOrc(o){
  const totalLucro=comp.reduce((s,c)=>s+c.lucroUnit*c.qty,0);
  let fy=y+11;
  if(fy+24>LIMITE)fy=novaPagina()+6;
- rot('TOTAL DO ORÇAMENTO',R,fy,'right');
+ rot(parcial?'TOTAL DOS ITENS ESCOLHIDOS':'TOTAL DO ORÇAMENTO',R,fy,'right');
  serif('normal',26);doc.text(fmt(totalPreco),R,fy+11.5,{align:'right'});
  filete(fy+15.2,R-80,R);filete(fy+16.3,R-80,R);
  rot('CUSTO TOTAL',M,fy);serif('normal',14);doc.text(fmt(totalCusto),M,fy+8);
@@ -14302,9 +14310,13 @@ function montarPdfDetalhamentoOrc(o){
 async function gerarPdfDetalhamentoOrc(){
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o)return;
  if(!itensOrc(o).length){toast('Este orçamento ainda não tem itens.','info');return;}
+ const idsSel=Array.from(document.querySelectorAll('.pdf-item-check:checked')).map(c=>c.value);
+ if(!idsSel.length){toast('Selecione ao menos um item.','error');return;}
  if(!await libPronta('jspdf'))return;
  await carregarFontesPdf();
- if(entregarPdf(montarPdfDetalhamentoOrc(o),'Detalhamento-ORC-'+pad(o.num)+'-'+textoParaArquivo(cliName(o.cliId))+'.pdf'))toast('PDF do detalhamento gerado — é documento interno, com custo e margem.','success',6000);}
+ const itensSel=itensOrc(o).filter(it=>idsSel.includes(it.id));
+ closeModal('modal-pdf-orc');
+ if(entregarPdf(montarPdfDetalhamentoOrc(o,itensSel),'Detalhamento-ORC-'+pad(o.num)+'-'+textoParaArquivo(cliName(o.cliId))+'.pdf'))toast('PDF do detalhamento gerado — é documento interno, com custo e margem.','success',6000);}
 /* ================= PRODUÇÃO EM PDF =================
    O quadro do PCP não cabe no papel: são sete colunas lado a lado, que a folha corta.
    Aqui ele vira uma folha em pé, com todas as ordens numa lista só, por prazo, e a
@@ -21548,7 +21560,8 @@ e não numera nada.
     também arrastando para a área) gravam na hora, e as imagens marcadas
     "Mostrar no orçamento" entram na proposta.
   - Na tela do orçamento saem ainda o PDF "Detalhamento de Cálculo"
-    (documento interno, com custo e margem de cada item) e a impressão; a
+    (documento interno, com custo e margem de cada item; antes de gerar,
+    a mesma caixa da proposta para marcar os itens) e a impressão; a
     proposta diz a validade em dias (VALIDADE_PROPOSTA_DIAS). Excluir o
     orçamento mantém as OPs ligadas a ele, só desvinculadas.
 - Pedidos (Vendas) — lista de pedidos gerados manualmente ou a partir da
@@ -22950,13 +22963,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-07.4';
+const APP_VERSAO='2026-12-07.5';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=423;
+const APP_ATUALIZACAO=424;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
