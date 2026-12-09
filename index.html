@@ -12996,9 +12996,8 @@ function montarPdfOrcamento(o,itens,refs){
  const total=itens.reduce((s,it)=>s+Number(it.preco||0),0);
  const obs=textoPdf(o.obs);
  sans('normal',8.6);const obsL=obs?doc.splitTextToSize(obs,96):[];
- /* o % do PIX vem da mesma configuração usada ao aprovar o orçamento, para o PDF não prometer outra divisão */
- const pctPix=Number(DB.config.cf.pixAntecipado)||50;
- const formasPag=['PIX: '+fmtN(pctPix,pctPix%1?1:0)+'% na aprovação e '+fmtN(100-pctPix,pctPix%1?1:0)+'% na entrega.',emp.cnpj?'Chave PIX (CNPJ): '+emp.cnpj:'','Cartão de crédito em até 6x.'].filter(Boolean);
+ /* cada linha: [texto, negrito, recuo]. Opção 1 é o PIX com a chave logo abaixo; opção 2, o cartão */
+ const formasPag=[['Opção 1 — PIX',1,0],emp.cnpj?['Chave PIX (CNPJ): '+emp.cnpj,0,4]:null,['Opção 2 — Cartão de crédito',1,0]].filter(Boolean);
  /* só o prazo em dias */
  const validadeTxt=VALIDADE_PROPOSTA_DIAS+(VALIDADE_PROPOSTA_DIAS===1?' dia':' dias');
  const investAlt=17,obsAlt=obs?6+obsL.length*4.3:0,topoAlt=Math.max(investAlt,obsAlt);
@@ -13013,8 +13012,8 @@ function montarPdfOrcamento(o,itens,refs){
  // Condições de pagamento e validade
  let py=fy+topoAlt+14;
  rot('CONDIÇÕES DE PAGAMENTO',M,py);rot('VALIDADE DA PROPOSTA',126,py);
- serif('normal',11);formasPag.forEach((t,i)=>doc.text(t,M,py+6+i*5.2));
- doc.text(validadeTxt,126,py+6);
+ formasPag.forEach(([t,neg,rec],i)=>{serif(neg?'bold':'normal',11);doc.text(t,M+rec,py+6+i*5.2);});
+ serif('normal',11);doc.text(validadeTxt,126,py+6);
  const blocoFim=py+6+(formasPag.length-1)*5.2;
 
  // Assinaturas perto do rodapé; nunca por cima das condições
@@ -23154,13 +23153,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-09.2';
+const APP_VERSAO='2026-12-09.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=429;
+const APP_ATUALIZACAO=430;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
