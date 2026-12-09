@@ -13284,7 +13284,6 @@ function montarPdfContrato(o){
  bloco('As partes acima qualificadas têm entre si justo e contratado o presente instrumento, que se regerá pelas cláusulas seguintes.',{cor:MUTED,tam:8.5,depois:2});
 
  const valorTotal=o&&Number(o.preco)>0?fmt(o.preco):'R$ '+vazio;
- const pctEntrada=Number(DB.config.cf.pixAntecipado)||50;
  const prazoEntrega=o&&o.validade?fmtD(o.validade):null;
 
  titulo('CLÁUSULA 1 — DO OBJETO');
@@ -13292,7 +13291,7 @@ function montarPdfContrato(o){
  bloco('1.2. Integram igualmente este contrato os desenhos, memoriais, amostras e imagens de referência aprovados pelo CONTRATANTE.');
 
  titulo('CLÁUSULA 2 — DO PROJETO, DA MEDIÇÃO E DA APROVAÇÃO');
- bloco('2.1. A fabricação terá início somente após, cumulativamente: (i) a medição final no local pela CONTRATADA; (ii) a aprovação por escrito do projeto executivo pelo CONTRATANTE; e (iii) a confirmação do pagamento inicial previsto na Cláusula 4.');
+ bloco('2.1. A fabricação terá início somente após, cumulativamente: (i) a medição final no local pela CONTRATADA; (ii) a aprovação por escrito do projeto executivo pelo CONTRATANTE; e (iii) a confirmação do pagamento inicial combinado no orçamento.');
  bloco('2.2. Medidas informadas pelo CONTRATANTE e não conferidas no local pela CONTRATADA são de responsabilidade exclusiva do CONTRATANTE.');
  bloco('2.3. Alterações solicitadas após a aprovação do projeto serão formalizadas por aditivo escrito, com revisão de prazo e de preço.');
 
@@ -13303,7 +13302,7 @@ function montarPdfContrato(o){
 
  titulo('CLÁUSULA 4 — DO PREÇO E DA FORMA DE PAGAMENTO');
  bloco('4.1. O valor total dos serviços é de '+valorTotal+', conforme o Anexo I.');
- bloco('4.2. O pagamento será feito em '+fmtN(pctEntrada,pctEntrada%1?1:0)+'% no ato da assinatura deste contrato e '+fmtN(100-pctEntrada,pctEntrada%1?1:0)+'% na entrega e instalação do mobiliário, por PIX, transferência bancária ou cartão de crédito, nas condições indicadas no orçamento.');
+ bloco('4.2. O pagamento será feito por PIX'+(emp.cnpj?' (chave PIX — CNPJ '+emp.cnpj+')':'')+' ou cartão de crédito (sem juros), nas condições combinadas no orçamento.');
  bloco('4.3. O atraso de qualquer parcela implica multa de 2% sobre o valor em atraso e juros de 1% ao mês, calculados pro rata die, e autoriza a CONTRATADA a suspender a produção e a entrega até a regularização, prorrogando-se o prazo pelo mesmo número de dias do atraso.');
 
  titulo('CLÁUSULA 5 — DO PRAZO DE EXECUÇÃO');
@@ -23153,13 +23152,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-09.4';
+const APP_VERSAO='2026-12-09.5';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=431;
+const APP_ATUALIZACAO=432;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
