@@ -1854,6 +1854,40 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   #section-configuracoes .r31-sec .r26-tit { flex:1;min-width:0;display:flex;align-items:center;gap:8px;line-height:1.3; }
   #section-configuracoes .r31-sec .r26-res { display:none; }
 }
+/* Marketing: as origens dos orçamentos e dos pedidos */
+.mk-grid { display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start; }
+.mk-lista { padding:4px 18px 14px; }
+.mk-l { display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:11px 8px;margin:0 -8px;width:calc(100% + 16px);font-family:var(--font);color:var(--text);cursor:pointer;border-radius:6px; }
+.mk-l:hover { background:var(--surface2); }
+.mk-l.sel { background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent); }
+.mk-l-top { display:flex;justify-content:space-between;align-items:baseline;gap:10px; }
+.mk-l-nome { font-weight:700;font-size:var(--t-corpo,14px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.mk-l.nc .mk-l-nome { color:var(--text-muted); }
+.mk-l-n { font-family:var(--mono);font-weight:700;white-space:nowrap; }
+.mk-l-n small { font-family:var(--font);font-weight:400;color:var(--text-muted);font-size:var(--t-rotulo,12px); }
+.mk-l-barra { height:7px;border-radius:4px;background:var(--surface2);margin:7px 0 5px;overflow:hidden; }
+.mk-l.sel .mk-l-barra, .mk-l:hover .mk-l-barra { background:var(--surface3); }
+.mk-l-barra span { display:block;height:100%;background:var(--accent);border-radius:4px; }
+.mk-l.nc .mk-l-barra span { background:var(--text-muted); }
+.mk-l-sub { font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.5; }
+.mk-l-ok { color:var(--success);font-weight:600; }
+.mk-sem { padding-top:12px;font-size:var(--t-rotulo,12px);color:var(--text-muted);line-height:1.5; }
+.mk-det-vazio { padding:26px 18px;color:var(--text-muted);font-size:var(--t-apoio,13px);text-align:center;line-height:1.5; }
+.mk-d { display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:10px 18px;font-family:var(--font);color:var(--text);cursor:pointer; }
+.mk-d:hover { background:var(--surface2); }
+.mk-d-cod { font-family:var(--mono);font-weight:700;font-size:var(--t-rotulo,12px);white-space:nowrap; }
+.mk-d-meio { flex:1;min-width:0; }
+.mk-d-cli { font-weight:600;font-size:var(--t-apoio,13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.mk-d-data { font-size:var(--t-mini,11px);color:var(--text-muted); }
+.mk-d-val { font-family:var(--mono);font-weight:700;font-size:var(--t-rotulo,12px);white-space:nowrap; }
+.mk-d-dir { display:flex;align-items:center;gap:10px;flex-shrink:0; }
+body.sem-valores .mk-rs { display:none; }
+@media (max-width:860px) {
+  .mk-grid { grid-template-columns:minmax(0,1fr); }
+  .mk-lista { padding:2px 14px 14px; }
+  .mk-d { padding:10px 14px; }
+  .mk-d-dir { flex-direction:column;align-items:flex-end;gap:4px; }
+}
 /* R32: Relatórios e Centro de Custos no celular */
 .cc-cel { display:none; }
 .r32-todos { display:none; }
@@ -2220,6 +2254,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
     <span class="nav-label">Comercial</span>
     <div class="nav-item" onclick="navigate('orcamentos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Orçamentos</div>
     <div class="nav-item" onclick="navigate('vendas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Pedidos</div>
+    <div class="nav-item" onclick="navigate('marketing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/><path d="M19 6a7 7 0 0 1 0 12"/></svg>Marketing</div>
     <span class="nav-label">Produção</span>
     <div class="nav-item" onclick="navigate('pcp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="15"/></svg>Produção (PCP)<span class="nav-badge" id="badge-pcp" style="display:none">!</span></div>
     <div class="nav-item" onclick="navigate('ferramentas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Máquinas<span class="nav-badge" id="badge-manut" style="display:none">!</span></div>
@@ -2564,6 +2599,34 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
       <div id="entregas-cards"></div>
       <div class="table-wrapper" id="entregas-tabela"><div class="table-toolbar"><div class="table-toolbar-title">🚚 Entregas & Instalações</div></div>
       <table><thead><tr><th>Data</th><th>Cliente</th><th>Peça</th><th>Endereço</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-entregas"></tbody></table></div>
+    </div>
+
+    <!-- MARKETING -->
+    <div class="section" id="section-marketing">
+      <div class="period-bar">
+        <div class="per-tabs" role="group" aria-label="Contar">
+          <button class="per-tab" id="mk-f-orc" onclick="setMkFonte('orc')">Orçamentos</button>
+          <button class="per-tab" id="mk-f-ped" onclick="setMkFonte('ped')">Pedidos</button>
+        </div>
+        <div class="per-tabs">
+          <button class="per-tab" id="mk-per-mes" onclick="setMkModo('mes')">Mês</button>
+          <button class="per-tab" id="mk-per-ano" onclick="setMkModo('ano')">Ano</button>
+          <button class="per-tab" id="mk-per-tudo" onclick="setMkModo('tudo')">Tudo</button>
+        </div>
+        <select class="form-control" id="mk-per-mes-sel" style="width:auto;min-width:130px" onchange="onMkChange()"></select>
+        <select class="form-control" id="mk-per-ano-sel" style="width:auto;min-width:90px" onchange="onMkChange()"></select>
+        <span id="mk-per-label" style="margin-left:auto;font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text-muted)"></span>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-value" id="mk-total">0</div><div class="stat-label" id="mk-total-lbl">Orçamentos no período</div></div>
+        <div class="stat-box"><div class="stat-value" id="mk-com">0</div><div class="stat-label" id="mk-com-lbl">Com origem informada</div></div>
+        <div class="stat-box"><div class="stat-value" id="mk-maior">—</div><div class="stat-label" id="mk-maior-lbl">Origem que mais traz orçamentos</div></div>
+        <div class="stat-box"><div class="stat-value" id="mk-dinheiro">—</div><div class="stat-label" id="mk-dinheiro-lbl">Origem que mais traz dinheiro</div></div>
+      </div>
+      <div class="mk-grid">
+        <div class="table-wrapper"><div class="table-toolbar"><div class="table-toolbar-title" id="mk-tit">📣 De onde vêm os orçamentos</div></div><div id="mk-lista" class="mk-lista"></div></div>
+        <div class="table-wrapper" id="mk-det"></div>
+      </div>
     </div>
 
     <!-- RELATÓRIOS -->
@@ -3971,7 +4034,7 @@ async function buscarAtualizacoesManual(){if(!DB.config.sheetsUrl){toast('Config
    Usuários e Configurações são exclusivos do Administrador. */
 const NIVEIS={
  'Administrador':{desc:'Acesso total, incluindo Usuários, Configurações e Folha de Pagamento.',edita:true,valores:true,secoes:null},
- 'Financeiro':{desc:'Tudo, exceto Usuários e Configurações — não altera custos padrão nem a folha.',edita:true,valores:true,secoes:['dashboard','calendario','tarefas','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','notas','centrocustos','relatorios','compras','fornecedores','servicos','comissoes','documentos','clientes','historico']},
+ 'Financeiro':{desc:'Tudo, exceto Usuários e Configurações — não altera custos padrão nem a folha.',edita:true,valores:true,secoes:['dashboard','calendario','tarefas','orcamentos','vendas','marketing','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','notas','centrocustos','relatorios','compras','fornecedores','servicos','comissoes','documentos','clientes','historico']},
  'Produção':{desc:'Calendário, Tarefas, PCP, Máquinas, Estoque, Pedidos e Clientes. Não vê Financeiro, Orçamentos, custos nem valores em R$.',edita:true,valores:false,secoes:['dashboard','calendario','tarefas','vendas','pcp','entregas','ferramentas','insumos','portfolio','clientes']},
  'Consulta':{desc:'Mesmas telas do nível Produção, somente leitura.',edita:false,valores:false,secoes:['dashboard','calendario','tarefas','vendas','pcp','entregas','ferramentas','insumos','portfolio','clientes']}
 };
@@ -4338,10 +4401,10 @@ function prepararOrdenacao(sec){
   th.addEventListener('click',()=>ordenarTabela(th));});}
 
 /* ================= NAVEGAÇÃO ================= */
-const TITLES={dashboard:'Dashboard',tarefas:'Tarefas',clientes:'Clientes — CRM',orcamentos:'Orçamentos',vendas:'Pedidos',pcp:'Produção — PCP',entregas:'Entregas & Instalações',ferramentas:'Máquinas & Ferramentas',calendario:'Calendário de Entregas',insumos:'Material/Insumo & Estoque',portfolio:'Portfólio & Estoque',madeiras:'Estoque de Madeiras',financeiro:'Financeiro',notas:'Notas fiscais',centrocustos:'Centro de Custos',relatorios:'Relatórios',fornecedores:'Fornecedores',servicos:'Serviços Terceirizados',comissoes:'Comissões',documentos:'Documentos — Modelo do Orçamento',compras:'Ordens de Compra',usuarios:'Usuários',historico:'Histórico de Edições',configuracoes:'Configurações'};
+const TITLES={dashboard:'Dashboard',tarefas:'Tarefas',clientes:'Clientes — CRM',orcamentos:'Orçamentos',vendas:'Pedidos',marketing:'Marketing — origem dos clientes',pcp:'Produção — PCP',entregas:'Entregas & Instalações',ferramentas:'Máquinas & Ferramentas',calendario:'Calendário de Entregas',insumos:'Material/Insumo & Estoque',portfolio:'Portfólio & Estoque',madeiras:'Estoque de Madeiras',financeiro:'Financeiro',notas:'Notas fiscais',centrocustos:'Centro de Custos',relatorios:'Relatórios',fornecedores:'Fornecedores',servicos:'Serviços Terceirizados',comissoes:'Comissões',documentos:'Documentos — Modelo do Orçamento',compras:'Ordens de Compra',usuarios:'Usuários',historico:'Histórico de Edições',configuracoes:'Configurações'};
 /* No celular o titulo longo empurrava o botao '+ Novo' para a linha de baixo.
    So os nomes que sobram estao aqui; o resto usa o titulo normal. */
-const TITULOS_CURTOS={clientes:'Clientes',pcp:'Produção',entregas:'Entregas',ferramentas:'Máquinas',
+const TITULOS_CURTOS={clientes:'Clientes',marketing:'Marketing',pcp:'Produção',entregas:'Entregas',ferramentas:'Máquinas',
  calendario:'Calendário',insumos:'Material/Insumo',portfolio:'Portfólio',madeiras:'Madeiras',
  compras:'Compras',historico:'Histórico',servicos:'Serviços',documentos:'Documentos'};
 const NEWABLE=['clientes','orcamentos','vendas','pcp','entregas','ferramentas','insumos','portfolio','madeiras','financeiro','notas','fornecedores','servicos','comissoes','compras','usuarios'];
@@ -4484,6 +4547,8 @@ function navigate(sec){
  if(sec==='ferramentas'||sec==='calendario')carregarFerramentasSupabase();
  if(sec==='vendas'||sec==='calendario')carregarVendasSupabase();
  if(sec==='orcamentos')carregarOrcamentosSupabase();
+ /* o Marketing conta orçamentos e pedidos, e usa a origem da ficha do cliente quando o orçamento não tem */
+ if(sec==='marketing')Promise.all([carregarOrcamentosSupabase(),carregarVendasSupabase(),carregarClientesSupabase()]).then(()=>{if(CUR==='marketing')renderMarketing();}).catch(()=>{});
  if(sec==='pcp'||sec==='calendario')carregarProducaoSupabase();
  if(sec==='entregas'||sec==='calendario')carregarEntregasSupabase();
  if(sec==='compras')carregarComprasSupabase();
@@ -4496,7 +4561,7 @@ function navigate(sec){
  if(sec==='historico')carregarHistoricoSupabase();
  if(sec==='usuarios')carregarUsuariosSupabase();
  if(sec==='tarefas')carregarTarefas();}
-function renderSection(s){const map={dashboard:renderDashboard,tarefas:renderTarefas,clientes:renderClientes,insumos:renderInsumos,portfolio:renderPortfolio,madeiras:renderMadeiras,vendas:renderVendas,orcamentos:renderOrcamentos,pcp:renderPCP,entregas:renderEntregas,ferramentas:renderFerramentas,calendario:renderCalendario,financeiro:renderFinanceiro,notas:renderNotas,centrocustos:renderCentroCustos,relatorios:renderRelatorios,servicos:renderServicos,comissoes:renderComissoes,documentos:renderDocumentos,fornecedores:renderFornecedores,compras:renderCompras,usuarios:renderUsuarios,historico:renderHistorico,configuracoes:renderConfig};(map[s]||function(){})();}
+function renderSection(s){const map={dashboard:renderDashboard,tarefas:renderTarefas,clientes:renderClientes,insumos:renderInsumos,portfolio:renderPortfolio,madeiras:renderMadeiras,vendas:renderVendas,orcamentos:renderOrcamentos,marketing:renderMarketing,pcp:renderPCP,entregas:renderEntregas,ferramentas:renderFerramentas,calendario:renderCalendario,financeiro:renderFinanceiro,notas:renderNotas,centrocustos:renderCentroCustos,relatorios:renderRelatorios,servicos:renderServicos,comissoes:renderComissoes,documentos:renderDocumentos,fornecedores:renderFornecedores,compras:renderCompras,usuarios:renderUsuarios,historico:renderHistorico,configuracoes:renderConfig};(map[s]||function(){})();}
 /* ================= BUSCA GLOBAL =================
    Filtra a seção aberta, como antes, e ao mesmo tempo procura em todos os
    cadastros. Tocar num resultado abre o próprio registro, do mesmo jeito que
@@ -4823,6 +4888,78 @@ let REL={modo:'tudo',ano:new Date().getFullYear(),mes:new Date().getMonth()};
 function setRelModo(m){REL.modo=m;renderRelatorios();}
 function onRelChange(){REL.mes=+$('rel-per-mes-sel').value;REL.ano=+$('rel-per-ano-sel').value;renderRelatorios();}
 let CC={modo:'mes',ano:new Date().getFullYear(),mes:new Date().getMonth()};
+/* ================= MARKETING: DE ONDE VÊM OS CLIENTES =================
+   Conta os orçamentos (ou os pedidos) por origem — Indicação, Instagram, Site... —, do jeito que estão cadastrados.
+   Sem origem no orçamento/pedido, vale a da ficha do cliente ("Como nos conheceu"); sem nenhuma, "Não informado".
+   As origens possíveis saem do próprio campo do pedido: opção nova lá aparece aqui sozinha. Só lê; não grava nada. */
+let MK={modo:'tudo',ano:new Date().getFullYear(),mes:new Date().getMonth(),fonte:'orc',sel:null};
+const MK_SEM='Não informado';
+function setMkModo(m){MK.modo=m;MK.sel=null;renderMarketing();}
+function onMkChange(){MK.mes=+$('mk-per-mes-sel').value;MK.ano=+$('mk-per-ano-sel').value;MK.sel=null;renderMarketing();}
+function setMkFonte(fo){MK.fonte=fo;MK.sel=null;renderMarketing();}
+function mkAbrir(o){MK.sel=MK.sel===o?null:o;renderMarketing();
+ if(MK.sel&&window.matchMedia('(max-width:860px)').matches){const d=$('mk-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});}}
+function mkIr(id){if(MK.fonte==='orc'){navigate('orcamentos');abrirDetalheOrc(id);}else{navigate('vendas');editVenda(id);}}
+const origensCadastradas=()=>{const s=$('vnd-origem');return s?[...s.options].map(o=>o.value).filter(Boolean):[];};
+function origemDoRegistro(x){const p=String(x.origem||'').trim();if(p)return {o:p,doCli:false};
+ const c=DB.clientes.find(c=>c.id===x.cliId),q=c?String(c.origem||'').trim():'';
+ return q?{o:q,doCli:true}:{o:MK_SEM,doCli:false};}
+function renderMarketing(){syncPerBar('mk-per',MK);
+ const orc=MK.fonte==='orc',nome=orc?['orçamento','orçamentos']:['pedido','pedidos'];
+ ['orc','ped'].forEach(fo=>$('mk-f-'+fo).classList.toggle('active',MK.fonte===fo));
+ const lista=(orc?DB.orcamentos:DB.vendas.filter(v=>v.status!=='Cancelado')).filter(x=>matchPer(x.data,MK));
+ const valor=x=>Number(orc?x.preco:x.total)||0;
+ const grupos={};
+ lista.forEach(x=>{const r=origemDoRegistro(x);
+  const g=grupos[r.o]||(grupos[r.o]={nome:r.o,itens:[],val:0,aprov:0,valAprov:0,doCli:0});
+  g.itens.push(x);g.val+=valor(x);if(r.doCli)g.doCli++;
+  if(orc&&orcAprovado(x)){g.aprov++;g.valAprov+=valor(x);}});
+ const total=lista.length,semN=grupos[MK_SEM]?grupos[MK_SEM].itens.length:0,comN=total-semN;
+ const ord=Object.values(grupos).filter(g=>g.nome!==MK_SEM).sort((a,b)=>b.itens.length-a.itens.length||b.val-a.val);
+ const dinheiro=g=>orc?g.valAprov:g.val;
+ const maisDin=ord.slice().sort((a,b)=>dinheiro(b)-dinheiro(a))[0];
+ /* números do topo */
+ $('mk-total').textContent=total;$('mk-total-lbl').textContent=(orc?'Orçamentos':'Pedidos')+' no período';
+ $('mk-com').textContent=comN+(total?' de '+total:'');
+ $('mk-com-lbl').textContent='Com origem informada'+(total?' ('+Math.round(comN/total*100)+'%)':'');
+ $('mk-maior').textContent=ord.length?ord[0].nome:'—';
+ $('mk-maior-lbl').textContent='Origem que mais traz '+nome[1]+(ord.length?' ('+ord[0].itens.length+')':'');
+ $('mk-dinheiro').textContent=maisDin&&dinheiro(maisDin)>0?maisDin.nome:'—';
+ $('mk-dinheiro-lbl').innerHTML=(orc?'Origem com mais valor aprovado':'Origem com mais valor em pedidos')
+  +(maisDin&&dinheiro(maisDin)>0?' <span class="mk-rs">('+fmtK(dinheiro(maisDin))+')</span>':'');
+ $('mk-tit').textContent='📣 De onde vêm os '+nome[1];
+ /* a lista: uma linha por origem, com a barra do tamanho da parte dela; "Não informado" sempre por último */
+ if(grupos[MK_SEM])ord.push(grupos[MK_SEM]);
+ if(MK.sel&&!grupos[MK.sel])MK.sel=null;
+ const maxN=Math.max(1,...ord.map(g=>g.itens.length));
+ const sub=g=>{const n=g.itens.length,pct=total?Math.round(n/total*100):0,p=[pct+'% do total'];
+  if(orc){p.push('<span class="'+(g.aprov?'mk-l-ok':'')+'">'+g.aprov+(g.aprov===1?' aprovado':' aprovados')+' ('+Math.round(g.aprov/n*100)+'%)</span>');
+   if(g.valAprov>0)p.push('<span class="mk-rs">'+fmtK(g.valAprov)+' aprovado'+'</span>');}
+  else if(g.val>0)p.push('<span class="mk-rs">'+fmtK(g.val)+'</span>');
+  if(g.doCli)p.push(g.doCli+' pela ficha do cliente');
+  return p.join(' · ');};
+ const tem=new Set(ord.map(g=>g.nome)),semNada=origensCadastradas().filter(o=>!tem.has(o));
+ $('mk-lista').innerHTML=(ord.length?ord.map(g=>{const nc=g.nome===MK_SEM;
+   return '<button type="button" class="mk-l'+(nc?' nc':'')+(MK.sel===g.nome?' sel':'')+'" data-o="'+esc(g.nome)+'" onclick="mkAbrir(this.dataset.o)">'
+    +'<div class="mk-l-top"><span class="mk-l-nome">'+esc(g.nome)+'</span><span class="mk-l-n">'+g.itens.length+' <small>'+(g.itens.length===1?nome[0]:nome[1])+'</small></span></div>'
+    +'<div class="mk-l-barra"><span style="width:'+(g.itens.length/maxN*100).toFixed(1)+'%"></span></div>'
+    +'<div class="mk-l-sub">'+sub(g)+'</div></button>';}).join('')
+   :'<div class="mk-det-vazio">Nenhum '+nome[0]+' no período.</div>')
+  +(semNada.length?'<div class="mk-sem">Sem '+nome[1]+' no período: '+semNada.map(esc).join(', ')+'.</div>':'');
+ /* ao lado (embaixo, no celular): os orçamentos/pedidos da origem tocada */
+ const det=$('mk-det'),g=MK.sel&&grupos[MK.sel];
+ if(!g){det.innerHTML='<div class="mk-det-vazio">Toque numa origem para ver os '+nome[1]+' dela.'
+   +(semN?'<br>Os '+semN+' marcados como “'+MK_SEM+'” podem ser abertos e corrigidos por aqui.':'')+'</div>';return;}
+ const stB={'Rascunho':'badge-muted','Enviado':'badge-info','Feito Follow-up 1x':'badge-info','Feito Follow-up 2x':'badge-info','Em ajuste':'badge-warning','Aprovado':'badge-success','Reprovado':'badge-danger','Concluído':'badge-success','Entregue':'badge-success'};
+ const its=g.itens.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))||(b.num||0)-(a.num||0));
+ det.innerHTML='<div class="table-toolbar"><div class="table-toolbar-title">'+esc(g.nome)+' · '+its.length+' '+(its.length===1?nome[0]:nome[1])+'</div>'
+  +'<button type="button" class="btn btn-ghost btn-sm" onclick="mkAbrir(MK.sel)" aria-label="Fechar">✕</button></div>'
+  +its.map(x=>'<button type="button" class="mk-d" onclick="mkIr(\''+esc(x.id)+'\')">'
+   +'<span class="mk-d-cod">'+(orc?'ORC-':'V-')+pad(x.num)+'</span>'
+   +'<span class="mk-d-meio"><div class="mk-d-cli">'+esc(cliName(x.cliId))+'</div><div class="mk-d-data">'+fmtD(x.data)
+    +(origemDoRegistro(x).doCli?' · origem da ficha do cliente':'')+'</div></span>'
+   +'<span class="mk-d-dir"><span class="badge '+(stB[x.status]||'badge-muted')+'">'+esc(x.status||'—')+'</span>'
+   +'<span class="mk-d-val mk-rs">'+fmt(valor(x))+'</span></span></button>').join('');}
 function setCCModo(m){CC.modo=m;renderCentroCustos();}
 function onCCChange(){CC.mes=+$('cc-per-mes-sel').value;CC.ano=+$('cc-per-ano-sel').value;renderCentroCustos();}
 let chCC=null;
@@ -23017,13 +23154,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-09.1';
+const APP_VERSAO='2026-12-09.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=428;
+const APP_ATUALIZACAO=429;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
