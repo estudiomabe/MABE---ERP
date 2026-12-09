@@ -13303,7 +13303,7 @@ function montarPdfContrato(o){
  titulo('CLÁUSULA 4 — DO PREÇO E DA FORMA DE PAGAMENTO');
  bloco('4.1. O valor total dos serviços é de '+valorTotal+', conforme o Anexo I.');
  bloco('4.2. O pagamento será feito por PIX'+(emp.cnpj?' (chave PIX — CNPJ '+emp.cnpj+')':'')+' ou cartão de crédito (sem juros), nas condições combinadas no orçamento.');
- bloco('4.3. O atraso de qualquer parcela implica multa de 2% sobre o valor em atraso e juros de 1% ao mês, calculados pro rata die, e autoriza a CONTRATADA a suspender a produção e a entrega até a regularização, prorrogando-se o prazo pelo mesmo número de dias do atraso.');
+ bloco('4.3. O atraso no pagamento implica multa de 2% sobre o valor em atraso e juros de 1% ao mês, calculados pro rata die, e autoriza a CONTRATADA a suspender a produção e a entrega até a regularização, prorrogando-se o prazo pelo mesmo número de dias do atraso.');
 
  titulo('CLÁUSULA 5 — DO PRAZO DE EXECUÇÃO');
  /* com data de entrega no orçamento, ela basta: repetir "___ dias úteis" ao lado dela só confunde */
@@ -23152,13 +23152,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-09.5';
+const APP_VERSAO='2026-12-09.6';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=432;
+const APP_ATUALIZACAO=433;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
