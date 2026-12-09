@@ -1916,6 +1916,11 @@ body.sem-valores .ch-i-val { display:none; }
 .pt-n { position:absolute;right:6px;bottom:6px;background:rgba(26,23,20,.78);color:#faf7f2;font-size:var(--t-mini,11px);font-weight:700;padding:2px 7px;border-radius:999px; }
 .pt-nome { padding:8px 10px 0;font-weight:700;font-size:var(--t-apoio,13px);line-height:1.3;color:var(--text);cursor:pointer;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.pt-desc { padding:2px 10px 0;font-size:var(--t-mini,11px);line-height:1.35;color:var(--text-muted);white-space:pre-line;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.prod-desc-lin { margin-top:2px;max-width:460px;font-size:var(--t-mini,11px);line-height:1.35;color:var(--text-muted);font-weight:400;white-space:pre-line;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.cat-desc-prod { margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:var(--t-rotulo,12px);line-height:1.4;color:var(--text-muted);white-space:pre-line; }
 .pt-preco { padding:2px 10px 0;font-family:var(--mono);font-weight:700;font-size:var(--t-apoio,13px);color:var(--text); }
 .pt-sub { padding:0 10px 8px;font-size:var(--t-mini,11px);color:var(--text-muted); }
 .pt-tile .pc-acoes { padding:6px 8px 8px !important;margin:0;border-top:1px solid var(--border); }
@@ -2792,7 +2797,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
             <div class="form-group"><label class="form-label">Produto *</label><select class="form-control" id="orc-cat-prod" onchange="selecionarProdCatalogo()"><option value="">— Selecionar produto final —</option></select></div>
             <div style="background:var(--surface2);border-radius:8px;padding:12px;display:none" id="cat-info-prod">
               <div style="display:flex;justify-content:space-between;font-size:var(--t-rotulo,12px);margin-bottom:4px"><span style="color:var(--text-muted)">Preço de tabela</span><span id="cat-preco-tab" style="font-family:var(--mono);font-weight:700;color:var(--accent)">R$ 0,00</span></div>
-              <div style="display:flex;justify-content:space-between;font-size:var(--t-rotulo,12px)"><span style="color:var(--text-muted)">Estoque</span><span id="cat-estoque" style="font-family:var(--mono);font-weight:700">0 un</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:var(--t-rotulo,12px)"><span style="color:var(--text-muted)">Estoque</span><span id="cat-estoque" style="font-family:var(--mono);font-weight:700">0 un</span></div><div class="cat-desc-prod" id="cat-desc-prod" style="display:none"></div>
             </div>
             <div class="form-grid form-2"><div class="form-group"><label class="form-label">Quantidade</label><input type="number" class="form-control" id="orc-cat-qty" value="1" min="1" oninput="calcCatalogo()"></div><div class="form-group"><label class="form-label">Desconto (%)</label><input type="number" class="form-control" id="orc-cat-desc-pct" value="0" min="0" max="100" step="0.5" oninput="calcCatalogo()"></div></div>
             <div style="background:var(--surface2);border-radius:8px;padding:12px">
@@ -3034,7 +3039,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
 <div class="cnpj-info alerta" id="cli-campos-aviso"></div>
 <div class="form-group"><label class="form-label">Status</label><select class="form-control" id="cli-status"><option>Ativo</option><option>Inativo</option><option>Bloqueado</option></select></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-clientes')">Cancelar</button><button class="btn btn-primary" onclick="saveCliente()">Salvar</button></div></div></div>
 <div class="modal-overlay" id="modal-imprimir-pedido"><div class="modal" style="max-width:520px"><div class="modal-header"><div class="modal-title" id="imp-titulo">🖨️ Imprimir pedido (PCP)</div><button class="modal-close" onclick="closeModal('modal-imprimir-pedido')">✕</button></div><div class="modal-body"><div id="imp-explicacao" style="font-size:var(--t-apoio,13px);color:var(--text-muted);margin-bottom:12px">O pedido sempre é impresso. Marque os anexos que devem sair junto.</div><div id="imp-anexos-lista" style="display:flex;flex-direction:column;gap:8px"></div><label style="display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:var(--t-apoio,13px);cursor:pointer"><input type="checkbox" id="imp-sem-valores" style="width:17px;height:17px;flex-shrink:0">Ocultar valores nesta impressão<span style="font-size:var(--t-mini,11px);color:var(--text-muted)">— para mandar à oficina</span></label><div id="imp-aviso-pdf" style="display:none;font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-top:12px">Os arquivos em PDF não entram na mesma folha: cada um abre numa aba própria para você mandar imprimir.</div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-imprimir-pedido')">Cancelar</button><button class="btn btn-primary" onclick="confirmarImpressaoPedido()">🖨️ Imprimir</button></div></div></div>
-<div class="modal-overlay" id="modal-produtos"><div class="modal"><div class="modal-header"><div class="modal-title" id="mp-title">Novo Produto</div><button class="modal-close" onclick="closeModal('modal-produtos')">✕</button></div><div class="modal-body"><input type="hidden" id="prod-id"><div class="form-grid"><div class="form-group"><label class="form-label">Nome *</label><input type="text" class="form-control" id="prod-nome"></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Tipo *</label><select class="form-control" id="prod-tipo" onchange="toggleProdMateriaisVisibility()"><option value="Portfólio">Portfólio</option><option value="Insumo">Insumo</option></select></div><div class="form-group"><label class="form-label">Unidade</label><select class="form-control" id="prod-un"><option>un</option><option>kg</option><option>m</option><option>L</option><option>cx</option><option>par</option></select></div></div><div class="form-group"><label class="form-label">Categoria</label><input type="text" class="form-control" id="prod-cat"></div><div class="form-grid form-2"><div class="form-group" id="prod-preco-wrap"><label class="form-label" id="prod-preco-label">Preço Venda (R$)</label><input type="number" class="form-control" id="prod-preco" step="0.01" min="0"></div><div class="form-group" id="prod-custo-wrap"><label class="form-label" id="prod-custo-label">Custo (R$)</label><input type="number" class="form-control" id="prod-custo" step="0.01" min="0" oninput="atualizarCustoFinalProduto()"></div><div class="form-group" id="prod-frete-wrap"><label class="form-label">Frete (R$)</label><input type="number" class="form-control" id="prod-frete" step="0.01" min="0" placeholder="0,00" oninput="atualizarCustoFinalProduto()"></div></div><div id="prod-custo-final" style="display:none;font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-top:-6px"></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Estoque Atual</label><input type="number" class="form-control" id="prod-est" min="0"></div><div class="form-group"><label class="form-label">Estoque Mínimo</label><input type="number" class="form-control" id="prod-min" min="0"></div></div><div class="form-group" id="prod-link-wrap"><label class="form-label">Link do material</label><input type="url" class="form-control" id="prod-link" placeholder="https://site-do-fornecedor.com/produto" inputmode="url" autocomplete="off"><div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:3px">Página do produto no site do fornecedor — abre pelo 🔗 na lista</div></div><div class="form-group" id="prod-tempo-wrap"><label class="form-label">Tempo de Produção (dias)</label><input type="number" class="form-control" id="prod-tempo" step="0.5" min="0" placeholder="Ex: 5"></div><div class="form-group" id="prod-materiais-wrap"><label class="form-label">Materiais Necessários (para fabricar 1 unidade)</label><div id="prod-materiais-lista" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div><div style="display:flex;gap:6px"><input type="text" class="form-control" id="prod-mat-busca" list="dl-materiais" placeholder="Buscar madeira/insumo..." style="flex:1"><input type="number" class="form-control" id="prod-mat-qty" placeholder="Qtd" value="1" min="0.001" step="0.001" style="width:80px"><button class="btn btn-ghost btn-sm" onclick="addMaterialProduto()">+ Adicionar</button></div></div></div></div><div class="modal-footer"><button class="btn btn-ghost" id="prod-btn-ficha" style="margin-right:auto;display:none" onclick="fichaDoProdutoAberto()">🧮 Ficha de preço</button><button class="btn btn-ghost" onclick="closeModal('modal-produtos')">Cancelar</button><button class="btn btn-primary" onclick="saveProduto()">Salvar</button></div></div></div>
+<div class="modal-overlay" id="modal-produtos"><div class="modal"><div class="modal-header"><div class="modal-title" id="mp-title">Novo Produto</div><button class="modal-close" onclick="closeModal('modal-produtos')">✕</button></div><div class="modal-body"><input type="hidden" id="prod-id"><div class="form-grid"><div class="form-group"><label class="form-label">Nome *</label><input type="text" class="form-control" id="prod-nome"></div><div class="form-group" id="prod-desc-wrap"><label class="form-label" for="prod-desc">Descrição</label><textarea class="form-control" id="prod-desc" rows="3" style="resize:vertical;font-family:var(--font)" placeholder="Medidas, madeira, acabamento, o que vem junto..."></textarea></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Tipo *</label><select class="form-control" id="prod-tipo" onchange="toggleProdMateriaisVisibility()"><option value="Portfólio">Portfólio</option><option value="Insumo">Insumo</option></select></div><div class="form-group"><label class="form-label">Unidade</label><select class="form-control" id="prod-un"><option>un</option><option>kg</option><option>m</option><option>L</option><option>cx</option><option>par</option></select></div></div><div class="form-group"><label class="form-label">Categoria</label><input type="text" class="form-control" id="prod-cat"></div><div class="form-grid form-2"><div class="form-group" id="prod-preco-wrap"><label class="form-label" id="prod-preco-label">Preço Venda (R$)</label><input type="number" class="form-control" id="prod-preco" step="0.01" min="0"></div><div class="form-group" id="prod-custo-wrap"><label class="form-label" id="prod-custo-label">Custo (R$)</label><input type="number" class="form-control" id="prod-custo" step="0.01" min="0" oninput="atualizarCustoFinalProduto()"></div><div class="form-group" id="prod-frete-wrap"><label class="form-label">Frete (R$)</label><input type="number" class="form-control" id="prod-frete" step="0.01" min="0" placeholder="0,00" oninput="atualizarCustoFinalProduto()"></div></div><div id="prod-custo-final" style="display:none;font-size:var(--t-rotulo,12px);color:var(--text-muted);margin-top:-6px"></div><div class="form-grid form-2"><div class="form-group"><label class="form-label">Estoque Atual</label><input type="number" class="form-control" id="prod-est" min="0"></div><div class="form-group"><label class="form-label">Estoque Mínimo</label><input type="number" class="form-control" id="prod-min" min="0"></div></div><div class="form-group" id="prod-link-wrap"><label class="form-label">Link do material</label><input type="url" class="form-control" id="prod-link" placeholder="https://site-do-fornecedor.com/produto" inputmode="url" autocomplete="off"><div style="font-size:var(--t-mini,11px);color:var(--text-muted);margin-top:3px">Página do produto no site do fornecedor — abre pelo 🔗 na lista</div></div><div class="form-group" id="prod-tempo-wrap"><label class="form-label">Tempo de Produção (dias)</label><input type="number" class="form-control" id="prod-tempo" step="0.5" min="0" placeholder="Ex: 5"></div><div class="form-group" id="prod-materiais-wrap"><label class="form-label">Materiais Necessários (para fabricar 1 unidade)</label><div id="prod-materiais-lista" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div><div style="display:flex;gap:6px"><input type="text" class="form-control" id="prod-mat-busca" list="dl-materiais" placeholder="Buscar madeira/insumo..." style="flex:1"><input type="number" class="form-control" id="prod-mat-qty" placeholder="Qtd" value="1" min="0.001" step="0.001" style="width:80px"><button class="btn btn-ghost btn-sm" onclick="addMaterialProduto()">+ Adicionar</button></div></div></div></div><div class="modal-footer"><button class="btn btn-ghost" id="prod-btn-ficha" style="margin-right:auto;display:none" onclick="fichaDoProdutoAberto()">🧮 Ficha de preço</button><button class="btn btn-ghost" onclick="closeModal('modal-produtos')">Cancelar</button><button class="btn btn-primary" onclick="saveProduto()">Salvar</button></div></div></div>
 <div class="modal-overlay" id="modal-reprovar-orc"><div class="modal" style="max-width:460px">
   <div class="modal-header"><div class="modal-title" id="rep-titulo">✗ Reprovar orçamento</div><button class="modal-close" onclick="closeModal('modal-reprovar-orc')">✕</button></div>
   <div class="modal-body">
@@ -3886,6 +3891,7 @@ function loadDB(){try{DB=JSON.parse(localStorage.getItem(DKEY));}catch(e){DB=nul
  if(!Array.isArray(DB.config.comissionados))DB.config.comissionados=[];
  if(!DB.config.fichasProdutos||typeof DB.config.fichasProdutos!=='object')DB.config.fichasProdutos={};
  if(!DB.config.linksProdutos||typeof DB.config.linksProdutos!=='object')DB.config.linksProdutos={};
+ if(!DB.config.descricoesProdutos||typeof DB.config.descricoesProdutos!=='object'||Array.isArray(DB.config.descricoesProdutos))DB.config.descricoesProdutos={};
  if(!DB.config.fretesProdutos||typeof DB.config.fretesProdutos!=='object')DB.config.fretesProdutos={};
  if(!DB.config.mdoTipos||!DB.config.mdoTipos.length)DB.config.mdoTipos=[{id:'socio',nome:'Sócio',valorHora:DB.config.cf.hsocio||0},{id:'auxiliar',nome:'Auxiliar',valorHora:DB.config.cf.haux||0}];
  if(!DB.config.custosFixosExtras)DB.config.custosFixosExtras=[];
@@ -6196,7 +6202,7 @@ function linhaProduto(p,i){const est=Number(p.est||0),min=Number(p.min||0);
  const chevron=isPortfolio?'<button class="btn btn-ghost btn-sm" style="padding:3px 7px;margin-right:4px" title="'+(expandido?'Recolher materiais necessários':'Ver materiais necessários')+'" onclick="event.stopPropagation();toggleMateriaisProduto(\''+p.id+'\')">'+(expandido?'▾':'▸')+'</button>':'';
  const tempoDias=(DB.config.temposProducao||{})[p.id];
  const tempoCel=isPortfolio?'<td class="mono">'+(tempoDias?fmtN(tempoDias,1)+' dia'+(Number(tempoDias)===1?'':'s'):'—')+'</td>':'';
- const linhaHeader='<tr><td class="mono" style="white-space:nowrap">'+chevron+(i+1)+'</td><td><strong>'+nomeProduto(p)+'</strong>'+matHint+'</td><td>'+esc(p.cat||'—')+'</td>'+tempoCel+'<td class="mono">'+(Number(p.preco)>0?fmt(p.preco):'—')+'</td><td class="mono">'+fmt(p.custo)+'</td><td><span class="mono">'+est+' '+esc(p.un||'un')+'</span><div class="stock-bar"><div class="stock-bar-fill" style="width:'+pct+'%;background:'+st[2]+'"></div></div></td><td><span class="badge '+st[1]+'" title="'+st[3]+'">'+st[0]+'</span></td><td>'+botoesProduto(p)+'</td></tr>';
+ const linhaHeader='<tr><td class="mono" style="white-space:nowrap">'+chevron+(i+1)+'</td><td><strong>'+nomeProduto(p)+'</strong>'+(isPortfolio&&descricaoDoProduto(p.id)?'<div class="prod-desc-lin">'+esc(descricaoDoProduto(p.id))+'</div>':'')+matHint+'</td><td>'+esc(p.cat||'—')+'</td>'+tempoCel+'<td class="mono">'+(Number(p.preco)>0?fmt(p.preco):'—')+'</td><td class="mono">'+fmt(p.custo)+'</td><td><span class="mono">'+est+' '+esc(p.un||'un')+'</span><div class="stock-bar"><div class="stock-bar-fill" style="width:'+pct+'%;background:'+st[2]+'"></div></div></td><td><span class="badge '+st[1]+'" title="'+st[3]+'">'+st[0]+'</span></td><td>'+botoesProduto(p)+'</td></tr>';
  return linhaHeader+(expandido?linhasMateriaisProduto(p):'');}
 function renderInsumos(){const lista=DB.produtos.filter(p=>p.tipo==='Insumo'&&fcPassa('ins',p));
  $('tb-insumos').innerHTML=lista.map(linhaProduto).join('')||emptyRow(8,fcMsgVazia('ins','Nenhum material/insumo cadastrado'));
@@ -6240,6 +6246,7 @@ function tilePortfolio(p){const fs=fotosDoProduto(p.id),capa=fs[0],est=Number(p.
  return '<div class="pedido-card prod-card pt-tile">'
   +'<button type="button" class="pt-foto'+(capa?'':' vazia')+'" aria-label="Fotos de '+esc(p.nome)+'" onclick="abrirFotosProduto(\''+p.id+'\')">'+foto+'</button>'
   +'<div class="pt-nome" onclick="if(canEdit())abrirFichaProduto(\''+p.id+'\')">'+nomeProduto(p)+'</div>'
+  +(descricaoDoProduto(p.id)?'<div class="pt-desc">'+esc(descricaoDoProduto(p.id))+'</div>':'')
   +'<div class="pc-valor pt-preco">'+(Number(p.preco)>0?fmt(p.preco):'Sem preço')+'</div>'
   +'<div class="pt-sub">'+(est>0?'Em estoque: '+est+' '+esc(p.un||'un'):'Sob encomenda')+'</div>'
   +(acoes?'<div class="pc-acoes">'+acoes+'</div>':'')+'</div>';}
@@ -6373,6 +6380,7 @@ function toggleProdMateriaisVisibility(){const ehPortfolio=$('prod-tipo').value=
  const fw=$('prod-frete-wrap');if(fw)fw.style.display=ehPortfolio?'none':'';
  $('prod-materiais-wrap').style.display=ehPortfolio?'block':'none';
  $('prod-tempo-wrap').style.display=ehPortfolio?'block':'none';
+ const dw=$('prod-desc-wrap');if(dw)dw.style.display=ehPortfolio?'':'none';
  /* insumo não é vendido: o preço de venda só duplicava o custo */
  $('prod-preco-wrap').style.display=ehPortfolio?'':'none';
  $('prod-custo-label').textContent=ehPortfolio?'Custo (R$)':'Preço de compra (R$)';
@@ -6400,12 +6408,12 @@ function resolverMaterialEstoque(ref){if(!ref)return null;const tipo=ref.slice(0
  if(tipo==='m'){const m=DB.madeiras.find(x=>x.id===mid);if(!m)return null;return{nome:m.especie+(m.tipo?' '+m.tipo:''),estoque:madM3(m),un:'m³'};}
  if(tipo==='p'){const pr=DB.produtos.find(x=>x.id===mid);if(!pr)return null;return{nome:pr.nome,estoque:Number(pr.est||0),un:pr.un||'un'};}
  return null;}
-function openProduto(tipoPadrao){if(!guardValores())return;PRODUTO_RAPIDO_ORC=false;['prod-id','prod-nome','prod-cat'].forEach(i=>$(i).value='');['prod-preco','prod-custo','prod-est','prod-min'].forEach(i=>$(i).value='0');$('prod-tempo').value='';$('prod-link').value='';$('prod-frete').value='';$('prod-un').value='un';$('prod-tipo').value=tipoPadrao||'Portfólio';$('mp-title').textContent='Novo '+(tipoPadrao==='Insumo'?'Material/Insumo':'Produto');
+function openProduto(tipoPadrao){if(!guardValores())return;PRODUTO_RAPIDO_ORC=false;['prod-id','prod-nome','prod-cat'].forEach(i=>$(i).value='');['prod-preco','prod-custo','prod-est','prod-min'].forEach(i=>$(i).value='0');$('prod-tempo').value='';$('prod-link').value='';$('prod-desc').value='';$('prod-frete').value='';$('prod-un').value='un';$('prod-tipo').value=tipoPadrao||'Portfólio';$('mp-title').textContent='Novo '+(tipoPadrao==='Insumo'?'Material/Insumo':'Produto');
  PROD_MATERIAIS=[];renderProdMateriais();toggleProdMateriaisVisibility();openModal('modal-produtos');}
 function editProduto(id){if(!guard()||!guardValores())return;const p=DB.produtos.find(x=>x.id===id);if(!p)return;
  const freteProd=(p.tipo==='Insumo')?freteDoProduto(p.id,p.custo):0;
  $('prod-id').value=p.id;$('prod-nome').value=p.nome;$('prod-tipo').value=p.tipo||'Portfólio';$('prod-cat').value=p.cat||'';$('prod-un').value=p.un||'un';$('prod-preco').value=p.preco;
- $('prod-custo').value=Math.round(((Number(p.custo)||0)-freteProd)*100)/100;$('prod-frete').value=freteProd||'';$('prod-est').value=p.est;$('prod-min').value=p.min;$('prod-tempo').value=(DB.config.temposProducao||{})[p.id]||'';$('prod-link').value=linkDoProduto(p.id);$('mp-title').textContent='Editar '+(p.tipo==='Insumo'?'Material/Insumo':'Produto');
+ $('prod-custo').value=Math.round(((Number(p.custo)||0)-freteProd)*100)/100;$('prod-frete').value=freteProd||'';$('prod-est').value=p.est;$('prod-min').value=p.min;$('prod-tempo').value=(DB.config.temposProducao||{})[p.id]||'';$('prod-link').value=linkDoProduto(p.id);$('prod-desc').value=descricaoDoProduto(p.id);$('mp-title').textContent='Editar '+(p.tipo==='Insumo'?'Material/Insumo':'Produto');
  PROD_MATERIAIS=(p.materiais||[]).slice();renderProdMateriais();toggleProdMateriaisVisibility();openModal('modal-produtos');}
 async function saveProduto(){if(!guard())return;const nome=$('prod-nome').value.trim();if(!nome){toast('Informe o nome do produto.','error');return;}
  const id=$('prod-id').value;const ehPortfolio=$('prod-tipo').value==='Portfólio';
@@ -6439,6 +6447,9 @@ async function saveProduto(){if(!guard())return;const nome=$('prod-nome').value.
  if(linkMudou){const {error:erroLink}=await supa.from('config').upsert({campo:'linksProdutos',valor:JSON.stringify(mapaLinks)});
   if(erroLink)toast('Produto salvo, mas houve erro ao salvar o link: '+erroLink.message,'error');
   else syncSheets('config','upsert',{campo:'linksProdutos',valor:JSON.stringify(mapaLinks)});}
+ const descNova=o.tipo==='Portfólio'?$('prod-desc').value.trim():descricaoDoProduto(registro.id);
+ if(descNova!==descricaoDoProduto(registro.id)){try{await gravarDescricaoProduto(registro.id,descNova);}
+  catch(e){toast('Produto salvo, mas houve erro ao salvar a descrição: '+semJargaoDeRede(String(e&&e.message||e)),'error');}}
  const {error:erroTempo}=await supa.from('config').upsert({campo:'temposProducao',valor:JSON.stringify(DB.config.temposProducao)});
  if(erroTempo)toast('Produto salvo, mas houve erro ao salvar o tempo de produção: '+erroTempo.message,'error');
  else syncSheets('config','upsert',{campo:'temposProducao',valor:JSON.stringify(DB.config.temposProducao)});
@@ -9707,6 +9718,18 @@ const fichasProdutos=()=>DB.config.fichasProdutos||(DB.config.fichasProdutos={})
    como o tempo de produção — sem coluna nova na tabela de produtos */
 const linksProdutos=()=>DB.config.linksProdutos||(DB.config.linksProdutos={});
 const linkDoProduto=id=>linksProdutos()[id]||'';
+/* descrição da peça do portfólio (medidas, madeira, o que vem junto), em config ("descricoesProdutos") — sem coluna
+   nova em produtos. Excluir a peça não apaga a descrição: o Desfazer da exclusão traz a peça de volta com ela. */
+const descricoesProdutos=()=>DB.config.descricoesProdutos||(DB.config.descricoesProdutos={});
+const descricaoDoProduto=id=>{const v=descricoesProdutos()[id];return typeof v==='string'?v:'';};
+async function gravarDescricaoProduto(id,texto){
+ const r=await comPrazoRede(supa.from('config').select('valor').eq('campo','descricoesProdutos').maybeSingle(),12000);
+ if(r.error)throw new Error(r.error.message||'sem resposta');
+ let m={};if(r.data&&r.data.valor){try{const o=JSON.parse(r.data.valor);if(o&&typeof o==='object'&&!Array.isArray(o))m=o;}catch(e){}}
+ if(texto)m[id]=texto;else delete m[id];
+ const valor=JSON.stringify(m);
+ const {error}=await supa.from('config').upsert({campo:'descricoesProdutos',valor});if(error)throw new Error(error.message);
+ DB.config.descricoesProdutos=m;saveDB();syncSheets('config','upsert',{campo:'descricoesProdutos',valor});}
 /* frete do material, guardado em config ("fretesProdutos"). O custo do produto continua
    sendo um número só — preço de compra + frete —, porque é ele que o orçamento, o
    estoque e os relatórios leem. Aqui fica só a memória da divisão, para o formulário
@@ -12620,7 +12643,9 @@ async function orcParaProducao(id){if(!guard())return;const o=DB.orcamentos.find
 function resetOrcCatalogo(){$('orc-cat-id').value='';fillSel('orc-cat-prod',DB.produtos.filter(p=>(p.tipo||'Portfólio')==='Portfólio'&&Number(p.preco)>0),p=>p.nome,'','— Selecionar produto final —');
  $('orc-cat-qty').value=1;$('orc-cat-desc-pct').value=0;$('orc-cat-obs').value='';$('cat-info-prod').style.display='none';calcCatalogo();}
 function selecionarProdCatalogo(){const p=DB.produtos.find(x=>x.id===$('orc-cat-prod').value);
- if(p){$('cat-info-prod').style.display='block';$('cat-preco-tab').textContent=fmt(p.preco)+(temFicha(p.id)?' · tem ficha de preço':'');$('cat-estoque').textContent=p.est+' '+(p.un||'un');}else $('cat-info-prod').style.display='none';
+ if(p){$('cat-info-prod').style.display='block';$('cat-preco-tab').textContent=fmt(p.preco)+(temFicha(p.id)?' · tem ficha de preço':'');$('cat-estoque').textContent=p.est+' '+(p.un||'un');
+  const dd=$('cat-desc-prod'),dsc=descricaoDoProduto(p.id);if(dd){dd.textContent=dsc?dsc+'\n(entra na observação do item se ela ficar vazia)':'';dd.style.display=dsc?'':'none';}}
+ else $('cat-info-prod').style.display='none';
  calcCatalogo();}
 function calcCatalogo(){const p=DB.produtos.find(x=>x.id===$('orc-cat-prod').value);const qty=num('orc-cat-qty')||1,pct=num('orc-cat-desc-pct');
  const bruto=p?p.preco*qty:0;const desc=bruto*pct/100;
@@ -12629,12 +12654,14 @@ async function salvarItemCatalogo(){if(!guard())return;const c=calcCatalogo();if
  if(!ITEM_PARA_PEDIDO&&!await garantirOrcamentoDoCabecalho())return;
  /* produto com ficha: em vez de entrar só com o preço de tabela, abre a composição preenchida */
  const fichaProd=fichaDoProduto(c.p.id);
- if(fichaProd&&!ORC_ITEM_EDITANDO)return abrirFichaDoPortfolioNoItem(c.p,c.qty,fichaProd,$('orc-cat-obs').value.trim(),c.pct);
+ /* item novo sem observação: vai a descrição da peça (editando, o que está escrito manda, mesmo vazio) */
+ const obsCat=$('orc-cat-obs').value.trim()||(ORC_ITEM_EDITANDO?'':descricaoDoProduto(c.p.id));
+ if(fichaProd&&!ORC_ITEM_EDITANDO)return abrirFichaDoPortfolioNoItem(c.p,c.qty,fichaProd,obsCat,c.pct);
  if(ITEM_PARA_PEDIDO){voltarAoPedido({tipo:'catalogo',prodId:c.p.id,desc:c.p.nome,qty:c.qty,preco:Math.round((c.total/c.qty)*100)/100});
   toast('Item adicionado ao pedido.','success');return;}
  const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);if(!o){toast('Orçamento não encontrado.','error');return;}
  const custo=Number(c.p.custo||0)*c.qty;
- const item={id:ORC_ITEM_EDITANDO||uid(),tipo:'catalogo',desc:c.p.nome+(c.qty>1?' ×'+c.qty:''),prodId:c.p.id,qty:c.qty,descPct:c.pct,obs:$('orc-cat-obs').value.trim(),custo,preco:c.total,lucro:c.total-custo};
+ const item={id:ORC_ITEM_EDITANDO||uid(),tipo:'catalogo',desc:c.p.nome+(c.qty>1?' ×'+c.qty:''),prodId:c.p.id,qty:c.qty,descPct:c.pct,obs:obsCat,custo,preco:c.total,lucro:c.total-custo};
  if(!o.itens)o.itens=[];
  const idx=o.itens.findIndex(x=>x.id===item.id);
  if(idx>=0?o.itens[idx].naoAprovado:orcAprovado(o))item.naoAprovado=true;
@@ -19871,6 +19898,8 @@ async function carregarConfigSupabase(){
  (data||[]).forEach(({campo,valor})=>{
   if(campo==='fretesProdutos'){try{const m=JSON.parse(valor);if(m&&typeof m==='object'&&!Array.isArray(m))DB.config.fretesProdutos=m;}catch(e){}
    if(CUR==='insumos')renderInsumos();}
+  else if(campo==='descricoesProdutos'){try{const m=JSON.parse(valor);if(m&&typeof m==='object'&&!Array.isArray(m))DB.config.descricoesProdutos=m;}catch(e){}
+   if(CUR==='portfolio')renderPortfolio();}
   else if(campo==='linksProdutos'){try{const m=JSON.parse(valor);if(m&&typeof m==='object'&&!Array.isArray(m))DB.config.linksProdutos=m;}catch(e){}
    if(CUR==='insumos')renderInsumos();else if(CUR==='portfolio')renderPortfolio();}
   else if(campo==='fichasProdutos'){try{const m=JSON.parse(valor);if(m&&typeof m==='object'&&!Array.isArray(m))DB.config.fichasProdutos=m;}catch(e){}
@@ -21144,7 +21173,8 @@ abaixo é o resumo em português.
     (hsocio e haux são de antes dos tipos de mão de obra). Os compostos
     são JSON em texto: custosFixosExtras, mdoTipos, folhaPagamento,
     empresaInfo, servicos, comissionados, temposProducao, linksProdutos,
-    fretesProdutos, fichasProdutos e saldoBancoOfx; ultimaImportacaoOfx
+    fretesProdutos, fichasProdutos, descricoesProdutos (descrição de cada
+    peça do portfólio) e saldoBancoOfx; ultimaImportacaoOfx
     é a data e hora em texto.
 
 Storage (arquivos): existe um bucket "orcamentos-anexos" no Supabase
@@ -22788,6 +22818,7 @@ function linhasConfigDoBackup(cfg){
  põe('temposProducao',JSON.stringify(cfg.temposProducao||{}));
  põe('fichasProdutos',JSON.stringify(cfg.fichasProdutos||{}));
  põe('linksProdutos',JSON.stringify(cfg.linksProdutos||{}));
+ if(cfg.descricoesProdutos)põe('descricoesProdutos',JSON.stringify(cfg.descricoesProdutos));
  põe('fretesProdutos',JSON.stringify(cfg.fretesProdutos||{}));
  if(cfg.turnosCfg)põe('turnosCfg',JSON.stringify(cfg.turnosCfg));
  if(cfg.lembreteEstoque)põe('lembreteEstoque',JSON.stringify(cfg.lembreteEstoque));
@@ -22986,13 +23017,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-08.2';
+const APP_VERSAO='2026-12-08.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=426;
+const APP_ATUALIZACAO=427;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

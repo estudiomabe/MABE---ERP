@@ -564,7 +564,8 @@ abaixo é o resumo em português.
     (hsocio e haux são de antes dos tipos de mão de obra). Os compostos
     são JSON em texto: custosFixosExtras, mdoTipos, folhaPagamento,
     empresaInfo, servicos, comissionados, temposProducao, linksProdutos,
-    fretesProdutos, fichasProdutos e saldoBancoOfx; ultimaImportacaoOfx
+    fretesProdutos, fichasProdutos, descricoesProdutos (descrição de cada
+    peça do portfólio) e saldoBancoOfx; ultimaImportacaoOfx
     é a data e hora em texto.
 
 Storage (arquivos): existe um bucket "orcamentos-anexos" no Supabase
