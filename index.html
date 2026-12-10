@@ -8333,6 +8333,16 @@ async function gerarReciboVenda(id){if(!guardValores())return;const v=DB.vendas.
    o rótulo do número e o bloco de pagamento. */
 /* Capa: a marca no centro, o nome do documento em itálico, o número e para quem — a mesma
    linguagem da capa da proposta, sobre o creme do estúdio. */
+/* Recibo (pedido de 10/12/2026): a data de entrega é o dia em que a peça foi entregue ("Entregue em"), quando já
+   foi; senão, a combinada. A folha do pedido mostra o que foi combinado, então continua com a combinada. */
+function dataEntregaDoc(v,ehPedido){return (!ehPedido&&entregaDoPedido(v))||lerMarcaObs(v.obs,'Entrega combinada');}
+/* As observações do pedido guardam anotações que o ERP grava sozinho ("Gerado automaticamente do ORC-0053 ·
+   Entrega combinada: … · Entregue em: …"). No recibo, que vai para o cliente, fica só o que alguém escreveu. */
+function obsParaCliente(obs){let t=String(obs||'');
+ ['Entrega combinada','Entregue em','Orçamento em'].forEach(r=>{t=marcaObs(t,r);});
+ t=t.replace(/\(?\s*Gerado automaticamente do (ORC-\d+|Pedido V-\d+)\s*\)?/ig,'')
+  .replace(/\d+ item\(ns\) do orçamento não aprovado\(s\)/g,'');
+ return t.split('·').map(s=>s.trim()).filter(Boolean).join(' · ');}
 function capaPedido(doc,v,cores,ehPedido,F){
  const {DARK,ACCENT,MUTED}=cores;F=F||{serif:'times',sans:'helvetica'};const CX=105;
  /* o jsPDF não conta o espaçamento entre letras ao centralizar: a conta é feita aqui */
@@ -8348,7 +8358,7 @@ function capaPedido(doc,v,cores,ehPedido,F){
  y+=17;centralizar('CLIENTE',y,0.9);
  y+=11;doc.setFont(F.serif,'normal');doc.setFontSize(22);doc.setTextColor(...DARK);
  doc.splitTextToSize(cliName(v.cliId),150).forEach(l=>{centralizar(l,y,0);y+=9;});
- const entrega=lerMarcaObs(v.obs,'Entrega combinada');
+ const entrega=dataEntregaDoc(v,ehPedido);
  const datas=[v.data?'Pedido '+fmtD(v.data):'',entrega?'Entrega '+fmtD(entrega):''].filter(Boolean).join('     ·     ');
  if(datas){y+=3;doc.setFont(F.sans,'normal');doc.setFontSize(9);doc.setTextColor(...MUTED);centralizar(datas,y,0.25);}}
 function montarPdfRecibo(v,refs,modo,semValores){
@@ -8398,7 +8408,7 @@ function montarPdfRecibo(v,refs,modo,semValores){
 
  // Cliente / Data / Entrega — nome longo quebra dentro da própria coluna
  y+=10;
- const entregaCombinada=lerMarcaObs(v.obs,'Entrega combinada');
+ const entregaCombinada=dataEntregaDoc(v,ehPedido);
  const meta=[{rot:'CLIENTE',val:cliName(v.cliId),x:M,w:100,tam:15},{rot:'DATA',val:fmtD(v.data),x:126,w:30,tam:12},
   {rot:'ENTREGA',val:entregaCombinada?fmtD(entregaCombinada):'—',x:160,w:32,tam:12}];
  let metaFim=y;
@@ -8437,7 +8447,7 @@ function montarPdfRecibo(v,refs,modo,semValores){
   y=b+5.4;filete(y,M,R,FILETE,0.18);});
 
  // Total à direita (com filete duplo) e observações à esquerda
- const obs=textoPdf(v.obs);
+ const obs=textoPdf(ehPedido?v.obs:obsParaCliente(v.obs));
  sans('normal',8.6);const obsL=obs?doc.splitTextToSize(obs,96):[];
  /* embaixo: no pedido, a forma de pagamento e a situação; no recibo, a forma e o valor pago.
     Na folha sem valores fica só a situação do pedido. */
@@ -23294,13 +23304,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-10.2';
+const APP_VERSAO='2026-12-10.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=435;
+const APP_ATUALIZACAO=436;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
