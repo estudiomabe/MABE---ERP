@@ -131,7 +131,7 @@ body.sem-valores .btn-olho { display:none; }
 .sino-ponto { flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:transparent; }
 .sino-i.novo .sino-ponto { background:var(--danger); }
 .sino-i-txt { flex:1;min-width:0; }
-.sino-i-tit { display:block;font-size:var(--t-apoio,13px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.sino-i-tit { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--t-apoio,13px);font-weight:600;overflow:hidden;overflow-wrap:break-word; }
 .sino-i-sub { display:block;font-size:var(--t-rotulo,12px);color:var(--text-muted); }
 .sino-mais { display:block;width:100%;background:none;border:0;padding:6px 16px 8px 34px;font-family:var(--font);font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text);text-decoration:underline;cursor:pointer;text-align:left; }
 .sino-vazio { padding:28px 16px;text-align:center;color:var(--text-muted);font-size:var(--t-apoio,13px);line-height:1.5; }
@@ -4876,6 +4876,56 @@ const SINO_KEY='erp_mabe_sino_vistos',SINO_POR_GRUPO=4;
 let SINO_G=[],SINO_PAINEL=null;
 const qtdSino=x=>{x=Number(x)||0;return fmtN(x,x%1?2:0);};
 function sinoVistos(){try{const a=JSON.parse(localStorage.getItem(SINO_KEY)||'[]');return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}}
+/* Novidades da equipe no Financeiro (só para administradores, pedido de 10/12/2026): lançamento novo e comprovante
+   anexado por OUTRA pessoa aparecem no sino ("Bernardo anexou comprovante: V-0025"). Vem do Histórico do servidor,
+   relido a cada minuto com o ERP aberto e ao voltar para ele; só lê, não grava nada. Mostra os últimos 7 dias.
+   O "já visto" aqui é o número do último registro que este aparelho mostrou (erp_mabe_sino_eq): assim um aviso
+   antigo não volta como novo só porque a leitura do servidor chegou depois de o sino ser aberto. */
+const SINO_EQ_KEY='erp_mabe_sino_eq';let SINO_EQ=[],SINO_EQ_DONO='',SINO_EQ_LENDO=false,SINO_EQ_LIDO=false;
+const ehAdminSino=()=>!!USER&&USER.perfil==='Administrador';
+function eqVistoSino(){return Number(localStorage.getItem(SINO_EQ_KEY)||0)||0;}
+const novoSino=(i,vistos,eq)=>i.n?i.n>(eq==null?eqVistoSino():eq):!vistos.has(i.ch);
+/* o que era novo quando o painel abriu: se o sino se redesenhar com ele aberto (leitura de 1 em 1 min), o ponto vermelho fica */
+let SINO_ABERTO_VISTOS=null,SINO_ABERTO_EQ=null;
+function quandoSino(iso,dt){const d=iso?new Date(iso):null;if(!d||isNaN(d))return String(dt||'').slice(0,17);
+ const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),dia=d.toLocaleDateString('sv-SE');
+ return dia===today()?'hoje '+h:dia===addDays(today(),-1)?'ontem '+h:fmtD(dia).slice(0,5)+' '+h;}
+async function abrirFinSino(desc){navigate('financeiro');const achar=()=>DB.financeiro.filter(x=>x.desc===desc).slice(-1)[0];
+ let x=achar();if(!x&&typeof carregarFinanceiroSupabase==='function'){await carregarFinanceiroSupabase();x=achar();}
+ if(!x){toast('Não achei esse lançamento: ele pode ter sido apagado ou mesclado com a linha do banco.','info',6000);return;}
+ if(canEdit())editFin(x.id);}
+async function abrirPedidoSino(num){navigate('vendas');const achar=()=>DB.vendas.find(v=>Number(v.num)===num);
+ let v=achar();if(!v&&typeof carregarVendasSupabase==='function'){await carregarVendasSupabase();v=achar();}
+ if(!v){toast('Não achei o pedido V-'+pad(num)+'.','info');return;}
+ if(canEdit()&&verValores())editVenda(v.id);}
+/* transforma as linhas do Histórico nos avisos do sino (separado da leitura para dar para testar sem o servidor) */
+function montarEquipeSino(rows){const eu=String(USER&&USER.nome||'').trim().toLowerCase();
+ const rs=(rows||[]).filter(r=>r&&r.user_nome&&String(r.user_nome).trim().toLowerCase()!==eu
+  &&((r.acao==='criar'&&r.modulo==='Financeiro')||/^Comprovante anexado/.test(r.detalhe||''))).sort((a,b)=>b.id-a.id);
+ const tempo=r=>new Date(r.created_at||0).getTime()||0,usados=new Set(),itens=[],compDe={};
+ /* lançamento novo salvo já com o comprovante: o Histórico tem as duas linhas; o sino junta numa só */
+ rs.filter(r=>r.acao==='criar').forEach(r=>{const det=String(r.detalhe||'');
+  const c=rs.find(c=>!usados.has(c.id)&&c.user_nome===r.user_nome&&String(c.detalhe||'').startsWith('Comprovante anexado em "'+det+'"')&&Math.abs(tempo(c)-tempo(r))<10*60000);
+  if(c){usados.add(c.id);compDe[r.id]=c;}});
+ rs.forEach(r=>{if(usados.has(r.id))return;const det=String(r.detalhe||''),quem=String(r.user_nome).trim().split(/\s+/)[0],quando=quandoSino(r.created_at,r.dt);
+  if(r.acao==='criar'){
+   const comp=compDe[r.id];
+   const x=DB.financeiro.filter(y=>y.desc===det).slice(-1)[0];
+   itens.push({id:r.id,n:Math.max(r.id,comp?comp.id:0),ch:'eq:'+r.id,tit:quem+(comp?' lançou com comprovante: ':' lançou: ')+det,
+    sub:(x&&verValores()?(x.tipo==='Saída'?'saída de ':'entrada de ')+fmt(x.val)+' · ':'')+quando,abrir:()=>abrirFinSino(det)});return;}
+  let m=det.match(/^Comprovante anexado em "(.*)":/);
+  if(m){const d=m[1];itens.push({id:r.id,n:r.id,ch:'eq:'+r.id,tit:quem+' anexou comprovante: '+d,sub:quando,abrir:()=>abrirFinSino(d)});return;}
+  m=det.match(/V-(\d+)/);const num=m?Number(m[1]):0,v=num?DB.vendas.find(y=>Number(y.num)===num):null;
+  const pg=det.match(/pagamento (\d+)/);
+  itens.push({id:r.id,n:r.id,ch:'eq:'+r.id,tit:quem+' anexou comprovante: '+(num?'V-'+pad(num)+(v?' · '+cliName(v.cliId):''):'pedido'),
+   sub:(pg?'pagamento '+pg[1]+' · ':'')+quando,abrir:num?()=>abrirPedidoSino(num):null});});
+ SINO_EQ=itens.sort((a,b)=>b.n-a.n);SINO_EQ_DONO=USER?USER.nome:'';}
+async function lerNovidadesEquipe(){if(!ehAdminSino()||SINO_EQ_LENDO||document.hidden||!navigator.onLine)return;SINO_EQ_LENDO=true;SINO_EQ_LIDO=true;
+ try{const desde=new Date(Date.now()-7*864e5).toISOString();
+  const {data,error}=await supa.from('historico').select('id,dt,user_nome,acao,modulo,detalhe,created_at').in('modulo',['Financeiro','Pedidos']).gte('created_at',desde).order('id',{ascending:false}).limit(100);
+  if(error||!data)return;
+  montarEquipeSino(data);desenharSino();
+ }catch(e){}finally{SINO_EQ_LENDO=false;}}
 function avisosDoSino(){if(!USER)return [];const t=today(),G=[];
  const grupo=(sec,titulo,itens,abrir)=>{if(itens.length&&podeVer(sec))G.push({sec,titulo,itens,abrir});};
  grupo('vendas','Pedidos com prazo vencido',DB.vendas.filter(v=>atrasoDoPedido(v)>0).sort((a,b)=>atrasoDoPedido(b)-atrasoDoPedido(a))
@@ -4894,18 +4944,21 @@ function avisosDoSino(){if(!USER)return [];const t=today(),G=[];
  grupo('madeiras','Madeira abaixo do mínimo',(DB.madeiras||[]).filter(m=>madM3(m)<Number(m.min||0)).map(m=>({id:m.id,ch:'mad:'+m.id,tit:m.especie||m.tipo||'Madeira',sub:fmtN(madM3(m),3)+' m³ · mínimo '+fmtN(Number(m.min)||0,3)+' m³'})),null);
  grupo('ferramentas','Manutenção de máquina atrasada',DB.ferramentas.filter(x=>ferProx(x)&&ferProx(x)<t).sort((a,b)=>ferProx(a).localeCompare(ferProx(b)))
    .map(x=>({id:x.id,ch:'maq:'+x.id+':'+ferProx(x),tit:x.nome||'—',sub:'era para '+fmtD(ferProx(x))})),null);
+ if(ehAdminSino()&&SINO_EQ.length&&SINO_EQ_DONO===USER.nome)G.unshift({sec:'historico',titulo:'Novidades da equipe no Financeiro',itens:SINO_EQ,abrir:null});
  return G;}
 function desenharSino(){const btn=$('btn-sino');if(!btn)return;
- const G=avisosDoSino(),vistos=sinoVistos(),novos=G.reduce((s,g)=>s+g.itens.filter(i=>!vistos.has(i.ch)).length,0);
+ if(ehAdminSino()&&!SINO_EQ_LIDO)lerNovidadesEquipe();
+ const G=avisosDoSino(),vistos=sinoVistos(),novos=G.reduce((s,g)=>s+g.itens.filter(i=>novoSino(i,vistos)).length,0);
  const n=$('sino-n');n.hidden=!novos;n.textContent=novos>99?'99+':String(novos);
  btn.setAttribute('aria-label',novos?'Notificações: '+novos+(novos===1?' nova':' novas'):'Notificações');
- if(SINO_PAINEL)pintarSino(G,null);}
+ if(SINO_PAINEL)pintarSino(G,SINO_ABERTO_VISTOS);}
 function alternarSino(ev){if(ev)ev.stopPropagation();if(SINO_PAINEL){fecharSino();return;}
  SINO_PAINEL=document.createElement('div');SINO_PAINEL.className='sino-painel';SINO_PAINEL.setAttribute('role','dialog');SINO_PAINEL.setAttribute('aria-label','Notificações');
  document.body.appendChild(SINO_PAINEL);$('btn-sino').setAttribute('aria-expanded','true');
- const G=avisosDoSino(),vistos=sinoVistos();pintarSino(G,vistos);
+ const G=avisosDoSino(),vistos=sinoVistos();SINO_ABERTO_VISTOS=vistos;SINO_ABERTO_EQ=eqVistoSino();pintarSino(G,vistos);
  /* abriu: tudo o que está na lista passa a visto (guarda só os de agora; o resolvido sai da memória) */
- try{localStorage.setItem(SINO_KEY,JSON.stringify(G.flatMap(g=>g.itens.map(i=>i.ch))));}catch(e){}
+ try{localStorage.setItem(SINO_KEY,JSON.stringify(G.flatMap(g=>g.itens.map(i=>i.ch))));
+  const maxEq=Math.max(eqVistoSino(),...SINO_EQ.map(i=>i.n||0));localStorage.setItem(SINO_EQ_KEY,String(maxEq));}catch(e){}
  const n=$('sino-n');n.hidden=true;$('btn-sino').setAttribute('aria-label','Notificações');
  posicionarSino();}
 function posicionarSino(){if(!SINO_PAINEL)return;const r=$('btn-sino').getBoundingClientRect(),cel=window.matchMedia('(max-width:860px)').matches;
@@ -4915,15 +4968,18 @@ function posicionarSino(){if(!SINO_PAINEL)return;const r=$('btn-sino').getBoundi
 function pintarSino(G,vistos){SINO_G=G;const total=G.reduce((s,g)=>s+g.itens.length,0);
  SINO_PAINEL.innerHTML='<div class="sino-cab"><strong>Notificações</strong><span>'+(total?total+(total===1?' aviso':' avisos'):'')+'</span></div>'
   +(G.length?G.map((g,gi)=>'<div class="sino-g"><button type="button" class="sino-g-tit" onclick="sinoIr('+gi+',-1)" title="Abrir '+esc(TITLES[g.sec]||g.sec)+'"><span>'+esc(g.titulo)+'</span><b>'+g.itens.length+'</b></button>'
-    +g.itens.slice(0,SINO_POR_GRUPO).map((i,ii)=>'<button type="button" class="sino-i'+(vistos&&!vistos.has(i.ch)?' novo':'')+'" onclick="sinoIr('+gi+','+ii+')"><span class="sino-ponto"></span><span class="sino-i-txt"><span class="sino-i-tit">'+esc(i.tit)+'</span><span class="sino-i-sub">'+esc(i.sub)+'</span></span></button>').join('')
+    +g.itens.slice(0,SINO_POR_GRUPO).map((i,ii)=>'<button type="button" class="sino-i'+(vistos&&novoSino(i,vistos,SINO_ABERTO_EQ)?' novo':'')+'" onclick="sinoIr('+gi+','+ii+')"><span class="sino-ponto"></span><span class="sino-i-txt"><span class="sino-i-tit">'+esc(i.tit)+'</span><span class="sino-i-sub">'+esc(i.sub)+'</span></span></button>').join('')
     +(g.itens.length>SINO_POR_GRUPO?'<button type="button" class="sino-mais" onclick="sinoIr('+gi+',-1)">Ver todos ('+g.itens.length+')</button>':'')+'</div>').join('')
    :'<div class="sino-vazio">Tudo em dia.<br>Nenhum aviso agora.</div>');}
 function sinoIr(gi,ii){const g=SINO_G[gi];if(!g)return;const it=ii>=0?g.itens[ii]:null;fecharSino();
+ if(it&&it.abrir){it.abrir();return;}
  navigate(g.sec);if(it&&g.abrir)g.abrir(it.id);}
 function fecharSino(){if(SINO_PAINEL){SINO_PAINEL.remove();SINO_PAINEL=null;}const b=$('btn-sino');if(b)b.setAttribute('aria-expanded','false');}
 document.addEventListener('click',e=>{if(SINO_PAINEL&&!SINO_PAINEL.contains(e.target)&&!e.target.closest('#btn-sino'))fecharSino();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SINO_PAINEL){fecharSino();const b=$('btn-sino');if(b)b.focus();}});
 window.addEventListener('resize',()=>posicionarSino());
+setInterval(()=>lerNovidadesEquipe(),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lerNovidadesEquipe();});
 function setBadge(id,n){const b=$(id);if(!b)return;b.style.display=n>0?'inline-flex':'none';b.textContent=n;}
 function actionBtns(fnE,fnD){if(!canEdit())return '';return '<div class="row-actions"><button class="btn btn-ghost btn-sm" onclick="'+fnE+'">✏️</button><button class="btn btn-danger btn-sm" onclick="'+fnD+'">🗑️</button></div>';}
 
@@ -23238,13 +23294,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-10.1';
+const APP_VERSAO='2026-12-10.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=434;
+const APP_ATUALIZACAO=435;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
