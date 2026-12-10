@@ -112,6 +112,32 @@ body.com-aviso-versao #toast-container { bottom:calc(var(--aviso-versao-h,0px) +
 .btn-olho[aria-pressed="true"] .olho-aberto { display:none; } .btn-olho[aria-pressed="true"] .olho-fechado { display:block; }
 @media (hover:hover) { .btn-olho:hover { color:var(--text);border-color:var(--text-muted); } .btn-olho[aria-pressed="true"]:hover { color:#fff; } }
 body.sem-valores .btn-olho { display:none; }
+/* sino de notificações */
+.btn-sino { position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text-muted);cursor:pointer;padding:0; }
+.btn-sino svg { width:18px;height:18px; }
+.btn-sino[aria-expanded="true"] { color:var(--text);border-color:var(--text-muted); }
+@media (hover:hover) { .btn-sino:hover { color:var(--text);border-color:var(--text-muted); } }
+.sino-n { position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;font-family:var(--font);box-shadow:0 0 0 2px var(--bg,#f5f0e8); }
+.sino-painel { position:fixed;z-index:950;width:380px;max-width:calc(100vw - 16px);max-height:min(560px,calc(100vh - 90px));overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(26,23,20,.18); }
+.sino-cab { display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface); }
+.sino-cab strong { font-size:var(--t-corpo,14px); }
+.sino-cab span { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.sino-g { padding:6px 0;border-bottom:1px solid var(--border); }
+.sino-g:last-child { border-bottom:0; }
+.sino-g-tit { display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:6px 16px;font-family:var(--font);font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;text-align:left; }
+.sino-g-tit b { min-width:20px;padding:1px 6px;border-radius:10px;background:var(--surface2);color:var(--text);font-size:var(--t-mini,11px);text-align:center; }
+.sino-i { display:flex;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:8px 16px;font-family:var(--font);color:var(--text);cursor:pointer;text-align:left; }
+.sino-i:hover, .sino-g-tit:hover, .sino-mais:hover { background:var(--surface2); }
+.sino-ponto { flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:transparent; }
+.sino-i.novo .sino-ponto { background:var(--danger); }
+.sino-i-txt { flex:1;min-width:0; }
+.sino-i-tit { display:block;font-size:var(--t-apoio,13px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.sino-i-sub { display:block;font-size:var(--t-rotulo,12px);color:var(--text-muted); }
+.sino-mais { display:block;width:100%;background:none;border:0;padding:6px 16px 8px 34px;font-family:var(--font);font-size:var(--t-rotulo,12px);font-weight:600;color:var(--text);text-decoration:underline;cursor:pointer;text-align:left; }
+.sino-vazio { padding:28px 16px;text-align:center;color:var(--text-muted);font-size:var(--t-apoio,13px);line-height:1.5; }
+@media (max-width:860px) { .btn-sino { order:2;width:44px;height:40px; } .sino-i, .sino-g-tit, .sino-mais { min-height:44px; } body.tela-interna #btn-sino { display:none !important; }
+  /* com o sino são 5 botões no topo: menos folga entre eles e nas bordas, para o título ("Orçamentos") caber inteiro */
+  body #topbar { gap:4px;padding-left:10px;padding-right:10px; } }
 /* valores escondidos: o elemento que tem "R$" no próprio texto fica borrado (marcado por marcarValoresOcultos), e
    os gráficos também */
 body.ocultar-valores .v-oc, body.ocultar-valores canvas { filter:blur(7px);user-select:none; }
@@ -2323,6 +2349,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
     <button id="fila-aviso" class="fila-aviso" onclick="abrirFilaEnvio()" style="display:none" title="Alterações guardadas neste aparelho"></button><div class="topbar-title" id="page-title"><span class="titulo-longo">Dashboard</span><span class="titulo-curto">Dashboard</span></div>
     <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar em todo o ERP..." id="global-search" autocomplete="off" oninput="handleSearch(this.value)" onkeydown="buscaTecla(event)" onfocus="if(this.value)handleSearch(this.value)"><button type="button" id="busca-fechar" class="btn btn-ghost" onclick="fecharBuscaTopo()" aria-label="Fechar a busca" title="Fechar a busca">✕</button><div id="busca-resultados" hidden></div></div>
     <button type="button" class="btn btn-ghost" id="btn-lupa" onclick="abrirBuscaTopo()" aria-label="Buscar em todo o ERP" title="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button type="button" class="btn-sino" id="btn-sino" onclick="alternarSino(event)" aria-haspopup="dialog" aria-expanded="false" aria-label="Notificações" title="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><b class="sino-n" id="sino-n" hidden></b></button>
     <button type="button" class="btn-olho" id="btn-olho" onclick="alternarOcultarValores()" aria-pressed="false" title="Ocultar valores" aria-label="Ocultar valores"><svg class="olho-aberto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="olho-fechado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
     <button class="btn btn-primary" id="btn-new" onclick="openNew()" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span id="btn-new-label">Novo</span></button>
   </div>
@@ -4837,7 +4864,66 @@ function updateBadges(){
  const madB=DB.madeiras.filter(m=>madM3(m)<Number(m.min||0)).length;
  const manut=DB.ferramentas.filter(f=>ferProx(f)&&ferProx(f)<t).length;
  setBadge('badge-pcp',atras);setBadge('badge-insumos',critInsumos);setBadge('badge-portfolio',critPortfolio);setBadge('badge-madeira',madB);setBadge('badge-manut',manut);
- const pontoPcp=$('badge-pcp-bi');if(pontoPcp)pontoPcp.style.display=atras>0?'block':'none';}
+ const pontoPcp=$('badge-pcp-bi');if(pontoPcp)pontoPcp.style.display=atras>0?'block':'none';
+ desenharSino();}
+/* ================= SINO DE NOTIFICAÇÕES =================
+   Junta num lugar só os avisos que o ERP já calcula (os números vermelhos do menu: produção atrasada, estoque baixo,
+   manutenção) e os do dia a dia: pedidos com prazo vencido e contas vencidas. Só lê; nada vai para o banco. O que
+   já foi visto fica guardado neste aparelho: o número vermelho conta só o que apareceu desde a última vez que o sino
+   foi aberto, e o aviso novo ganha um ponto vermelho na lista. Cada aviso aparece só para quem pode ver a tela dele,
+   e as contas só para quem vê valores. Um aviso resolvido sai sozinho; se voltar a acontecer, volta como novo. */
+const SINO_KEY='erp_mabe_sino_vistos',SINO_POR_GRUPO=4;
+let SINO_G=[],SINO_PAINEL=null;
+const qtdSino=x=>{x=Number(x)||0;return fmtN(x,x%1?2:0);};
+function sinoVistos(){try{const a=JSON.parse(localStorage.getItem(SINO_KEY)||'[]');return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}}
+function avisosDoSino(){if(!USER)return [];const t=today(),G=[];
+ const grupo=(sec,titulo,itens,abrir)=>{if(itens.length&&podeVer(sec))G.push({sec,titulo,itens,abrir});};
+ grupo('vendas','Pedidos com prazo vencido',DB.vendas.filter(v=>atrasoDoPedido(v)>0).sort((a,b)=>atrasoDoPedido(b)-atrasoDoPedido(a))
+   .map(v=>({id:v.id,ch:'ped:'+v.id+':'+prazoDoPedido(v),tit:'V-'+pad(v.num)+' · '+cliName(v.cliId),sub:textoAtraso(atrasoDoPedido(v))})),
+  id=>{if(canEdit()&&verValores())editVenda(id);});
+ grupo('pcp','Produção atrasada',DB.producao.filter(o=>opAtrasada(o,t)).sort((a,b)=>String(a.prazo).localeCompare(String(b.prazo)))
+   .map(o=>({id:o.id,ch:'op:'+o.id+':'+o.prazo,tit:'OP-'+pad(o.num)+' · '+(o.titulo||'—'),sub:'prazo '+fmtD(o.prazo)+' · '+textoAtraso(diasEntreFin(o.prazo,t))})),
+  id=>{if(canEdit())editOP(id);});
+ if(verValores()){const fv=finVisiveis().filter(x=>x.status==='Pendente'&&x.data);
+  const linha=(x,k)=>({id:x.id,ch:k+':'+x.id+':'+x.data+':'+x.val,tit:x.desc||'—',sub:fmt(x.val)+' · '+(x.data<t?'venceu em '+fmtD(x.data):'vence hoje')});
+  grupo('financeiro','A receber vencido',fv.filter(x=>x.tipo==='Entrada'&&x.data<t).sort((a,b)=>a.data.localeCompare(b.data)).map(x=>linha(x,'rec')),id=>{if(canEdit())editFin(id);});
+  grupo('financeiro','Contas a pagar vencidas ou de hoje',fv.filter(x=>x.tipo==='Saída'&&x.data<=t).sort((a,b)=>a.data.localeCompare(b.data)).map(x=>linha(x,'pag')),id=>{if(canEdit())editFin(id);});}
+ const est=(p,k)=>({id:p.id,ch:k+':'+p.id,tit:p.nome||'—',sub:'estoque '+qtdSino(p.est)+' · mínimo '+qtdSino(p.min)});
+ grupo('insumos','Material/Insumo com estoque baixo',DB.produtos.filter(p=>p.tipo==='Insumo'&&estoqueCritico(p)).map(p=>est(p,'ins')),null);
+ grupo('portfolio','Portfólio com estoque baixo',DB.produtos.filter(p=>(p.tipo||'Portfólio')==='Portfólio'&&estoqueCritico(p)).map(p=>est(p,'port')),null);
+ grupo('madeiras','Madeira abaixo do mínimo',(DB.madeiras||[]).filter(m=>madM3(m)<Number(m.min||0)).map(m=>({id:m.id,ch:'mad:'+m.id,tit:m.especie||m.tipo||'Madeira',sub:fmtN(madM3(m),3)+' m³ · mínimo '+fmtN(Number(m.min)||0,3)+' m³'})),null);
+ grupo('ferramentas','Manutenção de máquina atrasada',DB.ferramentas.filter(x=>ferProx(x)&&ferProx(x)<t).sort((a,b)=>ferProx(a).localeCompare(ferProx(b)))
+   .map(x=>({id:x.id,ch:'maq:'+x.id+':'+ferProx(x),tit:x.nome||'—',sub:'era para '+fmtD(ferProx(x))})),null);
+ return G;}
+function desenharSino(){const btn=$('btn-sino');if(!btn)return;
+ const G=avisosDoSino(),vistos=sinoVistos(),novos=G.reduce((s,g)=>s+g.itens.filter(i=>!vistos.has(i.ch)).length,0);
+ const n=$('sino-n');n.hidden=!novos;n.textContent=novos>99?'99+':String(novos);
+ btn.setAttribute('aria-label',novos?'Notificações: '+novos+(novos===1?' nova':' novas'):'Notificações');
+ if(SINO_PAINEL)pintarSino(G,null);}
+function alternarSino(ev){if(ev)ev.stopPropagation();if(SINO_PAINEL){fecharSino();return;}
+ SINO_PAINEL=document.createElement('div');SINO_PAINEL.className='sino-painel';SINO_PAINEL.setAttribute('role','dialog');SINO_PAINEL.setAttribute('aria-label','Notificações');
+ document.body.appendChild(SINO_PAINEL);$('btn-sino').setAttribute('aria-expanded','true');
+ const G=avisosDoSino(),vistos=sinoVistos();pintarSino(G,vistos);
+ /* abriu: tudo o que está na lista passa a visto (guarda só os de agora; o resolvido sai da memória) */
+ try{localStorage.setItem(SINO_KEY,JSON.stringify(G.flatMap(g=>g.itens.map(i=>i.ch))));}catch(e){}
+ const n=$('sino-n');n.hidden=true;$('btn-sino').setAttribute('aria-label','Notificações');
+ posicionarSino();}
+function posicionarSino(){if(!SINO_PAINEL)return;const r=$('btn-sino').getBoundingClientRect(),cel=window.matchMedia('(max-width:860px)').matches;
+ SINO_PAINEL.style.top=Math.round(r.bottom+8)+'px';
+ if(cel){SINO_PAINEL.style.left='8px';SINO_PAINEL.style.right='8px';SINO_PAINEL.style.width='auto';}
+ else{SINO_PAINEL.style.left='auto';SINO_PAINEL.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';SINO_PAINEL.style.width='';}}
+function pintarSino(G,vistos){SINO_G=G;const total=G.reduce((s,g)=>s+g.itens.length,0);
+ SINO_PAINEL.innerHTML='<div class="sino-cab"><strong>Notificações</strong><span>'+(total?total+(total===1?' aviso':' avisos'):'')+'</span></div>'
+  +(G.length?G.map((g,gi)=>'<div class="sino-g"><button type="button" class="sino-g-tit" onclick="sinoIr('+gi+',-1)" title="Abrir '+esc(TITLES[g.sec]||g.sec)+'"><span>'+esc(g.titulo)+'</span><b>'+g.itens.length+'</b></button>'
+    +g.itens.slice(0,SINO_POR_GRUPO).map((i,ii)=>'<button type="button" class="sino-i'+(vistos&&!vistos.has(i.ch)?' novo':'')+'" onclick="sinoIr('+gi+','+ii+')"><span class="sino-ponto"></span><span class="sino-i-txt"><span class="sino-i-tit">'+esc(i.tit)+'</span><span class="sino-i-sub">'+esc(i.sub)+'</span></span></button>').join('')
+    +(g.itens.length>SINO_POR_GRUPO?'<button type="button" class="sino-mais" onclick="sinoIr('+gi+',-1)">Ver todos ('+g.itens.length+')</button>':'')+'</div>').join('')
+   :'<div class="sino-vazio">Tudo em dia.<br>Nenhum aviso agora.</div>');}
+function sinoIr(gi,ii){const g=SINO_G[gi];if(!g)return;const it=ii>=0?g.itens[ii]:null;fecharSino();
+ navigate(g.sec);if(it&&g.abrir)g.abrir(it.id);}
+function fecharSino(){if(SINO_PAINEL){SINO_PAINEL.remove();SINO_PAINEL=null;}const b=$('btn-sino');if(b)b.setAttribute('aria-expanded','false');}
+document.addEventListener('click',e=>{if(SINO_PAINEL&&!SINO_PAINEL.contains(e.target)&&!e.target.closest('#btn-sino'))fecharSino();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SINO_PAINEL){fecharSino();const b=$('btn-sino');if(b)b.focus();}});
+window.addEventListener('resize',()=>posicionarSino());
 function setBadge(id,n){const b=$(id);if(!b)return;b.style.display=n>0?'inline-flex':'none';b.textContent=n;}
 function actionBtns(fnE,fnD){if(!canEdit())return '';return '<div class="row-actions"><button class="btn btn-ghost btn-sm" onclick="'+fnE+'">✏️</button><button class="btn btn-danger btn-sm" onclick="'+fnD+'">🗑️</button></div>';}
 
@@ -23152,13 +23238,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-09.6';
+const APP_VERSAO='2026-12-10.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=433;
+const APP_ATUALIZACAO=434;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
