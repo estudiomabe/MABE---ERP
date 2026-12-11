@@ -8482,8 +8482,9 @@ function montarPdfRecibo(v,refs,modo,semValores){
  // Assinaturas perto do rodapé; nunca por cima do bloco de cima
  let sy=blocoFim+22;
  if(sy>RODAPE_Y-14){novaPagina();sy=RODAPE_Y-26;}else sy=Math.max(sy,RODAPE_Y-26);
- filete(sy,M,M+72,ASSIN,0.2);filete(sy,R-72,R,ASSIN,0.2);
- rot('ESTÚDIO MABE',M,sy+5);rot('CLIENTE',R-72,sy+5);
+ /* recibo (pedido de 11/12/2026): só a assinatura do cliente; a folha do pedido continua com as duas */
+ if(ehPedido){filete(sy,M,M+72,ASSIN,0.2);rot('ESTÚDIO MABE',M,sy+5);}
+ filete(sy,R-72,R,ASSIN,0.2);rot('CLIENTE',R-72,sy+5);
 
  /* imagens escolhidas na hora de imprimir: entram depois do documento, duas por página,
     cada uma inteira no seu espaço — mesma regra usada na proposta */
@@ -23308,13 +23309,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-10.5';
+const APP_VERSAO='2026-12-11.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=438;
+const APP_ATUALIZACAO=439;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
