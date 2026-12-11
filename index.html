@@ -543,6 +543,7 @@ tr:last-child td { border-bottom:none; } tr:hover td { background:rgba(26,23,20,
 .tn-cel select:disabled { cursor:default; }
 .tn-ped { font-family:var(--mono);font-weight:700;font-size:var(--t-texto,15px); }
 .tn-cli { font-size:var(--t-rotulo,12px);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.tn-itens { font-size:var(--t-rotulo,12px);color:var(--text);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word; }
 .tn-livre { font-size:var(--t-rotulo,12px);color:var(--text-muted); }
 .tn-resumo { margin-top:16px;background:var(--surface2);border-radius:10px;padding:12px 14px; }
 .tn-resumo-tit { font-size:var(--t-mini,11px);font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px; }
@@ -7592,6 +7593,10 @@ async function repetirTurnos(btn){
  else toast(plural(feitos,'turno repetido','turnos repetidos')+' de '+diaDaSemanaTurno(plano.ult).toLowerCase()+' '+fmtD(plano.ult).slice(0,5)+'.','success');}
 function mudarDiaTurno(n){TURNO_DIA=addDays(TURNO_DIA||today(),n);renderTurnosPcp();}
 function irDiaTurno(d){if(/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))){TURNO_DIA=d;renderTurnosPcp();}}
+/* as peças do pedido, para o quadro de turnos (pedido de 11/12/2026): "Base para mesa, Tampo de Vidro";
+   quantidade maior que 1 vai na frente ("2× Cadeira") */
+function pecasDoTurno(v){return (v&&v.itens||[]).filter(i=>i&&String(i.desc||'').trim())
+ .map(i=>{const q=Number(i.qty)||1;return (q>1?fmtN(q,q%1?2:0)+'× ':'')+String(i.desc).trim();}).join(', ');}
 function renderTurnosPcp(){const el=$('pcp-turnos');if(!el)return;
  if(!TURNO_DIA)TURNO_DIA=today();
  const dia=TURNO_DIA,cfg=cfgTurnos(),mapa=turnosDoDia(dia),pode=isAdmin()&&COLUNA_TURNOS,hoje=dia===today();
@@ -7615,6 +7620,7 @@ function renderTurnosPcp(){const el=$('pcp-turnos');if(!el)return;
  const cel=(p,tu)=>{const x=mapa[p.id+'|'+tu.id],v=x&&x.v;
   return '<label class="tn-cel'+(v?'':' vazia')+(pode?'':' so-ver')+'">'
    +(v?'<span class="tn-ped">V-'+pad(v.num)+'</span><span class="tn-cli">'+esc(cliName(v.cliId))+'</span>'
+      +(pecasDoTurno(v)?'<span class="tn-itens" title="'+esc(pecasDoTurno(v))+'">'+esc(pecasDoTurno(v))+'</span>':'')
       :'<span class="tn-livre">'+(pode?'+ Escolher pedido':'—')+'</span>')
    +'<select aria-label="'+esc(p.nome+', '+tu.rot.toLowerCase())+'"'+(pode?'':' disabled')
    +' onchange="definirTurno(\''+esc(p.id)+'\',\''+tu.id+'\',this.value,this)">'+opcoesPedidoTurno(v?v.id:'')+'</select></label>';};
@@ -23309,13 +23315,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-11.1';
+const APP_VERSAO='2026-12-11.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=439;
+const APP_ATUALIZACAO=440;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
