@@ -1640,7 +1640,7 @@ unitário já com desconto.
 Status do orçamento (lista ORC_STATUS): Rascunho, Enviado, Feito
 Follow-up 1x, Feito Follow-up 2x (desde 27/11/2026: a cobrança depois de
 enviar, em azul e roxo; contam como enviados), Em ajuste, Aprovado,
-Reprovado e Concluído. Quem pode editar troca o status direto
+Reprovado ("Concluído" saiu em 11/12/2026). Quem pode editar troca o status direto
 na caixa da lista (statusOrcHtml / mudarStatusOrc). Aprovado e Reprovado
 não são só etiqueta: escolhidos na caixa, ela volta ao valor antigo e
 abre o fluxo próprio (desde 28/11/2026 também o Status da ficha do

@@ -331,6 +331,8 @@ tr.it-nao-aprov td strong { font-weight:600; }
    filtro daquela coluna. Nada ocupa espaço na tela até ser usado; o funil
    fica dourado enquanto o filtro estiver ligado. */
 #orcamentos-tabela th, #vendas-tabela th, .fc-tabela th { white-space:nowrap; }
+#orcamentos-tabela thead th { vertical-align:bottom; }
+#orcamentos-tabela .th-busca { display:block;width:150px;height:28px;padding:3px 8px;margin:0 0 6px;font-size:var(--t-rotulo,12px);text-transform:none;letter-spacing:normal;font-weight:400; }
 #tb-orcamentos td:nth-child(7), #tb-vendas tr:not(.venda-item-row) td:nth-child(5) { white-space:nowrap; }
 #orcamentos-tabela th .th-filtro, #vendas-tabela th .th-filtro, .fc-tabela th .th-filtro { background:none;border:none;padding:2px 3px;margin-left:3px;cursor:pointer;color:var(--text-muted);opacity:.35;vertical-align:middle;line-height:0;border-radius:4px; }
 #orcamentos-tabela th:hover .th-filtro, #vendas-tabela th:hover .th-filtro, .fc-tabela th:hover .th-filtro { opacity:.75; }
@@ -1011,6 +1013,7 @@ body.sem-valores .pc-valor, body.sem-valores .pc-valor-ficha, body.sem-valores .
   /* telefone de 360 px: "Limpar filtros" e "N lançamentos · R$ ..." não cabem ao lado
      do botão Filtros e a tela rolava de lado; o resumo desce para a linha de baixo */
   .fc-barra .orc-resumo { flex-wrap:wrap;justify-content:flex-end;row-gap:2px; }
+  #section-orcamentos .orc-resumo { flex-wrap:wrap;justify-content:flex-end;row-gap:2px;min-width:0;max-width:100%; }
   #section-orcamentos .busca-orc { flex:1 1 calc(100% - 116px);min-width:0;max-width:none;order:-1; }
   .ordem-cel { display:flex;position:relative;order:-1;flex:none;width:48px;align-self:stretch;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text-muted); }
   .kpi-hero { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
@@ -2716,7 +2719,7 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
           <div class="orc-resumo"><button type="button" class="orc-limpar" id="orc-limpar" style="display:none" onclick="limparFiltrosOrc()">Limpar filtros</button><span id="orc-resumo" style="display:none"></span><span id="orc-per-label"></span></div>
         </div>
         <div id="orcamentos-cards"></div><div class="table-wrapper" id="orcamentos-tabela"><div class="table-toolbar"><div class="table-toolbar-title">Orçamentos — Mabe</div></div>
-        <table><thead><tr><th class="th-ord" data-ord="num" onclick="ordenarOrc('num')" title="Ordenar por número">#<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="num" onclick="event.stopPropagation();abrirFiltroCol('num',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="status" onclick="ordenarOrc('status')" title="Ordenar por status">Status<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="status" onclick="event.stopPropagation();abrirFiltroCol('status',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="data" onclick="ordenarOrc('data')" title="Ordenar por data">Data<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="data" onclick="event.stopPropagation();abrirFiltroCol('data',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="cliente" onclick="ordenarOrc('cliente')" title="Ordenar por cliente">Cliente<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="cliente" onclick="event.stopPropagation();abrirFiltroCol('cliente',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="entrega" onclick="ordenarOrc('entrega')" title="Ordenar por entrega">Entrega<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="entrega" onclick="event.stopPropagation();abrirFiltroCol('entrega',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th data-ord="fixo">Contato<button type="button" class="th-filtro" data-col="contato" onclick="event.stopPropagation();abrirFiltroCol('contato',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="valor" onclick="ordenarOrc('valor')" title="Ordenar por valor">Valor<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="valor" onclick="event.stopPropagation();abrirFiltroCol('valor',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th>Ações</th></tr></thead><tbody id="tb-orcamentos"></tbody></table></div>
+        <table><thead><tr><th class="th-ord" data-ord="num" onclick="ordenarOrc('num')" title="Ordenar por número">#<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="num" onclick="event.stopPropagation();abrirFiltroCol('num',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="status" onclick="ordenarOrc('status')" title="Ordenar por status"><input class="form-control th-busca" id="orc-st-busca" type="search" placeholder="Buscar status" autocomplete="off" aria-label="Buscar status" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" oninput="setFiltroOrc('stBusca',this.value)">Status<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="status" onclick="event.stopPropagation();abrirFiltroCol('status',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="data" onclick="ordenarOrc('data')" title="Ordenar por data">Data<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="data" onclick="event.stopPropagation();abrirFiltroCol('data',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="cliente" onclick="ordenarOrc('cliente')" title="Ordenar por cliente">Cliente<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="cliente" onclick="event.stopPropagation();abrirFiltroCol('cliente',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="entrega" onclick="ordenarOrc('entrega')" title="Ordenar por entrega">Entrega<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="entrega" onclick="event.stopPropagation();abrirFiltroCol('entrega',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th data-ord="fixo">Contato<button type="button" class="th-filtro" data-col="contato" onclick="event.stopPropagation();abrirFiltroCol('contato',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th class="th-ord" data-ord="valor" onclick="ordenarOrc('valor')" title="Ordenar por valor">Valor<span class="ord-seta">↕</span><button type="button" class="th-filtro" data-col="valor" onclick="event.stopPropagation();abrirFiltroCol('valor',this)" title="Filtrar esta coluna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></th><th>Ações</th></tr></thead><tbody id="tb-orcamentos"></tbody></table></div>
       </div>
       <div id="orc-header-view" style="display:none">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><button class="btn btn-ghost btn-sm" onclick="cancelarHeaderOrc()">← Voltar</button><h2 style="font-size:var(--t-campo,16px);font-weight:700" id="orch-title">Novo Orçamento</h2></div>
@@ -8932,7 +8935,8 @@ function recomputeHeaderTotais(o){const it=(o.itens||[]).filter(i=>!i.naoAprovad
 function statusPillHtml(status){const map={'Rascunho':['var(--text-muted)','var(--surface3)'],'Enviado':['var(--primary)','rgba(26,23,20,0.06)'],'Feito Follow-up 1x':['#285a80','rgba(47,102,144,0.11)'],'Feito Follow-up 2x':['#6a4c9c','rgba(106,76,156,0.12)'],'Em ajuste':['#7c560e','rgba(200,169,110,0.22)'],'Aprovado':['var(--success)','rgba(61,107,79,0.1)'],'Reprovado':['var(--danger)','rgba(181,64,64,0.1)'],'Concluído':['var(--success)','rgba(61,107,79,0.1)']};
  const [color,bg]=map[status]||map['Rascunho'];
  return '<span class="status-pill" style="color:'+color+';background:'+bg+';border-color:'+color+'40"><span class="dot" style="background:'+color+'"></span>'+(status?esc(status):'Sem status')+'</span>';}
-const ORC_STATUS=['Rascunho','Enviado','Feito Follow-up 1x','Feito Follow-up 2x','Em ajuste','Aprovado','Reprovado','Concluído'];
+/* "Concluído" saiu da lista em 11/12/2026: nenhum orçamento usava. Um antigo ainda aparece como opção fora da lista */
+const ORC_STATUS=['Rascunho','Enviado','Feito Follow-up 1x','Feito Follow-up 2x','Em ajuste','Aprovado','Reprovado'];
 /* opcoes de uma lista fixa (status, prioridade, centro de custo). O valor gravado que nao
    esta na lista (antigo, vindo da planilha ou vazio) entra como opcao a mais: abrir e
    salvar a ficha nunca o apaga. "vazio" e o rotulo da opcao em branco, quando a lista tem uma. */
@@ -9025,12 +9029,12 @@ function vazioOrc(){const bruto=($('orc-busca')||{}).value||'';
    computador) ou pela janela "Filtros" (no celular, onde não há colunas). */
 const ORC_FECHADOS=['Aprovado','Reprovado','Concluído'];
 const orcEmAberto=o=>!ORC_FECHADOS.includes(o.status);
-const FILTROS_VAZIOS=()=>({num:'',status:[],dataDe:'',dataAte:'',cliente:'',entDe:'',entAte:'',entVencida:false,entSem:false,contato:[],valMin:'',valMax:''});
+const FILTROS_VAZIOS=()=>({num:'',status:[],stBusca:'',dataDe:'',dataAte:'',cliente:'',entDe:'',entAte:'',entVencida:false,entSem:false,contato:[],valMin:'',valMax:''});
 let ORC_FILTROS=FILTROS_VAZIOS();
 const ORC_FILTRO_NOMES={num:'Número',status:'Status',data:'Data',cliente:'Cliente',entrega:'Entrega',contato:'Contato',valor:'Valor'};
 function filtroColAtivo(col){const F=ORC_FILTROS;
  if(col==='num')return !!F.num.trim();
- if(col==='status')return F.status.length>0;
+ if(col==='status')return F.status.length>0||!!F.stBusca.trim();
  if(col==='data')return !!(F.dataDe||F.dataAte);
  if(col==='cliente')return !!F.cliente.trim();
  if(col==='entrega')return !!(F.entDe||F.entAte||F.entVencida||F.entSem);
@@ -9041,6 +9045,7 @@ const filtrosAtivosOrc=()=>Object.keys(ORC_FILTRO_NOMES).filter(filtroColAtivo);
 function passaFiltrosOrc(o){const F=ORC_FILTROS;
  if(F.num.trim()){const d=F.num.replace(/\D/g,'');if(d&&!(String(o.num).includes(d)||pad(o.num).includes(d)))return false;}
  if(F.status.length&&!F.status.includes(o.status||''))return false;
+ if(F.stBusca.trim()&&!semAcento(o.status||'Sem status').includes(semAcento(F.stBusca.trim())))return false;
  if(F.dataDe&&(o.data||'')<F.dataDe)return false;
  if(F.dataAte&&(!o.data||o.data>F.dataAte))return false;
  if(F.cliente.trim()&&!semAcento(cliName(o.cliId)).includes(semAcento(F.cliente.trim())))return false;
@@ -9063,7 +9068,7 @@ function htmlFiltroCol(col){const F=ORC_FILTROS;
  let h='';
  if(col==='num')h=campo('num','text','ex.: 142',' inputmode="numeric"');
  /* status gravados fora da lista (antigos ou vazios) tambem viram opcao, senao somem ao filtrar */
- if(col==='status')h=[...ORC_STATUS,...new Set(DB.orcamentos.map(o=>o.status||'').filter(s=>!ORC_STATUS.includes(s)))]
+ if(col==='status')h=campo('stBusca','search','buscar status')+[...ORC_STATUS,...new Set(DB.orcamentos.map(o=>o.status||'').filter(s=>!ORC_STATUS.includes(s)))]
   .map(st=>chk('status',st,st?esc(st):'Sem status')).join('');
  if(col==='data')h=par('de',campo('dataDe','date'))+par('até',campo('dataAte','date'));
  if(col==='cliente')h=campo('cliente','text','parte do nome');
@@ -9073,7 +9078,7 @@ function htmlFiltroCol(col){const F=ORC_FILTROS;
  return '<div class="fo-bloco'+(col==='valor'?' fo-bloco-valor':'')+'"><div class="fo-tit">'+ORC_FILTRO_NOMES[col]+'</div>'+h+'</div>';}
 function setFiltroOrc(chave,valor){ORC_FILTROS[chave]=valor;renderOrcamentos();}
 function alternarFiltroOrc(chave,valor,ligado){const a=ORC_FILTROS[chave].filter(x=>x!==valor);if(ligado)a.push(valor);ORC_FILTROS[chave]=a;renderOrcamentos();}
-function limparFiltroCol(col){const V=FILTROS_VAZIOS(),grupos={num:['num'],status:['status'],data:['dataDe','dataAte'],cliente:['cliente'],
+function limparFiltroCol(col){const V=FILTROS_VAZIOS(),grupos={num:['num'],status:['status','stBusca'],data:['dataDe','dataAte'],cliente:['cliente'],
  entrega:['entDe','entAte','entVencida','entSem'],contato:['contato'],valor:['valMin','valMax']};
  (grupos[col]||[]).forEach(k=>ORC_FILTROS[k]=V[k]);renderOrcamentos();}
 function limparFiltrosOrc(){ORC_FILTROS=FILTROS_VAZIOS();const b=$('orc-busca');if(b)b.value='';ORC_ORDEM={col:null,dir:1};fecharFiltroCol();renderOrcamentos();}
@@ -9106,6 +9111,7 @@ function abrirFiltrosCel(){fecharFiltroCol();
 /* funis dourados, contador do botão do celular, resumo e "Limpar filtros" */
 function pintarFiltrosOrc(lista){
  const ativos=filtrosAtivosOrc();
+ const stb=$('orc-st-busca');if(stb&&document.activeElement!==stb&&stb.value!==ORC_FILTROS.stBusca)stb.value=ORC_FILTROS.stBusca;
  document.querySelectorAll('#orcamentos-tabela .th-filtro').forEach(b=>{const on=filtroColAtivo(b.dataset.col);
   b.classList.toggle('ativo',on);b.title=on?'Filtro ligado — clique para mudar':'Filtrar esta coluna';});
  const n=$('orc-fc-n');if(n){n.style.display=ativos.length?'':'none';n.textContent=ativos.length;}
@@ -22547,7 +22553,7 @@ unitário já com desconto.
 Status do orçamento (lista ORC_STATUS): Rascunho, Enviado, Feito
 Follow-up 1x, Feito Follow-up 2x (desde 27/11/2026: a cobrança depois de
 enviar, em azul e roxo; contam como enviados), Em ajuste, Aprovado,
-Reprovado e Concluído. Quem pode editar troca o status direto
+Reprovado ("Concluído" saiu em 11/12/2026). Quem pode editar troca o status direto
 na caixa da lista (statusOrcHtml / mudarStatusOrc). Aprovado e Reprovado
 não são só etiqueta: escolhidos na caixa, ela volta ao valor antigo e
 abre o fluxo próprio (desde 28/11/2026 também o Status da ficha do
@@ -23315,13 +23321,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-11.2';
+const APP_VERSAO='2026-12-11.3';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=440;
+const APP_ATUALIZACAO=441;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
