@@ -1736,7 +1736,7 @@ body.sem-valores .pa-valor, body.sem-valores .pa-pago { display:none !important;
   /* R19: topo de uma linha */
   #topbar { gap:6px; }
   .topbar-title { font-size:var(--t-titulo,18px);letter-spacing:-0.01em; }
-  #btn-new { padding:0 12px; }
+  #btn-new { padding:0 12px;transition:none; }
   /* base 0: sem isso o título pede a largura do texto e empurra o + Novo para uma 2ª linha */
   #page-title { flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
   .search-box { display:none; }
@@ -3475,6 +3475,7 @@ const fmtK=v=>{v=Number(v)||0;return v>=100000?'R$ '+(v/1000).toLocaleString('pt
 /* saldo e resultado: positivo na cor do texto; negativo em vermelho e com "−"
    na frente, para não depender só da cor (o "-" do toLocaleString some no meio) */
 const valorNegativo=v=>Math.round((Number(v)||0)*100)<0;
+const corLucro=v=>valorNegativo(v)?'var(--danger)':'var(--success)';
 const fmtSinal=v=>(valorNegativo(v)?'−':'')+fmtK(Math.abs(Number(v)||0));
 const corSinal=v=>valorNegativo(v)?'var(--danger)':'';
 const fmtN=(v,d)=> (Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d});
@@ -3721,9 +3722,15 @@ arrumarNovos(document.body);
 function abrirBuscaTopo(){const t=$('topbar');if(!t)return;t.classList.add('busca-aberta');marcarPassoVoltar();
  const g=$('global-search');if(g)g.focus();}
 /* título comprido ("Material/Insumo", "Fornecedores"): o "+ Novo" fica só "+", e o título aparece inteiro */
-function ajustarTopo(){const b=$('btn-new'),t=$('page-title');if(!b||!t)return;b.classList.remove('so-mais');
- if(window.innerWidth<=860&&t.scrollWidth>t.clientWidth+1)b.classList.add('so-mais');}
+/* com o sino (5 botões), nos celulares de 360 px nem só o "+" bastava: a letra do título diminui até caber (mínimo 12px) */
+function ajustarTopo(){const b=$('btn-new'),t=$('page-title');if(!b||!t)return;b.classList.remove('so-mais');t.style.fontSize='';
+ const corta=()=>t.scrollWidth>t.clientWidth;
+ if(window.innerWidth>860||!corta())return;
+ b.classList.add('so-mais');
+ for(let px=17;px>=12&&corta();px--)t.style.fontSize=px+'px';}
 window.addEventListener('resize',()=>requestAnimationFrame(ajustarTopo));
+/* a letra do ERP pode chegar depois da primeira medida */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(ajustarTopo));
 function fecharBuscaTopo(){const g=$('global-search');if(g&&g.value){g.value='';handleSearch('');}fecharBusca();
  const t=$('topbar');if(t)t.classList.remove('busca-aberta');}
 (()=>{const g=$('global-search');if(!g)return;
@@ -3749,7 +3756,8 @@ function atualizarTopo(){
  SALVAR_ALVO=alvo||null;document.body.classList.toggle('com-salvar',!!alvo);
  if(alvo){alvo.classList.add('salvar-no-rodape');
   SALVAR_OBS=new MutationObserver(espelharSalvar);SALVAR_OBS.observe(alvo,{attributes:true,childList:true,subtree:true,characterData:true});
-  espelharSalvar();atualizarTotalRodape();}}
+  espelharSalvar();atualizarTotalRodape();}
+ if(!b)ajustarTopo();}
 /* o botão de baixo mostra o mesmo que o original: nome, "Salvando..." e travado enquanto grava */
 function espelharSalvar(){const bs=$('bs-salvar'),a=SALVAR_ALVO;if(!bs||!a)return;
  bs.textContent=a.textContent.replace(/\s+/g,' ').trim()||'Salvar';bs.disabled=a.disabled;bs.classList.toggle('salvando',a.classList.contains('salvando'));}
@@ -9149,7 +9157,7 @@ function renderOrcamentos(){if(!orcEditandoItem())orcShow('lista');syncPerBar('o
    +'<td><strong style="color:var(--text)">'+esc(cliName(o.cliId))+'</strong></td>'
    +'<td class="mono" style="font-weight:600;color:var(--text)">'+fmtD(o.validade)+'</td>'
    +'<td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">'+(waBtn||mailBtn?waBtn+mailBtn:'<span style="color:var(--text-muted);font-size:var(--t-mini,11px)">—</span>')+'</div></td>'
-   +'<td class="mono" style="font-weight:700">'+fmt(o.preco)+'<div style="font-size:var(--t-micro,10px);color:var(--success);font-weight:400">lucro '+fmt(o.lucro)+'</div></td>'
+   +'<td class="mono" style="font-weight:700">'+fmt(o.preco)+'<div style="font-size:var(--t-micro,10px);color:'+corLucro(o.lucro)+';font-weight:400">lucro '+fmt(o.lucro)+'</div></td>'
    +'<td onclick="event.stopPropagation()"><div class="row-actions">'+aprovarBtn+reprovarBtn+prodBtn+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Adicionar item" onclick="abrirDetalheOrc(\''+o.id+'\');abrirAdicionarItem();">+ Item</button>':'')+(itens.length?'<button class="btn btn-ghost btn-sm" title="Gerar Proposta PDF" onclick="abrirPdfOrcamentoLista(\''+o.id+'\')">📄</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" title="Duplicar orçamento" onclick="duplicarOrcamento(\''+o.id+'\')">⧉</button>':'')+(canEdit()?'<button class="btn btn-ghost btn-sm" onclick="editarCabecalhoOrc(\''+o.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="delOrcamento(\''+o.id+'\')">🗑️</button>':'')+'</div></td></tr>';
   let linhasItens='';
   if(!colapsado){
@@ -9197,7 +9205,7 @@ function renderOrcamentosCards(lista){
   return '<div class="pedido-card orc-card '+(faixa[o.status]||'')+'" onclick="'+abrir+'">'
    +'<div class="pc-topo"><span class="pc-num">ORC-'+pad(o.num)+'</span><span class="pc-data">'+fmtD(o.data)+'</span></div>'
    +'<div class="pc-cliente">'+esc(cliName(o.cliId))+'</div>'
-   +'<div class="pc-valor"><span class="pc-total">'+fmt(o.preco)+'</span><span class="oc-lucro">lucro '+fmt(o.lucro)+'</span></div>'
+   +'<div class="pc-valor"><span class="pc-total">'+fmt(o.preco)+'</span><span class="oc-lucro" style="color:'+corLucro(o.lucro)+'">lucro '+fmt(o.lucro)+'</span></div>'
    +'<div class="pc-status">'+statusOrcHtml(o)+'<span class="oc-validade">entrega <strong>'+fmtD(o.validade)+'</strong></span></div>'
    +motivoRepHtml(o)
    +btnItens+listaItens+decidir
@@ -9396,8 +9404,8 @@ function renderOrcDetalhe(){const o=DB.orcamentos.find(x=>x.id===ORC_ATUAL_ID);i
   if(it.precoManual&&it.precoSugerido){const desvioPct=(cheioIt-it.precoSugerido)/it.precoSugerido*100;
    precoCell+='<div style="font-size:var(--t-micro,10px);margin-top:2px" title="Sugerido: '+fmt(it.precoSugerido)+'"><span class="badge '+(desvioPct<0?'badge-danger':desvioPct>0?'badge-info':'badge-muted')+'" style="font-size:var(--t-micro,10px)">✏️ manual '+(desvioPct>=0?'+':'')+fmtN(desvioPct,1)+'%</span></div>';}
   if(Number(it.descPct)>0)precoCell+='<div style="font-size:var(--t-micro,10px);margin-top:2px"'+(it.precoCheio!=null?' title="Sem desconto: '+fmt(it.precoCheio)+'"':'')+'><span class="badge badge-muted" style="font-size:var(--t-micro,10px);white-space:nowrap">desconto '+fmtPctD(it.descPct)+'%</span></div>';
-  return '<tr'+(it.naoAprovado?' class="it-nao-aprov"':'')+'><td>'+(tipoL[it.tipo]||it.tipo||'—')+'</td><td><strong>'+esc(it.desc)+'</strong>'+etiqueta(it)+'</td><td class="mono">'+(it.qty||1)+'</td><td class="mono">'+precoCell+'</td><td class="mono" style="color:var(--success)">'+fmt(it.lucro||0)+'</td><td>'+(canEdit()&&it.id!=='legacy'?'<div class="row-actions" style="opacity:1"><button class="btn btn-ghost btn-sm" onclick="editarItemOrc(\''+it.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="excluirItemOrc(\''+it.id+'\')">🗑️</button></div>':'')+'</td></tr>';}).join('')||emptyRow(6,'Nenhum item ainda — clique em "+ Adicionar Item"');
- atualizarResumoComissaoOrc(o);$('orcd-custo').textContent=fmt(o.custo);$('orcd-preco').textContent=fmt(o.preco);$('orcd-lucro').textContent=fmt(o.lucro);
+  return '<tr'+(it.naoAprovado?' class="it-nao-aprov"':'')+'><td>'+(tipoL[it.tipo]||it.tipo||'—')+'</td><td><strong>'+esc(it.desc)+'</strong>'+etiqueta(it)+'</td><td class="mono">'+(it.qty||1)+'</td><td class="mono">'+precoCell+'</td><td class="mono" style="color:'+corLucro(it.lucro)+'">'+fmt(it.lucro||0)+'</td><td>'+(canEdit()&&it.id!=='legacy'?'<div class="row-actions" style="opacity:1"><button class="btn btn-ghost btn-sm" onclick="editarItemOrc(\''+it.id+'\')">✏️</button><button class="btn btn-danger btn-sm" onclick="excluirItemOrc(\''+it.id+'\')">🗑️</button></div>':'')+'</td></tr>';}).join('')||emptyRow(6,'Nenhum item ainda — clique em "+ Adicionar Item"');
+ atualizarResumoComissaoOrc(o);$('orcd-custo').textContent=fmt(o.custo);$('orcd-preco').textContent=fmt(o.preco);$('orcd-lucro').textContent=fmt(o.lucro);$('orcd-lucro').style.color=valorNegativo(o.lucro)?'#f2a3a3':'#6fcf97';
  /* com item fora do pedido, o total é o aprovado, e o orçado (todos os itens) aparece em cima */
  $('orcd-orcado-linha').style.display=temFora?'flex':'none';
  $('orcd-orcado').textContent=fmt(itens.reduce((s,it)=>s+Number(it.preco||0),0));
@@ -19623,7 +19631,7 @@ function renderRelatorios(){montarSecoesRel();syncPerBar('rel-per',REL);
  $('tb-rel-desvio').innerHTML=desviosLinhas.map(d=>{const desvioR=d.final-d.sugerido;const desvioPct=d.sugerido?desvioR/d.sugerido*100:0;
   return '<tr><td class="mono">ORC-'+pad(d.orcNum)+'</td><td>'+esc(d.itemDesc)+'</td><td class="mono">'+fmt(d.sugerido)+'</td><td class="mono" style="font-weight:700">'+fmt(d.final)+'</td><td class="mono" style="color:'+(desvioR<0?'var(--danger)':'var(--success)')+'">'+(desvioR>=0?'+':'')+fmt(desvioR)+'</td><td><span class="badge '+(desvioPct<0?'badge-danger':desvioPct>0?'badge-info':'badge-muted')+'">'+(desvioPct>=0?'+':'')+fmtN(desvioPct,1)+'%</span></td></tr>';}).join('')||emptyRow(6,'Nenhum preço ajustado manualmente no período');
  $('tb-rel-margem').innerHTML=orcV.slice(0,10).map(o=>{const mg=Number(o.lucro)/Number(o.preco)*100;
-  return '<tr><td>'+esc(resumoOrc(o))+'</td><td class="mono">'+fmt(o.preco)+'</td><td class="mono">'+fmt(o.custo)+'</td><td class="mono" style="color:var(--success)">'+fmt(o.lucro)+'</td><td><span class="badge '+(mg>=30?'badge-success':mg>=15?'badge-warning':'badge-danger')+'">'+fmtN(mg,1)+'%</span></td></tr>';}).join('')||emptyRow(5,'Sem orçamentos');
+  return '<tr><td>'+esc(resumoOrc(o))+'</td><td class="mono">'+fmt(o.preco)+'</td><td class="mono">'+fmt(o.custo)+'</td><td class="mono" style="color:'+corLucro(o.lucro)+'">'+fmt(o.lucro)+'</td><td><span class="badge '+(mg>=30?'badge-success':mg>=15?'badge-warning':'badge-danger')+'">'+fmtN(mg,1)+'%</span></td></tr>';}).join('')||emptyRow(5,'Sem orçamentos');
  const porCli={};vendasOk.forEach(v=>{if(!porCli[v.cliId])porCli[v.cliId]={n:0,t:0};porCli[v.cliId].n++;porCli[v.cliId].t+=Number(v.total||0);});
  $('tb-rel-clientes').innerHTML=Object.entries(porCli).sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(e=>'<tr><td>'+esc(cliName(e[0]))+'</td><td class="mono">'+e[1].n+'</td><td class="mono" style="font-weight:700">'+fmt(e[1].t)+'</td></tr>').join('')||emptyRow(3,'Sem pedidos');
  const porEsp={};DB.madeiras.forEach(m=>{const k=m.especie;if(!porEsp[k])porEsp[k]={pcs:0,m3:0,val:0,low:false};porEsp[k].pcs+=Number(m.qtd||0);porEsp[k].m3+=madM3(m);porEsp[k].val+=madM3(m)*Number(m.custo||0);if(madM3(m)<Number(m.min||0))porEsp[k].low=true;});
@@ -23321,13 +23329,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-11.3';
+const APP_VERSAO='2026-12-12.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=441;
+const APP_ATUALIZACAO=442;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
