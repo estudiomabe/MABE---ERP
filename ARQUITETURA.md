@@ -1,6 +1,6 @@
 # Arquitetura do ERP — Estúdio Mabe
 
-Documento técnico gerado automaticamente pelo próprio sistema em 12/12/2026.
+Documento técnico gerado automaticamente pelo próprio sistema em 14/12/2026.
 Descreve COMO este ERP foi projetado e construído — tecnologias, banco de dados,
 módulos e regras de negócio — para que o sistema possa ser recriado do zero,
 mesmo sem acesso ao código-fonte original.
@@ -730,8 +730,14 @@ e não numera nada.
 - Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
   grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
-  real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
-  (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
+  real = horas de OFICINA × custoFixoHoraAtual() (custos fixos de hoje ÷ hmes).
+  Desde 14/12/2026 a conta é uma só (contaDoPedido) para a ficha do pedido, o
+  painel e o PDF: horas de oficina = o turno mais comprido de cada dia/turno,
+  dividido entre os pedidos dele (horasOficinaTurnos), mais as horas lançadas à
+  mão; orçado de materiais soma frete e comissão da ficha; o lucro previsto é o
+  da ficha do orçamento; a taxa da maquininha tem coluna (prevista × repasses
+  juntados); pedido sem gasto ou sem horas aparece como Incompleto e fica fora
+  da soma. O lucro real desconta também esse custo.
   Dentro do pedido, no quadro de horas, o mesmo comparativo
   (comparativoCustoFixo), embaixo do de mão de obra. E, logo abaixo das
   horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
@@ -2066,4 +2072,4 @@ são as partes mais complexas do sistema.
 
 
 ---
-Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 12/12/2026.
+Fim do documento. Gerado automaticamente pelo ERP Estúdio Mabe em 14/12/2026.

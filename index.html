@@ -443,6 +443,15 @@ tr:last-child td { border-bottom:none; } tr:hover td { background:rgba(26,23,20,
  padding:calc(20px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); }
 #login-screen > * { margin:auto;flex-shrink:0; }
 #login-screen.hidden { display:none; }
+/* acesso guardado no aparelho: enquanto o servidor não confirma, a tela mostra a espera no lugar do e-mail e da senha */
+#login-espera { display:none;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px; }
+#login-screen.esperando #login-espera { display:flex; }
+#login-screen.esperando .login-sub,#login-screen.esperando .login-form { display:none; }
+.login-roda { width:30px;height:30px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--text);animation:puxar-gira 0.9s linear infinite; }
+.login-espera-titulo { font-size:var(--t-texto,15px);font-weight:700;color:var(--text); }
+.login-espera-texto { font-size:var(--t-apoio,13px);line-height:1.5;color:var(--text-muted);margin:0;min-height:40px; }
+#login-espera .btn { width:100%;justify-content:center;padding:11px;min-height:44px; }
+@media (prefers-reduced-motion:reduce) { .login-roda { animation-duration:3s; } }
 .login-versao { margin-top:14px;font-size:var(--t-mini,11px);color:var(--text-muted);font-family:var(--mono);text-align:center; }
 .login-box { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;width:380px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.08); }
 .login-logo { width:54px;height:54px;background:#1a1714;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent);margin:0 auto 18px; }
@@ -1171,7 +1180,14 @@ body.sem-valores .lix-valor { display:none; }
 #dash-analise-box .an-nota { display:none; }
 #dash-analise-box.como-aberto .an-nota, body.dash-contas #dash-analise-box .an-nota { display:block; }
 #dash-analise-box table { min-width:1040px; }
-#dash-analise-box th, #dash-analise-box td { padding-left:7px;padding-right:7px; }
+#dash-analise-box th.an-taxa-th { width:92px; }
+@media (min-width:861px) { #dash-analise-box .an-rs { display:none; } }
+#dash-analise-box .an-rs { font-style:normal; }
+#dash-analise-box .an-incompleto { font-weight:700;text-transform:uppercase;letter-spacing:.4px;font-size:var(--t-micro,10px); }
+.vr-incompleto { color:var(--text-muted); }
+#dash-analise-box th, #dash-analise-box td { padding-left:5px;padding-right:5px; }
+#dash-analise-box th:last-child, #dash-analise-box td:last-child { padding-right:10px; }
+@media (max-width:860px) { #dash-analise-box td:last-child { padding-right:0; } }
 #dash-analise-box td.an-v { font-size:var(--t-rotulo,12px); }
 #dash-analise-box th.an-n { font-size:var(--t-micro,10px);letter-spacing:0; }
 #dash-analise-box td.an-v .an-nada { white-space:normal; }
@@ -1212,7 +1228,7 @@ body.sem-valores .lix-valor { display:none; }
   /* o tempo numa linha só, como o lucro: rótulo à esquerda, dias à direita */
   #dash-analise-box td.an-tempo { grid-column:1 / -1;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-left:none;border-top:1px solid var(--border);margin-top:8px;padding-top:9px;font-size:var(--t-apoio,13px); }
   #dash-analise-box td.an-tempo::before { display:inline;font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.6px;padding-top:2px; }
-  #dash-analise-box td.an-tempo + td.an-lucro { margin-top:0; }
+  #dash-analise-box td.an-tempo + td.an-lucro, #dash-analise-box td.an-taxa + td.an-tempo { margin-top:0; }
   #dash-analise-box td.an-lucro { grid-column:1 / -1;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-left:none;border-top:1px solid var(--border);margin-top:8px;padding-top:9px;font-size:var(--t-apoio,13px); }
   #dash-analise-box td.an-lucro::before { display:inline;font-size:var(--t-mini,11px);font-weight:700;letter-spacing:.6px;padding-top:2px; }
 }
@@ -2332,6 +2348,13 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
       <text x="55" y="24" font-size="18" font-weight="500" letter-spacing="0.5">estúdio</text>
       <text x="52" y="60" font-size="42" font-weight="800" letter-spacing="-1.5">mabe.</text>
     </svg>
+    <div id="login-espera" role="status">
+      <div class="login-roda" id="login-roda" aria-hidden="true"></div>
+      <div class="login-espera-titulo" id="login-espera-titulo">Entrando…</div>
+      <p class="login-espera-texto" id="login-espera-texto"></p>
+      <button type="button" class="btn btn-primary" id="login-espera-tentar" style="display:none" onclick="location.reload()">Tentar de novo</button>
+      <button type="button" class="btn btn-ghost" id="login-espera-senha" style="display:none" onclick="mostrarFormLogin();$('login-user').focus()">Entrar com e-mail e senha</button>
+    </div>
     <div class="login-sub">Faça login para continuar</div>
     <div class="login-form">
       <div id="login-err" class="login-err">Usuário ou senha incorretos.</div>
@@ -2345,6 +2368,10 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
     </div>
   </div>
 </div>
+<script>
+/* aqui, e não no fim do arquivo, para a tela já nascer na espera, sem piscar o pedido de senha */
+try{if(localStorage.getItem('sb-fzlkuceflazohljpnkgi-auth-token')&&!/type=recovery/.test(location.hash))document.getElementById('login-screen').classList.add('esperando');}catch(e){}
+</script>
 
 <div id="main">
   <div id="topbar">
@@ -2397,8 +2424,8 @@ tr.nf-cancelada .nf-valor, .pedido-card.nf-cancelada .nf-valor { text-decoration
       </div>
       <div>
         <div class="table-wrapper" id="dash-analise-box"><div class="table-toolbar"><div class="table-toolbar-title">Análise dos Últimos Pedidos Entregues<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button> <span id="dash-analise-sub" style="font-size:var(--t-micro,10px);color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0"></span></div></div>
-          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais e serviços:</strong> o que a ficha dos itens do orçamento previu × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas trabalhadas no pedido (turnos da Produção e horas apontadas). <strong>Custo fixo da oficina:</strong> o rateio do orçamento (aluguel, IPTU, contas e os outros custos fixos, por hora) × as horas trabalhadas vezes o custo por hora de hoje. Vermelho é acima do orçado; verde, abaixo. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais e serviços gastos − mão de obra trabalhada − custo fixo da oficina − imposto (o % da configuração). Sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o aviso fica embaixo do valor.</div>
-          <table><thead><tr><th rowspan="2">Pedido</th><th colspan="3" class="an-g">Materiais e serviços</th><th colspan="3" class="an-g">Mão de obra</th><th colspan="3" class="an-g">Custo fixo da oficina</th><th rowspan="2" class="an-tempo-th">Tempo entre pedido e entrega</th><th rowspan="2" class="an-lucro-th">Lucro real</th></tr>
+          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais, serviços e frete:</strong> o que a ficha dos itens do orçamento previu (com o frete e a comissão) × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas trabalhadas no pedido (turnos da Produção e horas apontadas). <strong>Custo fixo da oficina:</strong> o rateio do orçamento (aluguel, IPTU, contas e os outros custos fixos, por hora) × as horas em que a oficina ficou ocupada vezes o custo por hora de hoje; quem trabalha no mesmo turno divide a hora, porque o aluguel é um só. Vermelho é acima do orçado; verde, abaixo. <strong>Taxa da maquininha:</strong> a dos repasses juntados no Financeiro; embaixo, a prevista na ficha. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais, serviços e frete gastos − mão de obra trabalhada − custo fixo da oficina − taxa da maquininha − imposto (o % da configuração); embaixo, o lucro previsto no orçamento. <strong>Incompleto:</strong> sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi; o pedido fica fora da soma até o lançamento ser feito.</div>
+          <table><thead><tr><th rowspan="2">Pedido</th><th colspan="3" class="an-g">Materiais, serviços e frete</th><th colspan="3" class="an-g">Mão de obra</th><th colspan="3" class="an-g">Custo fixo da oficina</th><th rowspan="2" class="an-tempo-th an-taxa-th">Taxa da maquininha</th><th rowspan="2" class="an-tempo-th">Tempo entre pedido e entrega</th><th rowspan="2" class="an-lucro-th">Lucro real</th></tr>
           <tr><th class="an-n an-sep">Orçado</th><th class="an-n">Gasto</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçada</th><th class="an-n">Trabalhada</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçado</th><th class="an-n">Real</th><th class="an-n">Diferença</th></tr></thead>
           <tbody id="dash-analise"></tbody><tfoot id="dash-analise-pe"></tfoot></table></div>
       </div>
@@ -4245,8 +4272,9 @@ async function carregarUsuariosSupabase(silencioso){
  return true;}
 
 /* ---- perfil correspondente a uma conta do Supabase Auth ---- */
+let PERFIL_SEM_RESPOSTA=false;
 async function perfilDoAuth(au){
- await carregarUsuariosSupabase(true);
+ PERFIL_SEM_RESPOSTA=(await carregarUsuariosSupabase(true))===false;
  const email=String(au.email||'').toLowerCase();
  return DB.usuarios.find(u=>u.authId&&u.authId===au.id)
      || DB.usuarios.find(u=>String(u.login||'').toLowerCase()===email)
@@ -4254,6 +4282,9 @@ async function perfilDoAuth(au){
 
 async function entrarComAuth(au){
  const perfil=await perfilDoAuth(au);
+ if(USER)return true; /* a resposta atrasada e a senha digitada podem chegar juntas: entra uma vez só */
+ if(!perfil&&PERFIL_SEM_RESPOSTA&&esperandoLogin()){semRespostaLogin();return false;}
+ if(!perfil&&PERFIL_SEM_RESPOSTA)return erroLogin('Sem conexão com o servidor. O problema não é a senha. Tente de novo em instantes.');
  if(!perfil){await supa.auth.signOut();
   return erroLogin('Sua conta de acesso existe, mas não há cadastro correspondente em Usuários. Peça a um administrador para cadastrar você.');}
  if(perfil.status!=='Ativo'){await supa.auth.signOut();
@@ -4266,7 +4297,7 @@ async function entrarComAuth(au){
  saveDB();
  $('login-screen').classList.add('hidden');afterLogin();return true;}
 
-function erroLogin(msg){const el=$('login-err');el.textContent=msg||'Usuário ou senha incorretos.';el.classList.add('show');return false;}
+function erroLogin(msg){mostrarFormLogin();const el=$('login-err');el.textContent=msg||'Usuário ou senha incorretos.';el.classList.add('show');return false;}
 
 /* ---- redefinição de senha vinda do link do e-mail ---- */
 async function enviarResetSenha(email){
@@ -5735,41 +5766,43 @@ async function gerarPdfDashboard(){if(!guardValores())return;
   doc.text('Análise dos Últimos Pedidos Entregues',marginX,y);
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
   const notaAn=doc.splitTextToSize((linhas.length>1?'Os '+linhas.length+' pedidos entregues mais recentes, fora do período escolhido. ':'')
-   +'Materiais e serviços: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas trabalhadas (turnos e apontadas). Custo fixo da oficina: o rateio do orçamento x as horas trabalhadas vezes o custo por hora de hoje ('+fmt(custoFixoHoraAtual())+'/h). Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais e serviços gastos - mão de obra trabalhada - custo fixo da oficina - imposto (o % da configuração); sem gasto lançado ou sem horas apontadas, ele aparece maior do que foi.',182);
+   +'Materiais, serviços e frete: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas trabalhadas (turnos e apontadas). Custo fixo da oficina: o rateio do orçamento x as horas em que a oficina ficou ocupada vezes o custo por hora de hoje ('+fmt(custoFixoHoraAtual())+'/h); quem trabalha no mesmo turno divide a hora. Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais, serviços e frete gastos - mão de obra trabalhada - custo fixo da oficina - taxa da maquininha - imposto (o % da configuração). Incompleto: sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o pedido fica fora da soma. Valores em R$.',182);
   doc.text(notaAn,marginX,y+5);const iniAn=y+5+notaAn.length*3.1+2;
   const RED=[181,64,64],GREEN=[61,107,79];
   const nada=t=>({content:t,styles:{fontStyle:'italic',textColor:MUTED}});
   const sinal=d=>d>0.005?'+':d<-0.005?'-':'';
-  const hTxt=h=>fmtN(h,h%1?1:0)+' h';
-  const dif=(d,dh)=>({content:sinal(d)+fmt(Math.abs(d))+(dh===undefined?'':'\n'+sinal(dh)+hTxt(Math.abs(dh))),
+  const hTxt=h=>{h=Math.round(h*10)/10;return fmtN(h,h%1?1:0)+' h';};
+  const vl=v=>fmt(v).replace(/R\$\s*/,''); /* os valores da tabela sem o R$: com ele, quebravam em duas linhas */
+  const taxaC=x=>x.real>0.004||x.orc>0.004?vl(x.real)+'\nprev. '+vl(x.orc):'—';
+  const dif=(d,dh)=>({content:sinal(d)+vl(Math.abs(d))+(dh===undefined?'':'\n'+sinal(dh)+hTxt(Math.abs(dh))),
    styles:{fontStyle:'bold',textColor:d>0.005?RED:d<-0.005?GREEN:DARK}});
-  const comH=(v,h)=>fmt(v)+'\n'+hTxt(h);
-  const lucroC=(valor,total,falta)=>({content:(valor<-0.005?'-':'')+fmt(Math.abs(valor))+(total>0?'\n'+fmtN(valor/total*100,0)+'% do pedido':'')+(falta?'\n'+falta:''),
-   styles:{fontStyle:'bold',textColor:valor<-0.005?RED:GREEN}});
+  const comH=(v,h)=>vl(v)+'\n'+hTxt(h);
+  const lucroC=(valor,total,falta,prev)=>({content:(valor<-0.005?'-':'')+vl(Math.abs(valor))+(total>0?'\n'+fmtN(valor/total*100,0)+'% do pedido':'')+(prev===undefined?'':'\nprev. '+(prev<-0.005?'-':'')+vl(Math.abs(prev)))+(falta?'\nIncompleto: '+falta:''),
+   styles:{fontStyle:'bold',textColor:falta?MUTED:valor<-0.005?RED:GREEN}});
   const tempoC=t=>!t.ent?nada('sem data de entrega'):t.dias===null||t.dias<0?nada('datas trocadas')
    :{content:diasTxt(t.dias)+'\n'+fmtD(t.ini).slice(0,5)+' a '+fmtD(t.ent).slice(0,5),styles:{fontStyle:'bold'}};
-  const body=linhas.length?linhas.map(({v,o,quando,g,m,c,l,t})=>[
+  const body=linhas.length?linhas.map(({v,o,quando,g,m,c,x,p,l,t})=>[
    'V-'+pad(v.num)+' '+cliName(v.cliId)+'\nentregue em '+fmtD(quando)+(o?' · ORC-'+pad(o.num):''),
-   g.aviso?nada(g.aviso):fmt(g.orc),g.lancado?fmt(g.real):nada('nada lançado'),g.compara?dif(g.real-g.orc):'—',
+   g.aviso?nada(g.aviso):vl(g.orc),g.lancado?vl(g.real):nada('nada lançado'),g.compara?dif(g.real-g.orc):'—',
    m.aviso?nada(m.aviso):comH(m.orc,m.hOrc),m.lancado?comH(m.real,m.hReal):nada('nada apontado'),m.compara?dif(m.real-m.orc,m.hReal-m.hOrc):'—',
    c.aviso?nada(c.aviso):comH(c.orc,c.hOrc),c.lancado?comH(c.real,c.hReal):nada('sem horas'),c.compara?dif(c.real-c.orc,c.hReal-c.hOrc):'—',
-   tempoC(t),lucroC(l.valor,l.total,l.falta)])
-   :[[{content:'Nenhum pedido entregue ainda.',colSpan:12,styles:{textColor:MUTED}}]];
+   taxaC(x),tempoC(t),lucroC(l.valor,l.total,l.falta,p?p.lucro:undefined)])
+   :[[{content:'Nenhum pedido entregue ainda.',colSpan:13,styles:{textColor:MUTED}}]];
   const negrito=c=>typeof c==='string'?{content:c,styles:{fontStyle:'bold'}}:c;
-  const foot=linhas.length<2?[]:[['Soma\n(orçado x real: só os que têm o que comparar; tempo: a média; lucro: todos)',
-   ...(T.ng?[fmt(T.go),fmt(T.gr),dif(T.gr-T.go)]:['—','—','—']).map(negrito),
+  const foot=linhas.length<2?[]:[[{styles:{halign:'left'},content:'Soma\n('+(T.nl===1?'1 pedido completo':T.nl+' pedidos completos')+(T.fora.length?'; fora: '+T.fora.map(v=>'V-'+pad(v.num)).join(', '):'')+')'},
+   ...(T.ng?[vl(T.go),vl(T.gr),dif(T.gr-T.go)]:['—','—','—']).map(negrito),
    ...(T.nm?[comH(T.mo,T.ho),comH(T.mr,T.hr),dif(T.mr-T.mo,T.hr-T.ho)]:['—','—','—']).map(negrito),
    ...(T.nc?[comH(T.co,T.hco),comH(T.cr,T.hcr),dif(T.cr-T.co,T.hcr-T.hco)]:['—','—','—']).map(negrito),
-   {content:T.nt?diasTxt(Math.round(T.td/T.nt))+'\nem média':'—',styles:{fontStyle:'bold'}},lucroC(T.lv,T.lt,'')]];
+   negrito(T.nl?taxaC({orc:T.xo,real:T.xr}):'—'),{content:T.nt?diasTxt(Math.round(T.td/T.nt))+'\nem média':'—',styles:{fontStyle:'bold'}},T.nl?lucroC(T.lv,T.lt,''):'—']];
   doc.autoTable({startY:iniAn,margin:{left:marginX,right:14},
-   head:[[{content:'Pedido',rowSpan:2,styles:{valign:'bottom'}},{content:'Materiais e serviços',colSpan:3,styles:{halign:'center'}},{content:'Mão de obra',colSpan:3,styles:{halign:'center'}},{content:'Custo fixo da oficina',colSpan:3,styles:{halign:'center'}},{content:'Tempo entre pedido e entrega',rowSpan:2,styles:{halign:'right',valign:'bottom'}},{content:'Lucro real',rowSpan:2,styles:{halign:'right',valign:'bottom'}}],
+   head:[[{content:'Pedido',rowSpan:2,styles:{valign:'bottom'}},{content:'Materiais, serviços e frete',colSpan:3,styles:{halign:'center'}},{content:'Mão de obra',colSpan:3,styles:{halign:'center'}},{content:'Custo fixo da oficina',colSpan:3,styles:{halign:'center'}},{content:'Taxa da maquininha',rowSpan:2,styles:{halign:'right',valign:'bottom'}},{content:'Tempo entre pedido e entrega',rowSpan:2,styles:{halign:'right',valign:'bottom'}},{content:'Lucro real',rowSpan:2,styles:{halign:'right',valign:'bottom'}}],
     ['Orçado','Gasto','Diferença','Orçada','Trabalhada','Diferença','Orçado','Real','Diferença'].map(t=>({content:t,styles:{halign:'right'}}))],
    body,foot,showFoot:'lastPage',theme:'plain',rowPageBreak:'avoid',
-   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:6.3,fontStyle:'bold',cellPadding:{top:1.8,bottom:1.8,left:1.4,right:1.4}},
-   bodyStyles:{fontSize:6.3,textColor:DARK,cellPadding:{top:2,bottom:2,left:1.4,right:1.4},valign:'middle'},
-   footStyles:{fillColor:[236,229,218],textColor:DARK,fontSize:6.3,cellPadding:{top:2,bottom:2,left:1.4,right:1.4},valign:'middle'},
+   headStyles:{fillColor:DARK,textColor:WHITE,fontSize:6,fontStyle:'bold',cellPadding:{top:1.8,bottom:1.8,left:0.8,right:0.8}},
+   bodyStyles:{fontSize:6.3,textColor:DARK,cellPadding:{top:2,bottom:2,left:1,right:1},valign:'middle'},
+   footStyles:{fillColor:[236,229,218],textColor:DARK,fontSize:6.3,cellPadding:{top:2,bottom:2,left:1,right:1},valign:'middle',halign:'right'},
    alternateRowStyles:{fillColor:[250,247,242]},
-   columnStyles:{0:{cellWidth:24},1:{halign:'right',cellWidth:13.5},2:{halign:'right',cellWidth:13.5},3:{halign:'right',cellWidth:13.5},4:{halign:'right',cellWidth:13.5},5:{halign:'right',cellWidth:13.5},6:{halign:'right',cellWidth:13.5},7:{halign:'right',cellWidth:13.5},8:{halign:'right',cellWidth:13.5},9:{halign:'right',cellWidth:13.5},10:{halign:'right',cellWidth:16},11:{halign:'right',cellWidth:20}}});
+   columnStyles:Object.fromEntries([23.4,11.8,11.8,12,11.8,13.6,12,11.8,11.8,12,14,15,21].map((w,i)=>[i,i?{halign:'right',cellWidth:w}:{cellWidth:w}]))});
   y=doc.lastAutoTable.finalY+8;}
 
  if(y>250){doc.addPage();y=20;}
@@ -7349,15 +7382,16 @@ function calcHorasPedido(){
     +'<span class="hp-nums"><span>'+fmtHoras(porTipo[nome].h)+'</span><span>'+fmt(porTipo[nome].v)+'</span></span></div>').join('')
   +'<div class="hp-tot-linha hp-tot-geral"><span class="hp-nome">Total</span>'
   +'<span class="hp-nums"><span>'+fmtHoras(totH)+'</span><span style="color:var(--accent)">'+fmt(totV)+'</span></span></div></div>'
-  +comparativoHoras(totH,totV,orcado)+comparativoCustoFixo(totH,cfOrc);
+  +comparativoHoras(totH,totV,orcado)+comparativoCustoFixo(horasDoPedidoForm().reduce((s,l)=>s+l.horas,0)+(vAtual?horasOficinaTurnos(vAtual):0),cfOrc,totH);
  pintarResultadoPedido();}
 /* Custo fixo da oficina (a hora da marcenaria: aluguel, IPTU, contas... ÷ horas/mês): o rateio que o orçamento
-   cobrou × as horas trabalhadas vezes o custo por hora de hoje — a mesma conta da Análise dos pedidos entregues.
+   cobrou × as horas em que a oficina ficou ocupada (horasOficinaTurnos: gente junta no mesmo turno divide a hora) vezes
+   o custo por hora de hoje — a mesma conta da Análise dos pedidos entregues.
    Sem orçamento vinculado não mostra nada: o comparativo de mão de obra, logo acima, já avisa. */
-function comparativoCustoFixo(totH,cfo){
+function comparativoCustoFixo(totH,cfo,hGente){
  if(!cfo)return '';
  if(!cfo.valor)return '<div class="hp-compara hp-vazio-cmp">O orçamento ORC-'+pad(cfo.orc.num)+' não tem custo fixo da oficina rateado na ficha dos itens.</div>';
- const ch=custoFixoHoraAtual(),real=totH*ch,dh=totH-cfo.horas,dv=real-cfo.valor;
+ const ch=custoFixoHoraAtual(),real=totH*ch,dv=real-cfo.valor;totH=Math.round(totH*10)/10;const dh=totH-cfo.horas;
  const linha=(rot,h,v)=>'<div class="hp-tot-linha"><span class="hp-nome">'+rot+'</span>'
   +'<span class="hp-nums"><span>'+fmtHoras(h)+'</span><span>'+fmt(v)+'</span></span></div>';
  const sinal=n=>n>0.0001?'+':(n<-0.0001?'−':'');
@@ -7370,59 +7404,54 @@ function comparativoCustoFixo(totH,cfo){
   +linha('Gasto',totH,real)
   +'<div class="hp-tot-linha hp-dif '+estado+'"><span class="hp-nome">'+rot+'</span>'
   +'<span class="hp-nums"><span>'+sinal(dh)+fmtHoras(Math.abs(dh))+'</span><span>'+sinal(dv)+fmt(Math.abs(dv))+'</span></span></div>'
+  +(hGente>totH+0.01?'<div class="vr-dica">'+fmtHoras(hGente)+' de trabalho em '+fmtHoras(totH)+' de oficina: quem trabalha no mesmo turno divide a hora, porque o aluguel é um só.</div>':'')
   +'</div>';}
-/* Resultado do pedido: os três custos lado a lado, orçado × gasto, e o lucro previsto × real.
-   É a mesma conta da Análise dos pedidos entregues (valor do pedido − materiais e serviços − mão de obra − custo
-   fixo da oficina − imposto da configuração), feita com o que está na ficha agora: o valor dos itens e as horas
-   ainda não salvas também contam. O previsto usa os custos da ficha do orçamento de origem. */
+/* Resultado do pedido: os custos lado a lado, orçado × gasto, e o lucro previsto × real.
+   É a mesma conta da Análise dos pedidos entregues (contaDoPedido), feita com o que está na ficha agora: o valor dos
+   itens e as horas ainda não salvas também contam. O previsto é o do orçamento de origem, com o lucro da ficha. */
 function pintarResultadoPedido(){
  const el=$('vnd-resultado');if(!el)return;
  const v=DB.vendas.find(x=>x.id===($('vnd-id')||{}).value);
  if(!v){el.style.display='none';el.innerHTML='';delete el.dataset.lucroReal;return;}
- const total=calcVendaTotal(),impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0,imp=total*impPct/100;
- const gs=gastosDoPedido(v),go=gastoOrcadoDoPedido(v),ho=horasOrcadasDoPedido(v),co=custoFixoOrcadoDoPedido(v);
- const hs=horasDoPedidoForm().concat(linhasDosTurnos(v));
- const totH=hs.reduce((s,l)=>s+(Number(l.horas)||0),0),totV=hs.reduce((s,l)=>s+(Number(l.valor)||0),0);
- const temOrc=!!orcDoPedido(v);
+ const total=calcVendaTotal(),K=contaDoPedido(v,total,horasDoPedidoForm()),{g,m,c,x,p,l}=K,{imp,impPct}=l;
+ const temOrc=!!p;
  const L=[
-  {rot:'Materiais e serviços',orc:go?go.total:0,real:gs.reduce((s,g)=>s+(Number(g.val)||0),0)},
-  {rot:'Mão de obra',orc:ho?ho.valor:0,real:totV},
-  {rot:'Custo fixo da oficina',orc:co?co.valor:0,real:totH*custoFixoHoraAtual()}];
- /* a taxa da maquininha dos repasses juntados; o previsto é a taxa de máquina da ficha dos itens aprovados do orçamento.
-    Sem repasse juntado a linha não aparece (o pedido fica como antes) */
- const txR=taxasMaquininhaDoPedido(v).reduce((s,t)=>s+t.val,0);
- if(txR>0){const oo=orcDoPedido(v);let txO=0;if(oo)itensOrc(oo).forEach(it=>{txO+=Number(it.maquinaVal)||0;});
-  L.push({rot:'Taxa da maquininha',orc:txO,real:txR});}
- const cO=L.reduce((s,x)=>s+x.orc,0),cR=L.reduce((s,x)=>s+x.real,0);
- const lP=total-cO-imp,lR=total-cR-imp;el.dataset.lucroReal=String(lR);
+  {rot:'Materiais, serviços e frete'+(temOrc&&gastoOrcadoDoPedido(v).com?' (e comissão)':''),orc:g.orc,real:g.real},
+  {rot:'Mão de obra',orc:m.orc,real:m.real,sub:m.hReal?fmtHoras(m.hReal)+' de trabalho':''},
+  {rot:'Custo fixo da oficina',orc:c.orc,real:c.real,sub:c.hReal?fmtHoras(Math.round(c.hReal*10)/10)+' de oficina':''}];
+ /* a taxa da maquininha: a prevista na ficha × a dos repasses juntados no Financeiro */
+ if(x.orc>0.004||x.real>0.004)L.push({rot:'Taxa da maquininha',orc:x.orc,real:x.real,sub:x.real>0.004?'':'sem repasse juntado'});
+ if(p&&p.reserva>0.004)L.push({rot:'Fundo de reserva',orc:p.reserva,real:0});
+ const cO=L.reduce((s,k)=>s+k.orc,0),cR=l.custos;
+ const lP=p?p.lucro:0,lR=l.valor;el.dataset.lucroReal=String(lR);
  const sinal=n=>n>0.005?'+':(n<-0.005?'−':'');
  /* custo acima do orçado é ruim; lucro acima do previsto é bom */
  const dif=(d,custo,cls)=>'<div class="vr-n'+(cls?' '+cls:'')+(Math.abs(d)<0.005?'':(d>0)===custo?' vr-ruim':' vr-bom')+'">'+(Math.abs(d)<0.005?'—':sinal(d)+fmt(Math.abs(d)))+'</div>';
  const n=(x,cls,sub)=>'<div class="vr-n'+(cls?' '+cls:'')+'">'+x+(sub?'<small>'+sub+'</small>':'')+'</div>';
  const orcN=(x,cls,sub)=>temOrc?n(fmt(x),cls,sub):n('—',cls);
- const pct=x=>total>0?fmtN(x/total*100,0)+'% do pedido':'';
+ const pct=(val,tot)=>tot>0?fmtN(val/tot*100,0)+'% do pedido':'';
  const cab=(a,b,c)=>'<div class="vr-cab"></div><div class="vr-cab">'+a+'</div><div class="vr-cab">'+b+'</div><div class="vr-cab">'+c+'</div>';
  let h='<div class="vr-tit">📊 Resultado do pedido</div>'
   +'<div class="vr-grade">'+cab('Orçado','Gasto','Diferença')
-  +L.map(x=>'<div class="vr-rot">'+x.rot+'</div>'+orcN(x.orc)+n(fmt(x.real))+(temOrc?dif(x.real-x.orc,true):n('—'))).join('')
+  +L.map(k=>'<div class="vr-rot">'+k.rot+'</div>'+orcN(k.orc)+n(fmt(k.real),'',k.sub)+(temOrc?dif(k.real-k.orc,true):n('—'))).join('')
   +'<div class="vr-rot vr-tot">Total dos custos</div>'+orcN(cO,'vr-tot')+n(fmt(cR),'vr-tot')+(temOrc?dif(cR-cO,true,'vr-tot'):n('—','vr-tot'))
   +'</div>'
   +'<div class="vr-grade">'+cab('Previsto','Real','Diferença')
-  +'<div class="vr-rot">Valor do pedido</div>'+orcN(total)+n(fmt(total))+n('—')
+  +'<div class="vr-rot">Valor do pedido</div>'+orcN(p?p.total:0)+n(fmt(total))+(temOrc?dif(total-p.total,false):n('—'))
   +'<div class="vr-rot">− Custos</div>'+orcN(cO)+n(fmt(cR))+(temOrc?dif(cR-cO,true):n('—'))
-  +'<div class="vr-rot">− Imposto ('+fmtN(impPct,impPct%1?2:0)+'%)</div>'+orcN(imp)+n(fmt(imp))+n('—')
+  +'<div class="vr-rot">− Imposto</div>'+orcN(p?p.imp:0)+n(fmt(imp),'',fmtN(impPct,impPct%1?2:0)+'%')+(temOrc?dif(imp-p.imp,true):n('—'))
   +'<div class="vr-rot vr-tot vr-lucro">= Lucro</div>'
-  +(temOrc?n((lP<-0.005?'−':'')+fmt(Math.abs(lP)),'vr-tot vr-lucro '+(lP<-0.005?'vr-ruim':'vr-bom'),pct(lP)):n('—','vr-tot vr-lucro'))
-  +n((lR<-0.005?'−':'')+fmt(Math.abs(lR)),'vr-tot vr-lucro '+(lR<-0.005?'vr-ruim':'vr-bom'),pct(lR))
+  +(temOrc?n((lP<-0.005?'−':'')+fmt(Math.abs(lP)),'vr-tot vr-lucro '+(lP<-0.005?'vr-ruim':'vr-bom'),pct(lP,p.total)):n('—','vr-tot vr-lucro'))
+  +n((lR<-0.005?'−':'')+fmt(Math.abs(lR)),'vr-tot vr-lucro '+(l.falta?'vr-incompleto':lR<-0.005?'vr-ruim':'vr-bom'),pct(lR,total))
   +(temOrc?dif(lR-lP,false,'vr-tot vr-lucro'):n('—','vr-tot vr-lucro'))
   +'</div>';
  /* o que falta lançar para o real ser de verdade */
  const falta=[];
- if(!gs.length)falta.push('nenhum gasto do Financeiro ligado a este pedido');
- if(!totH)falta.push('nenhuma hora trabalhada (turnos ou horas lançadas)');
- if(falta.length)h+='<div class="vr-falta">⚠ '+falta.join(' e ')+': o lucro real aparece maior do que foi.</div>';
+ if(!g.lancado)falta.push('nenhum gasto do Financeiro ligado a este pedido');
+ if(!m.lancado)falta.push('nenhuma hora trabalhada (turnos ou horas lançadas)');
+ if(falta.length)h+='<div class="vr-falta">⚠ '+falta.join(' e ')+': o lucro real aparece maior do que foi. Enquanto faltar, este pedido fica fora da soma da Análise no painel.</div>';
  if(!temOrc)h+='<div class="vr-dica">Sem orçamento vinculado: não há o previsto para comparar.</div>';
- h+='<div class="vr-dica">Lucro = valor do pedido − materiais e serviços − mão de obra − custo fixo da oficina'+(txR>0?' − taxa da maquininha':'')+' − imposto. A mesma conta da Análise dos pedidos entregues, no painel.</div>';
+ h+='<div class="vr-dica">Lucro real = valor do pedido − materiais, serviços e frete − mão de obra − custo fixo da oficina − taxa da maquininha − imposto. O previsto é o do orçamento. A mesma conta da Análise dos pedidos entregues, no painel.</div>';
  el.innerHTML=h;el.style.display='';}
 /* Orçado × trabalhado, com a diferença embaixo. */
 function comparativoHoras(totH,totV,orcado){
@@ -7743,25 +7772,28 @@ function renderGastosPedido(v){
  tot.innerHTML='<div class="hp-totais"><div class="hp-tot-linha hp-tot-geral" style="border-top:none;margin-top:0;padding-top:3px"><span class="hp-nome">Total gasto'
   +(nL>1?' ('+nL+' lançamentos)':'')+'</span><span class="hp-nums"><span style="color:var(--accent)">'+fmt(total)+'</span></span></div>'
   +(pend?'<div class="hp-tot-linha"><span class="hp-nome">ainda a pagar</span><span class="hp-nums"><span class="gp-pend">'+fmt(pend)+'</span></span></div>':'')
-  +(totalTx?'<div class="hp-tot-linha"><span class="hp-nome">inclui a taxa da maquininha (fora do comparativo, que é de materiais e serviços)</span><span class="hp-nums"><span>'+fmt(totalTx)+'</span></span></div>':'')
+  +(totalTx?'<div class="hp-tot-linha"><span class="hp-nome">inclui a taxa da maquininha (fora deste comparativo; aparece no Resultado)</span><span class="hp-nums"><span>'+fmt(totalTx)+'</span></span></div>':'')
   +'</div>'+comparativoGastos(totalSai,gastoOrcadoDoPedido(v));}
 /* O que o orçamento de origem previu gastar fora de casa: materiais/insumos e
    serviços terceirizados de cada item. Na ficha do item eles valem para 1
    unidade, então multiplicam pela quantidade do item. Custo fixo, mão de obra,
-   frete, imposto e margem ficam de fora de propósito. */
+   imposto e margem ficam de fora de propósito. "total" é só materiais + serviços (o cartão Lucro do painel soma o frete
+   à parte, custosDosPedidos); "geral" soma também o frete e a comissão da ficha, que é o que se compara com as saídas
+   ligadas ao pedido: o frete pago entra nelas, e sem ele no orçado o pedido parecia ter estourado (14/12/2026) */
 function gastoOrcadoDoPedido(v){
  const o=v?orcDoPedido(v):null;if(!o)return null;
- let mat=0,serv=0;
+ let mat=0,serv=0,frete=0,com=0;
  itensOrc(o).forEach(it=>{const q=Number(it.qty)||1;
   (Array.isArray(it.materiais)?it.materiais:[]).forEach(m=>{mat+=(Number(m.qty)||0)*(Number(m.custo)||0)*q;});
-  (Array.isArray(it.servicos)?it.servicos:[]).forEach(s=>{serv+=(Number(s.valor)||0)*q;});});
- return {orc:o,mat,serv,total:mat+serv};}
+  (Array.isArray(it.servicos)?it.servicos:[]).forEach(s=>{serv+=(Number(s.valor)||0)*q;});
+  frete+=(Number(it.frete)||0)*q;com+=Number(it.comissaoVal)||0;});
+ return {orc:o,mat,serv,frete,com,total:mat+serv,geral:mat+serv+frete+com};}
 function comparativoGastos(gasto,orcado){
  if(!orcado)return '<div class="hp-compara hp-vazio-cmp">Sem orçamento vinculado a este pedido — não há valor orçado para comparar.</div>';
- if(!orcado.total)return '<div class="hp-compara hp-vazio-cmp">O orçamento ORC-'+pad(orcado.orc.num)+' não tem materiais nem serviços terceirizados lançados na ficha dos itens.</div>';
+ if(!orcado.geral)return '<div class="hp-compara hp-vazio-cmp">O orçamento ORC-'+pad(orcado.orc.num)+' não tem materiais, serviços terceirizados nem frete lançados na ficha dos itens.</div>';
  const linha=(rot,val,classe)=>'<div class="hp-tot-linha'+(classe?' '+classe:'')+'"><span class="hp-nome">'+rot+'</span>'
   +'<span class="hp-nums"><span>'+val+'</span></span></div>';
- const d=gasto-orcado.total;
+ const d=gasto-orcado.geral;
  const estado=d>0.005?'acima':(d<-0.005?'abaixo':'');
  const rotulo=estado==='acima'?'Diferença (acima do orçado)':estado==='abaixo'?'Diferença (abaixo do orçado)':'Diferença (bateu com o orçado)';
  /* o sinal repete o que a cor diz, para quem não distingue verde de vermelho */
@@ -7770,7 +7802,9 @@ function comparativoGastos(gasto,orcado){
   +'<div class="hp-compara-tit">Comparativo com o orçamento ORC-'+pad(orcado.orc.num)+'</div>'
   +linha('Materiais/Insumos orçados',fmt(orcado.mat))
   +linha('Serviços terceirizados orçados',fmt(orcado.serv))
-  +linha('<strong style="color:var(--text)">Total orçado</strong>','<strong>'+fmt(orcado.total)+'</strong>')
+  +(orcado.frete?linha('Frete orçado',fmt(orcado.frete)):'')
+  +(orcado.com?linha('Comissão orçada',fmt(orcado.com)):'')
+  +linha('<strong style="color:var(--text)">Total orçado</strong>','<strong>'+fmt(orcado.geral)+'</strong>')
   +linha('<strong style="color:var(--text)">Gasto até agora</strong>','<strong>'+fmt(gasto)+'</strong>')
   +linha(rotulo,sinal+fmt(Math.abs(d)),'hp-dif '+estado)
   +'</div>';}
@@ -7842,88 +7876,99 @@ function custoFixoOrcadoDoPedido(v){const o=v?orcDoPedido(v):null;if(!o)return n
  itensOrc(o).forEach(it=>{const q=Number(it.qty)||1,c=composicaoDoItem(it);
   valor+=(Number(c.cfRat)||0)*q;horas+=(Number(c.horasCf)||0)*q;});
  return {orc:o,valor,horas};}
+/* Horas da OFICINA: o aluguel é um só, não importa quanta gente está dentro. Por turno (dia + manhã/tarde) conta o turno
+   mais comprido, e não a soma das pessoas; com mais de um pedido no mesmo turno, cada um fica com a parte das horas de
+   gente que teve nele. As horas lançadas à mão no pedido não dizem o turno: entram como estão. */
+function ocupacaoDosTurnos(){const m={};
+ DB.vendas.forEach(v=>turnosDe(v).forEach(t=>{const k=t.data+'|'+t.turno,h=Number(t.horas)||0,x=m[k]||(m[k]={max:0,soma:0});
+  x.max=Math.max(x.max,h);x.soma+=h;}));return m;}
+function horasOficinaTurnos(v,ocup){const m=ocup||ocupacaoDosTurnos();
+ return turnosDe(v).reduce((s,t)=>{const x=m[t.data+'|'+t.turno];return s+(x&&x.soma?(Number(t.horas)||0)*x.max/x.soma:0);},0);}
+/* A conta do pedido, uma só para a ficha, a Análise do painel e o PDF (desde 14/12/2026). manuais = as horas lançadas à mão
+   (na ficha aberta, as que estão na tela). O previsto é o do orçamento: preço, imposto, taxa e lucro da ficha dos itens
+   que valem. falta = o que não foi lançado: sem isso o lucro real aparece maior do que foi. */
+function contaDoPedido(v,total,manuais,ocup){
+ const o=orcDoPedido(v),go=gastoOrcadoDoPedido(v),ho=horasOrcadasDoPedido(v),co=custoFixoOrcadoDoPedido(v),gs=gastosDoPedido(v);
+ const hs=manuais.concat(linhasDosTurnos(v)),soma=(a,k)=>a.reduce((s,x)=>s+(Number(x[k])||0),0);
+ const hGente=soma(hs,'horas'),hOficina=soma(manuais,'horas')+horasOficinaTurnos(v,ocup),cfHora=custoFixoHoraAtual();
+ const impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0,itens=o?itensOrc(o):[];
+ const g={orc:go?go.geral:0,real:soma(gs,'val'),lancado:gs.length>0,aviso:!o?'sem orçamento':!go.geral?'ficha sem materiais':''};
+ const m={orc:ho?ho.valor:0,hOrc:ho?ho.horas:0,real:soma(hs,'valor'),hReal:hGente,lancado:hs.length>0,aviso:!o?'sem orçamento':!(ho&&ho.horas)?'ficha sem horas':''};
+ const c={orc:co?co.valor:0,hOrc:co?co.horas:0,real:hOficina*cfHora,hReal:hOficina,hGente,cfHora,lancado:m.lancado,aviso:!o?'sem orçamento':!(co&&co.valor)?'ficha sem custo fixo':''};
+ const x={orc:soma(itens,'maquinaVal'),real:taxasMaquininhaDoPedido(v).reduce((s,t)=>s+t.val,0)};
+ [g,m,c].forEach(k=>{k.compara=!k.aviso&&k.lancado;});
+ const p=o?{total:soma(itens,'preco'),imp:itens.reduce((s,it)=>s+(Number(it.preco)||0)*(Number(it.imposto)||0)/100,0),lucro:soma(itens,'lucro'),reserva:soma(itens,'reservaVal')}:null; /* reserva: só nas fichas antigas */
+ const imp=total*impPct/100,custos=g.real+m.real+c.real+x.real,valor=total-custos-imp;
+ return {o,g,m,c,x,p,l:{total,gasto:g.real,mdo:m.real,cf:c.real,tx:x.real,impPct,imp,custos,valor,pct:total>0?valor/total*100:null,
+  falta:!g.lancado&&!m.lancado?'sem gasto nem mão de obra lançados':!g.lancado?'sem gasto lançado':!m.lancado?'sem mão de obra apontada':''}};}
 function analiseEntregues(){
  const quando=v=>lerMarcaObs(v.obs,'Entregue em')||v.data||'';
  const lista=DB.vendas.filter(v=>v.status==='Entregue').sort((a,b)=>quando(b).localeCompare(quando(a))).slice(0,DASH_ANALISE_N);
- const T={go:0,gr:0,ng:0,mo:0,mr:0,ho:0,hr:0,nm:0,co:0,cr:0,hco:0,hcr:0,nc:0,lt:0,lv:0,nl:0,td:0,nt:0};
- const cfHora=custoFixoHoraAtual();
- const impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0;
+ /* a soma é só dos pedidos completos (com gasto e com horas): o que falta lançar faria o lucro parecer maior */
+ const T={go:0,gr:0,ng:0,mo:0,mr:0,ho:0,hr:0,nm:0,co:0,cr:0,hco:0,hcr:0,nc:0,xo:0,xr:0,lt:0,lv:0,nl:0,td:0,nt:0,fora:[]};
+ const ocup=ocupacaoDosTurnos();
  const linhas=lista.map(v=>{
-  const o=orcDoPedido(v),go=gastoOrcadoDoPedido(v),gs=gastosDoPedido(v),hs=(Array.isArray(v.horas)?v.horas:[]).concat(linhasDosTurnos(v)),ho=horasOrcadasDoPedido(v);
-  /* materiais e serviços; aviso = por que não dá para comparar */
-  const g={orc:go?go.total:0,real:gs.reduce((s,x)=>s+(Number(x.val)||0),0),lancado:gs.length>0,
-   aviso:!o?'sem orçamento':!go.total?'ficha sem materiais':''};
-  g.compara=!g.aviso&&g.lancado;
-  if(g.compara){T.go+=g.orc;T.gr+=g.real;T.ng++;}
-  /* mão de obra */
-  const m={orc:ho?ho.valor:0,hOrc:ho?ho.horas:0,real:hs.reduce((s,l)=>s+(Number(l.valor)||0),0),hReal:hs.reduce((s,l)=>s+(Number(l.horas)||0),0),
-   lancado:hs.length>0,aviso:!o?'sem orçamento':!(ho&&ho.horas)?'ficha sem horas':''};
-  m.compara=!m.aviso&&m.lancado;
-  if(m.compara){T.mo+=m.orc;T.mr+=m.real;T.ho+=m.hOrc;T.hr+=m.hReal;T.nm++;}
-  /* custo fixo da oficina: o rateio do orçamento × as horas trabalhadas (turnos + apontadas) vezes o custo por
-     hora de hoje — as mesmas horas de gente que o orçamento usa para ratear */
-  const co=custoFixoOrcadoDoPedido(v);
-  const c={orc:co?co.valor:0,hOrc:co?co.horas:0,real:m.hReal*cfHora,hReal:m.hReal,cfHora,lancado:m.lancado,
-   aviso:!o?'sem orçamento':!(co&&co.valor)?'ficha sem custo fixo':''};
-  c.compara=!c.aviso&&c.lancado;
-  if(c.compara){T.co+=c.orc;T.cr+=c.real;T.hco+=c.hOrc;T.hcr+=c.hReal;T.nc++;}
-  /* lucro real: o que sobrou do valor do pedido depois do que saiu de verdade */
-  const total=Number(v.total)||0,imp=total*impPct/100;
-  const tx=taxasMaquininhaDoPedido(v).reduce((s,t)=>s+t.val,0);
-  const l={total,gasto:g.real,mdo:m.real,cf:c.real,tx,impPct,imp,valor:total-g.real-m.real-c.real-tx-imp,
-   falta:!g.lancado&&!m.lancado?'sem gasto nem mão de obra lançados':!g.lancado?'sem gasto lançado':!m.lancado?'sem mão de obra apontada':''};
-  l.pct=total>0?l.valor/total*100:null;
-  T.lt+=total;T.lv+=l.valor;T.nl++;
+  const {o,g,m,c,x,p,l}=contaDoPedido(v,Number(v.total)||0,Array.isArray(v.horas)?v.horas:[],ocup);
+  if(l.falta)T.fora.push(v);
+  else{
+   if(g.compara){T.go+=g.orc;T.gr+=g.real;T.ng++;}
+   if(m.compara){T.mo+=m.orc;T.mr+=m.real;T.ho+=m.hOrc;T.hr+=m.hReal;T.nm++;}
+   if(c.compara){T.co+=c.orc;T.cr+=c.real;T.hco+=c.hOrc;T.hcr+=c.hReal;T.nc++;}
+   T.xo+=x.orc;T.xr+=x.real;T.lt+=l.total;T.lv+=l.valor;T.nl++;}
   /* tempo: da data do pedido até a marca "Entregue em" (sem a marca não há o que contar) */
   const ent=lerMarcaObs(v.obs,'Entregue em'),ini=String(v.data||'').slice(0,10);
   const t={ini,ent,dias:ent&&ini?Math.round((new Date(ent+'T12:00:00')-new Date(ini+'T12:00:00'))/86400000):null};
   if(t.dias!==null&&t.dias>=0){T.td+=t.dias;T.nt++;}
-  return {v,o,quando:quando(v),g,m,c,l,t};});
+  return {v,o,quando:quando(v),g,m,c,x,p,l,t};});
  return {linhas,T};}
 /* "1 dia", "19 dias", "no mesmo dia" */
 const diasTxt=n=>n===0?'no mesmo dia':fmtN(n,n%1?1:0)+(Math.abs(n)===1?' dia':' dias');
 /* "Pedido R$ 4.800 − materiais e serviços R$ 1.200 − ..." (dica do valor na tela) */
-function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais e serviços '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+(l.tx>0?' − taxa da maquininha '+fmt(l.tx):'')+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
+function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais, serviços e frete '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+(l.tx>0?' − taxa da maquininha '+fmt(l.tx):'')+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
 function renderAnaliseEntregues(){
  const corpo=$('dash-analise'),pe=$('dash-analise-pe');if(!corpo)return;
  const {linhas,T}=analiseEntregues();
- $('dash-analise-sub').textContent=(linhas.length>1?'os '+linhas.length+' mais recentes · ':'')+'custo fixo hoje: '+fmt(custoFixoHoraAtual())+' por hora';
- if(!linhas.length){corpo.innerHTML='<tr><td colspan="12" class="an-vazio" style="color:var(--text-muted)">Nenhum pedido entregue ainda.</td></tr>';pe.innerHTML='';return;}
+ $('dash-analise-sub').textContent=(linhas.length>1?'os '+linhas.length+' mais recentes · ':'')+'custo fixo hoje: '+fmt(custoFixoHoraAtual())+' por hora · valores em R$';
+ if(!linhas.length){corpo.innerHTML='<tr><td colspan="13" class="an-vazio" style="color:var(--text-muted)">Nenhum pedido entregue ainda.</td></tr>';pe.innerHTML='';return;}
  const nada=t=>'<span class="an-nada">'+t+'</span>';
+ const rs=v=>fmt(v).replace(/R\$\s*/,'<i class="an-rs">R$ </i>'); /* no computador o R$ fica só no título da tabela */
  const sinal=d=>d>0.005?'+':d<-0.005?'−':'';
- const dif=(d,dh)=>'<span class="an-dif '+(d>0.005?'acima':d<-0.005?'abaixo':'')+'">'+sinal(d)+fmt(Math.abs(d))
-  +(dh===undefined?'':'<small>'+sinal(dh)+fmtHoras(Math.abs(dh))+'</small>')+'</span>';
+ const dif=(d,dh)=>'<span class="an-dif '+(d>0.005?'acima':d<-0.005?'abaixo':'')+'">'+sinal(d)+rs(Math.abs(d))
+  +(dh===undefined?'':'<small>'+sinal(dh)+fmtHoras(Math.round(Math.abs(dh)*10)/10)+'</small>')+'</span>';
  const td=(rot,html,cls)=>'<td class="mono an-v'+(cls?' '+cls:'')+'" data-rot="'+rot+'">'+html+'</td>';
- const comH=(v,h)=>fmt(v)+'<small>'+fmtHoras(h)+'</small>';
+ const comH=(v,h)=>rs(v)+'<small>'+fmtHoras(Math.round(h*10)/10)+'</small>';
  const pctTxt=p=>p===null?'':'<small>'+fmtN(p,0)+'% do pedido</small>';
- const lucroTd=(valor,pct,falta,dica)=>'<td class="mono an-v an-lucro" data-rot="Lucro real"'+(dica?' title="'+esc(dica)+'"':'')+'><span><span style="color:'+(valor<-0.005?'var(--danger)':'var(--success)')+'">'+(valor<-0.005?'−':'')+fmt(Math.abs(valor))+'</span>'
-  +pctTxt(pct)+(falta?'<small class="an-falta">'+falta+'</small>':'')+'</span></td>';
+ const taxaTd=x=>'<td class="mono an-v an-tempo an-taxa" data-rot="Taxa da maquininha"><span>'+(x.real>0.004||x.orc>0.004?rs(x.real)+'<small>previsto '+rs(x.orc)+'</small>':'—')+'</span></td>';
+ const lucroTd=(valor,pct,falta,dica,prev)=>'<td class="mono an-v an-lucro" data-rot="Lucro real"'+(dica?' title="'+esc(dica)+'"':'')+'><span><span style="color:'+(falta?'var(--text-muted)':valor<-0.005?'var(--danger)':'var(--success)')+'">'+(valor<-0.005?'−':'')+rs(Math.abs(valor))+'</span>'
+  +pctTxt(pct)+(prev===undefined?'':'<small>previsto '+(prev<-0.005?'−':'')+rs(Math.abs(prev))+'</small>')+(falta?'<small class="an-falta an-incompleto">Incompleto</small>':'')+(falta?'<small class="an-falta">'+falta+'</small>':'')+'</span></td>';
  const tempoTd=t=>'<td class="mono an-v an-tempo" data-rot="Tempo entre pedido e entrega"'+(t.dias!==null&&t.dias>=0?' title="'+esc('Pedido em '+fmtD(t.ini)+', entregue em '+fmtD(t.ent))+'"':'')+'><span>'
   +(!t.ent?nada('sem data de entrega'):t.dias===null||t.dias<0?nada('datas trocadas'):diasTxt(t.dias)+'<small>'+fmtD(t.ini).slice(0,5)+' → '+fmtD(t.ent).slice(0,5)+'</small>')+'</span></td>';
- corpo.innerHTML=linhas.map(({v,o,quando,g,m,c,l,t})=>{
+ corpo.innerHTML=linhas.map(({v,o,quando,g,m,c,x,p,l,t})=>{
   const abre=canEdit()?' class="an-clica" title="Abrir o pedido" onclick="navigate(\'vendas\');editVenda(\''+v.id+'\')"':'';
   return '<tr'+abre+'><td class="an-ped"><strong class="mono">V-'+pad(v.num)+'</strong> '+esc(cliName(v.cliId))
    +'<small>entregue em '+fmtD(quando)+(o?' · ORC-'+pad(o.num):'')+'</small></td>'
-   +'<td class="an-rot">Materiais e serviços</td>'
-   +td('Orçado',g.aviso?nada(g.aviso):fmt(g.orc),'an-sep')+td('Gasto',g.lancado?fmt(g.real):nada('nada lançado'))+td('Diferença',g.compara?dif(g.real-g.orc):'—')
+   +'<td class="an-rot">Materiais, serviços e frete</td>'
+   +td('Orçado',g.aviso?nada(g.aviso):rs(g.orc),'an-sep')+td('Gasto',g.lancado?rs(g.real):nada('nada lançado'))+td('Diferença',g.compara?dif(g.real-g.orc):'—')
    +'<td class="an-rot">Mão de obra</td>'
    +td('Orçada',m.aviso?nada(m.aviso):comH(m.orc,m.hOrc),'an-sep')+td('Trabalhada',m.lancado?comH(m.real,m.hReal):nada('nada apontado'))+td('Diferença',m.compara?dif(m.real-m.orc,m.hReal-m.hOrc):'—')
    +'<td class="an-rot">Custo fixo da oficina</td>'
    +td('Orçado',c.aviso?nada(c.aviso):comH(c.orc,c.hOrc),'an-sep')+td('Real',c.lancado?comH(c.real,c.hReal):nada('sem horas'))+td('Diferença',c.compara?dif(c.real-c.orc,c.hReal-c.hOrc):'—')
-   +tempoTd(t)+lucroTd(l.valor,l.pct,l.falta,contaLucroReal(l))
+   +taxaTd(x)+tempoTd(t)+lucroTd(l.valor,l.pct,l.falta,contaLucroReal(l),p?p.lucro:undefined)
    +'</tr>';}).join('');
  /* soma só o que dá para comparar; com um pedido só, a soma repetiria a linha */
  if(linhas.length<2){pe.innerHTML='';return;}
  const vazio=td('','—','an-sep')+td('','—')+td('','—');
- pe.innerHTML='<tr><td class="an-ped">Soma<small>orçado × real: só os pedidos que têm o que comparar; tempo: a média; lucro: todos</small></td>'
-  +'<td class="an-rot">Materiais e serviços</td>'
-  +(T.ng?td('Orçado',fmt(T.go),'an-sep')+td('Gasto',fmt(T.gr))+td('Diferença',dif(T.gr-T.go)):vazio)
+ const nums=a=>a.map(v=>'V-'+pad(v.num)).join(', ');
+ pe.innerHTML='<tr><td class="an-ped">Soma<small>'+(T.nl===1?'1 pedido completo':T.nl+' pedidos completos')+(T.fora.length?'. Fora da soma, por falta de lançamento: '+nums(T.fora):'')+'</small></td>'
+  +'<td class="an-rot">Materiais, serviços e frete</td>'
+  +(T.ng?td('Orçado',rs(T.go),'an-sep')+td('Gasto',rs(T.gr))+td('Diferença',dif(T.gr-T.go)):vazio)
   +'<td class="an-rot">Mão de obra</td>'
   +(T.nm?td('Orçada',comH(T.mo,T.ho),'an-sep')+td('Trabalhada',comH(T.mr,T.hr))+td('Diferença',dif(T.mr-T.mo,T.hr-T.ho)):vazio)
   +'<td class="an-rot">Custo fixo da oficina</td>'
   +(T.nc?td('Orçado',comH(T.co,T.hco),'an-sep')+td('Real',comH(T.cr,T.hcr))+td('Diferença',dif(T.cr-T.co,T.hcr-T.hco)):vazio)
+  +(T.nl?taxaTd({orc:T.xo,real:T.xr}):'<td class="mono an-v an-tempo an-taxa" data-rot="Taxa da maquininha"><span>—</span></td>')
   +'<td class="mono an-v an-tempo" data-rot="Tempo entre pedido e entrega (média)"'+(T.nt?' title="Média dos '+T.nt+' pedidos com data de entrega"':'')+'><span>'+(T.nt?diasTxt(Math.round(T.td/T.nt))+'<small>em média</small>':'—')+'</span></td>'
-  +lucroTd(T.lv,T.lt>0?T.lv/T.lt*100:null,'','Soma do lucro real dos '+T.nl+' pedidos da lista')
+  +(T.nl?lucroTd(T.lv,T.lt>0?T.lv/T.lt*100:null,'','Soma do lucro real dos pedidos completos'):'<td class="mono an-v an-lucro" data-rot="Lucro real"><span>—</span></td>')
   +'</tr>';}
 /* o Financeiro mudou com a ficha do pedido aberta: a lista de gastos acompanha */
 function atualizarGastosDoPedidoAberto(){
@@ -21651,8 +21696,14 @@ e não numera nada.
 - Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
   grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
-  real = horas trabalhadas (turnos + apontadas) × custoFixoHoraAtual()
-  (custos fixos de hoje ÷ hmes). O lucro real desconta também esse custo.
+  real = horas de OFICINA × custoFixoHoraAtual() (custos fixos de hoje ÷ hmes).
+  Desde 14/12/2026 a conta é uma só (contaDoPedido) para a ficha do pedido, o
+  painel e o PDF: horas de oficina = o turno mais comprido de cada dia/turno,
+  dividido entre os pedidos dele (horasOficinaTurnos), mais as horas lançadas à
+  mão; orçado de materiais soma frete e comissão da ficha; o lucro previsto é o
+  da ficha do orçamento; a taxa da maquininha tem coluna (prevista × repasses
+  juntados); pedido sem gasto ou sem horas aparece como Incompleto e fica fora
+  da soma. O lucro real desconta também esse custo.
   Dentro do pedido, no quadro de horas, o mesmo comparativo
   (comparativoCustoFixo), embaixo do de mão de obra. E, logo abaixo das
   horas, "Resultado do pedido" (pintarResultadoPedido): os três custos
@@ -23329,13 +23380,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-12.1';
+const APP_VERSAO='2026-12-14.1';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=442;
+const APP_ATUALIZACAO=443;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);
@@ -23521,6 +23572,7 @@ function concluirBoot(){
  if(el&&el.style.display==='block')el.style.display='none';}
 function mostrarDiagnostico(){
  if(BOOT_CONCLUIDO)return;
+ if(esperandoLogin()&&!ULTIMO_ERRO)return; /* a própria tela de espera já explica e oferece saída */
  const el=$('tela-diagnostico');if(!el)return;
  $('diag-texto').textContent=ULTIMO_ERRO
   ?'Um erro interrompeu a abertura. Toque em "Tentar de novo"; se repetir, use "Limpar cache e recarregar".'
@@ -23533,14 +23585,39 @@ setTimeout(mostrarDiagnostico,14000);
 function comPrazo(promessa,ms,valorPadrao){
  return Promise.race([Promise.resolve(promessa).catch(()=>valorPadrao),new Promise(r=>setTimeout(()=>r(valorPadrao),ms))]);}
 
+/* ---- acesso guardado, conexão lenta ----
+   A renovação do acesso já levou 11 s num Wi-Fi ruim. O prazo de 8 s vencia e o ERP pedia a senha de quem já estava
+   dentro. Agora ele avisa e continua esperando: quando a resposta chega, entra sozinho. */
+const esperandoLogin=()=>$('login-screen').classList.contains('esperando');
+function mostrarFormLogin(){$('login-screen').classList.remove('esperando');}
+function estadoEspera(titulo,texto,parou){
+ $('login-espera-titulo').textContent=titulo;$('login-espera-texto').textContent=texto;
+ $('login-roda').style.display=parou?'none':'';
+ $('login-espera-tentar').style.display=parou?'':'none';
+ $('login-espera-senha').style.display='';}
+const semRespostaLogin=()=>estadoEspera('Sem resposta do servidor','Seu acesso continua guardado neste aparelho. Confira a internet e tente de novo.',true);
+setTimeout(()=>{if(!USER&&$('login-espera-senha').style.display==='none')estadoEspera('Conexão lenta, entrando…','Seu acesso está guardado neste aparelho. Não precisa digitar a senha.');},3000);
+setTimeout(()=>{if(!USER)semRespostaLogin();},45000);
+/* parado sem resposta e a internet voltou: recomeça sozinho */
+window.addEventListener('online',()=>{if(!USER&&esperandoLogin()&&$('login-espera-tentar').style.display!=='none')location.reload();});
+async function entrarQuandoResponder(espera){
+ let r=null;try{r=await espera;}catch(e){}
+ const s=r&&r.data&&r.data.session;
+ if(USER)return;
+ if(s&&s.user){try{await entrarComAuth(s.user);}catch(e){if(!USER)semRespostaLogin();}return;}
+ /* com erro, a falta foi da rede e o acesso continua guardado; sem ele, o acesso venceu mesmo */
+ let guardado=null;try{guardado=localStorage.getItem('sb-fzlkuceflazohljpnkgi-auth-token');}catch(e){}
+ if(guardado)semRespostaLogin();else{mostrarFormLogin();focarLoginSePuder();}}
+
 etapaBoot('lendo os dados guardados no aparelho');
 loadDB();
 (async function(){
  etapaBoot('consultando usuários e verificando a sessão');
  /* as duas ao mesmo tempo: uma não precisa do resultado da outra */
+ const esperaSessao=supa.auth.getSession();
  const [,sessao]=await Promise.all([
   comPrazo(carregarUsuariosSupabase(true),8000,false),
-  comPrazo(supa.auth.getSession(),8000,{data:null})]);
+  comPrazo(esperaSessao,8000,{data:null,atrasou:true})]);
  /* 1) sessão do Supabase Auth */
  try{const data=sessao&&sessao.data;
   if(data&&data.session&&data.session.user){
@@ -23553,7 +23630,9 @@ loadDB();
  if(sid){const u=DB.usuarios.find(x=>x.id===sid&&x.status==='Ativo');
   if(u){etapaBoot('montando as telas');USER=u;$('login-screen').classList.add('hidden');afterLogin();concluirBoot();return;}}
  concluirBoot();
- focarLoginSePuder();})();
+ /* 3) a resposta atrasou, mas o acesso está guardado: continua esperando por ela */
+ if(esperandoLogin()&&!USER){entrarQuandoResponder(esperaSessao);return;}
+ mostrarFormLogin();focarLoginSePuder();})();
 </script>
 </body>
 </html>
