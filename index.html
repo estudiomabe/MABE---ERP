@@ -2424,7 +2424,7 @@ try{if(localStorage.getItem('sb-fzlkuceflazohljpnkgi-auth-token')&&!/type=recove
       </div>
       <div>
         <div class="table-wrapper" id="dash-analise-box"><div class="table-toolbar"><div class="table-toolbar-title">Análise dos Últimos Pedidos Entregues<button type="button" class="como-btn" aria-label="Como é calculado" title="Como é calculado" onclick="event.stopPropagation();alternarComo(this)">i</button> <span id="dash-analise-sub" style="font-size:var(--t-micro,10px);color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0"></span></div></div>
-          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais, serviços e frete:</strong> o que a ficha dos itens do orçamento previu (com o frete e a comissão) × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas trabalhadas no pedido (turnos da Produção e horas apontadas). <strong>Custo fixo da oficina:</strong> o rateio do orçamento (aluguel, IPTU, contas e os outros custos fixos, por hora) × as horas em que a oficina ficou ocupada vezes o custo por hora de hoje; quem trabalha no mesmo turno divide a hora, porque o aluguel é um só. Vermelho é acima do orçado; verde, abaixo. <strong>Taxa da maquininha:</strong> a dos repasses juntados no Financeiro; embaixo, a prevista na ficha. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais, serviços e frete gastos − mão de obra trabalhada − custo fixo da oficina − taxa da maquininha − imposto (o % da configuração); embaixo, o lucro previsto no orçamento. <strong>Incompleto:</strong> sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi; o pedido fica fora da soma até o lançamento ser feito.</div>
+          <div class="an-nota">O mesmo comparativo de dentro de cada pedido. <strong>Materiais, serviços e frete:</strong> o que a ficha dos itens do orçamento previu (com o frete e a comissão) × as saídas do Financeiro ligadas ao pedido. <strong>Mão de obra:</strong> as horas da ficha × as horas trabalhadas no pedido (turnos da Produção e horas apontadas). <strong>Custo fixo da oficina:</strong> o rateio do orçamento (aluguel, IPTU, contas e os outros custos fixos, por hora) × as horas em que a oficina ficou ocupada vezes o custo por hora do dia da entrega; quem trabalha no mesmo turno divide a hora, porque o aluguel é um só. Vermelho é acima do orçado; verde, abaixo. <strong>Taxa da maquininha:</strong> a dos repasses juntados no Financeiro; embaixo, a prevista na ficha. <strong>Tempo entre pedido e entrega:</strong> dias corridos da data do pedido até a entrega. <strong>Lucro real:</strong> valor do pedido − materiais, serviços e frete gastos − mão de obra trabalhada − custo fixo da oficina − taxa da maquininha − imposto (o % da configuração); embaixo, o lucro previsto no orçamento. <strong>Incompleto:</strong> sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi; o pedido fica fora da soma até o lançamento ser feito.</div>
           <table><thead><tr><th rowspan="2">Pedido</th><th colspan="3" class="an-g">Materiais, serviços e frete</th><th colspan="3" class="an-g">Mão de obra</th><th colspan="3" class="an-g">Custo fixo da oficina</th><th rowspan="2" class="an-tempo-th an-taxa-th">Taxa da maquininha</th><th rowspan="2" class="an-tempo-th">Tempo entre pedido e entrega</th><th rowspan="2" class="an-lucro-th">Lucro real</th></tr>
           <tr><th class="an-n an-sep">Orçado</th><th class="an-n">Gasto</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçada</th><th class="an-n">Trabalhada</th><th class="an-n">Diferença</th><th class="an-n an-sep">Orçado</th><th class="an-n">Real</th><th class="an-n">Diferença</th></tr></thead>
           <tbody id="dash-analise"></tbody><tfoot id="dash-analise-pe"></tfoot></table></div>
@@ -5766,7 +5766,7 @@ async function gerarPdfDashboard(){if(!guardValores())return;
   doc.text('Análise dos Últimos Pedidos Entregues',marginX,y);
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTED);
   const notaAn=doc.splitTextToSize((linhas.length>1?'Os '+linhas.length+' pedidos entregues mais recentes, fora do período escolhido. ':'')
-   +'Materiais, serviços e frete: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas trabalhadas (turnos e apontadas). Custo fixo da oficina: o rateio do orçamento x as horas em que a oficina ficou ocupada vezes o custo por hora de hoje ('+fmt(custoFixoHoraAtual())+'/h); quem trabalha no mesmo turno divide a hora. Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais, serviços e frete gastos - mão de obra trabalhada - custo fixo da oficina - taxa da maquininha - imposto (o % da configuração). Incompleto: sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o pedido fica fora da soma. Valores em R$.',182);
+   +'Materiais, serviços e frete: o que a ficha do orçamento previu x as saídas do Financeiro ligadas ao pedido. Mão de obra: as horas da ficha x as horas trabalhadas (turnos e apontadas). Custo fixo da oficina: o rateio do orçamento x as horas em que a oficina ficou ocupada vezes o custo por hora do dia da entrega (hoje: '+fmt(custoFixoHoraAtual())+'/h); quem trabalha no mesmo turno divide a hora. Vermelho é acima do orçado; verde, abaixo. Tempo entre pedido e entrega: dias corridos da data do pedido até a entrega. Lucro real: valor do pedido - materiais, serviços e frete gastos - mão de obra trabalhada - custo fixo da oficina - taxa da maquininha - imposto (o % da configuração). Incompleto: sem gasto lançado ou sem horas apontadas, o lucro aparece maior do que foi, e o pedido fica fora da soma. Valores em R$.',182);
   doc.text(notaAn,marginX,y+5);const iniAn=y+5+notaAn.length*3.1+2;
   const RED=[181,64,64],GREEN=[61,107,79];
   const nada=t=>({content:t,styles:{fontStyle:'italic',textColor:MUTED}});
@@ -7371,7 +7371,7 @@ function calcHorasPedido(){
  const orcado=horasOrcadasDoPedido(vAtual),cfOrc=custoFixoOrcadoDoPedido(vAtual);
  /* sem nenhuma hora lançada o bloco de totais não existe, mas o comparativo
     ainda interessa: mostra de quanto é o orçado antes de começar a apontar */
- if(!linhas.length){alvo.innerHTML=(orcado&&orcado.horas?comparativoHoras(0,0,orcado):'')+(cfOrc&&cfOrc.valor?comparativoCustoFixo(0,cfOrc):'');pintarResultadoPedido();return;}
+ if(!linhas.length){alvo.innerHTML=(orcado&&orcado.horas?comparativoHoras(0,0,orcado):'')+(cfOrc&&cfOrc.valor?comparativoCustoFixo(0,cfOrc,0,vAtual):'');pintarResultadoPedido();return;}
  const ordem=[],porTipo={};
  let totH=0,totV=0;
  linhas.forEach(l=>{const nome=nomeMdo(l.tipoId);
@@ -7382,24 +7382,24 @@ function calcHorasPedido(){
     +'<span class="hp-nums"><span>'+fmtHoras(porTipo[nome].h)+'</span><span>'+fmt(porTipo[nome].v)+'</span></span></div>').join('')
   +'<div class="hp-tot-linha hp-tot-geral"><span class="hp-nome">Total</span>'
   +'<span class="hp-nums"><span>'+fmtHoras(totH)+'</span><span style="color:var(--accent)">'+fmt(totV)+'</span></span></div></div>'
-  +comparativoHoras(totH,totV,orcado)+comparativoCustoFixo(horasDoPedidoForm().reduce((s,l)=>s+l.horas,0)+(vAtual?horasOficinaTurnos(vAtual):0),cfOrc,totH);
+  +comparativoHoras(totH,totV,orcado)+comparativoCustoFixo(horasDoPedidoForm().reduce((s,l)=>s+l.horas,0)+(vAtual?horasOficinaTurnos(vAtual):0),cfOrc,totH,vAtual);
  pintarResultadoPedido();}
 /* Custo fixo da oficina (a hora da marcenaria: aluguel, IPTU, contas... ÷ horas/mês): o rateio que o orçamento
    cobrou × as horas em que a oficina ficou ocupada (horasOficinaTurnos: gente junta no mesmo turno divide a hora) vezes
-   o custo por hora de hoje — a mesma conta da Análise dos pedidos entregues.
+   o custo por hora (o do dia da entrega, no pedido entregue; o de hoje, nos outros) — a mesma conta da Análise.
    Sem orçamento vinculado não mostra nada: o comparativo de mão de obra, logo acima, já avisa. */
-function comparativoCustoFixo(totH,cfo,hGente){
+function comparativoCustoFixo(totH,cfo,hGente,v){
  if(!cfo)return '';
  if(!cfo.valor)return '<div class="hp-compara hp-vazio-cmp">O orçamento ORC-'+pad(cfo.orc.num)+' não tem custo fixo da oficina rateado na ficha dos itens.</div>';
- const ch=custoFixoHoraAtual(),real=totH*ch,dv=real-cfo.valor;totH=Math.round(totH*10)/10;const dh=totH-cfo.horas;
+ const ch=custoFixoHoraDoPedido(v),real=totH*ch,dv=real-cfo.valor;totH=Math.round(totH*10)/10;const dh=totH-cfo.horas;
  const linha=(rot,h,v)=>'<div class="hp-tot-linha"><span class="hp-nome">'+rot+'</span>'
   +'<span class="hp-nums"><span>'+fmtHoras(h)+'</span><span>'+fmt(v)+'</span></span></div>';
  const sinal=n=>n>0.0001?'+':(n<-0.0001?'−':'');
- /* a cor e o rótulo vão pelo dinheiro: o custo por hora de hoje pode não ser o do dia do orçamento */
+ /* a cor e o rótulo vão pelo dinheiro: o custo por hora usado aqui pode não ser o do dia do orçamento */
  const estado=dv>0.005?'acima':(dv<-0.005?'abaixo':'');
  const rot=estado==='acima'?'Diferença (acima do orçado)':estado==='abaixo'?'Diferença (abaixo do orçado)':'Diferença (bateu com o orçado)';
  return '<div class="hp-compara">'
-  +'<div class="hp-compara-tit">Custo fixo da oficina × orçamento ORC-'+pad(cfo.orc.num)+' · '+fmt(ch)+' por hora hoje</div>'
+  +'<div class="hp-compara-tit">Custo fixo da oficina × orçamento ORC-'+pad(cfo.orc.num)+' · '+fmt(ch)+' por hora '+(entregaDoPedido(v)?'no dia da entrega':v&&v.status==='Entregue'?'na data do pedido':'hoje')+'</div>'
   +linha('Orçado',cfo.horas,cfo.valor)
   +linha('Gasto',totH,real)
   +'<div class="hp-tot-linha hp-dif '+estado+'"><span class="hp-nome">'+rot+'</span>'
@@ -7864,11 +7864,27 @@ function renderPedidosAndamento(){const alvo=$('dash-andamento');if(!alvo)return
 const DASH_ANALISE_N=6;
 /* as contas, sem desenho: a tela e o PDF do painel mostram as mesmas */
 /* Custo fixo da oficina por hora: o mesmo rateio do orçamento (aluguel, IPTU, água, luz, contador, outros e os
-   extras da configuração, ÷ as horas/mês), com os valores de hoje */
-function custoFixoHoraAtual(){const cf=(DB.config&&DB.config.cf)||{};
+   extras da configuração, ÷ as horas/mês) */
+function custoFixoHoraDe(cf,extras){
  const tot=['aluguel','iptu','agua','energia','contador','outros'].reduce((s,k)=>s+(Number(cf[k])||0),0)
-  +((DB.config&&DB.config.custosFixosExtras)||[]).reduce((s,c)=>s+(Number(c&&c.valor)||0),0);
+  +(extras||[]).reduce((s,c)=>s+(Number(c&&c.valor)||0),0);
  return tot/(Number(cf.hmes)||1);}
+function custoFixoHoraAtual(){return custoFixoHoraDe((DB.config&&DB.config.cf)||{},DB.config&&DB.config.custosFixosExtras);}
+/* Pedido entregue fica com o custo por hora do dia da entrega (pedido de 14/12/2026): mudar o aluguel depois não mexe no
+   resultado dele. config.custoFixoHist = [{ate,hora}]: "antes do dia ate, a hora custava isso". Guarda só os valores
+   que já passaram; do último ate em diante vale o de hoje. Sem histórico, tudo usa o de hoje. */
+const histCustoFixo=h=>(Array.isArray(h)?h:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.ate)&&Number(x.hora)>0)
+ .sort((a,b)=>a.ate.localeCompare(b.ate));
+function custoFixoHoraEm(dia){const x=dia&&histCustoFixo(DB.config&&DB.config.custoFixoHist).find(x=>dia<x.ate);
+ return x?Number(x.hora):custoFixoHoraAtual();}
+/* sem a marca "Entregue em" (pedido antigo), a data do pedido, como na ordem da Análise */
+const custoFixoHoraDoPedido=v=>v&&v.status==='Entregue'?custoFixoHoraEm(entregaDoPedido(v)||String(v.data||'').slice(0,10)):custoFixoHoraAtual();
+/* o histórico depois de salvar a configuração. Duas mudanças no mesmo dia viram uma; voltar ao valor de antes no mesmo
+   dia (digitou errado e corrigiu) desfaz o registro */
+function novoHistCustoFixo(hist,antes,depois,hoje){
+ const h=histCustoFixo(hist),doDia=h.find(x=>x.ate===hoje),igual=(a,b)=>Math.abs(a-b)<1e-6;
+ if(doDia)return igual(Number(doDia.hora),depois)?h.filter(x=>x!==doDia):h;
+ return antes>0&&!igual(antes,depois)?h.concat({ate:hoje,hora:antes}):h;}
 /* o custo fixo que o orçamento do pedido rateou: o de cada item (com os custos fixos do dia em que ele foi salvo,
    composicaoDoItem) vezes a quantidade, e as horas do rateio */
 function custoFixoOrcadoDoPedido(v){const o=v?orcDoPedido(v):null;if(!o)return null;
@@ -7890,7 +7906,7 @@ function horasOficinaTurnos(v,ocup){const m=ocup||ocupacaoDosTurnos();
 function contaDoPedido(v,total,manuais,ocup){
  const o=orcDoPedido(v),go=gastoOrcadoDoPedido(v),ho=horasOrcadasDoPedido(v),co=custoFixoOrcadoDoPedido(v),gs=gastosDoPedido(v);
  const hs=manuais.concat(linhasDosTurnos(v)),soma=(a,k)=>a.reduce((s,x)=>s+(Number(x[k])||0),0);
- const hGente=soma(hs,'horas'),hOficina=soma(manuais,'horas')+horasOficinaTurnos(v,ocup),cfHora=custoFixoHoraAtual();
+ const hGente=soma(hs,'horas'),hOficina=soma(manuais,'horas')+horasOficinaTurnos(v,ocup),cfHora=custoFixoHoraDoPedido(v);
  const impPct=Number(DB.config&&DB.config.cf&&DB.config.cf.imposto)||0,itens=o?itensOrc(o):[];
  const g={orc:go?go.geral:0,real:soma(gs,'val'),lancado:gs.length>0,aviso:!o?'sem orçamento':!go.geral?'ficha sem materiais':''};
  const m={orc:ho?ho.valor:0,hOrc:ho?ho.horas:0,real:soma(hs,'valor'),hReal:hGente,lancado:hs.length>0,aviso:!o?'sem orçamento':!(ho&&ho.horas)?'ficha sem horas':''};
@@ -7899,7 +7915,7 @@ function contaDoPedido(v,total,manuais,ocup){
  [g,m,c].forEach(k=>{k.compara=!k.aviso&&k.lancado;});
  const p=o?{total:soma(itens,'preco'),imp:itens.reduce((s,it)=>s+(Number(it.preco)||0)*(Number(it.imposto)||0)/100,0),lucro:soma(itens,'lucro'),reserva:soma(itens,'reservaVal')}:null; /* reserva: só nas fichas antigas */
  const imp=total*impPct/100,custos=g.real+m.real+c.real+x.real,valor=total-custos-imp;
- return {o,g,m,c,x,p,l:{total,gasto:g.real,mdo:m.real,cf:c.real,tx:x.real,impPct,imp,custos,valor,pct:total>0?valor/total*100:null,
+ return {o,g,m,c,x,p,l:{total,gasto:g.real,mdo:m.real,cf:c.real,cfHora:c.cfHora,hOficina:c.hReal,tx:x.real,impPct,imp,custos,valor,pct:total>0?valor/total*100:null,
   falta:!g.lancado&&!m.lancado?'sem gasto nem mão de obra lançados':!g.lancado?'sem gasto lançado':!m.lancado?'sem mão de obra apontada':''}};}
 function analiseEntregues(){
  const quando=v=>lerMarcaObs(v.obs,'Entregue em')||v.data||'';
@@ -7924,7 +7940,7 @@ function analiseEntregues(){
 /* "1 dia", "19 dias", "no mesmo dia" */
 const diasTxt=n=>n===0?'no mesmo dia':fmtN(n,n%1?1:0)+(Math.abs(n)===1?' dia':' dias');
 /* "Pedido R$ 4.800 − materiais e serviços R$ 1.200 − ..." (dica do valor na tela) */
-function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais, serviços e frete '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+(l.tx>0?' − taxa da maquininha '+fmt(l.tx):'')+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
+function contaLucroReal(l){return 'Pedido '+fmt(l.total)+' − materiais, serviços e frete '+fmt(l.gasto)+' − mão de obra '+fmt(l.mdo)+' − custo fixo da oficina '+fmt(l.cf)+(l.hOficina>0?' ('+fmtHoras(Math.round(l.hOficina*10)/10)+' × '+fmt(l.cfHora)+')':'')+(l.tx>0?' − taxa da maquininha '+fmt(l.tx):'')+' − imposto '+fmtN(l.impPct,l.impPct%1?2:0)+'% '+fmt(l.imp)+' = '+fmt(l.valor);}
 function renderAnaliseEntregues(){
  const corpo=$('dash-analise'),pe=$('dash-analise-pe');if(!corpo)return;
  const {linhas,T}=analiseEntregues();
@@ -20191,16 +20207,27 @@ async function saveCFConfig(){if(!guard())return;
   if(!nome){temVazio=true;return;}
   extras.push({id:r.dataset.id,nome,valor});});
  if(temVazio){toast('Remova ou preencha as linhas de custo fixo sem nome.','error');return;}
- Object.assign(DB.config.cf,{aluguel:num('cfg-aluguel'),iptu:num('cfg-iptu'),agua:num('cfg-agua'),energia:num('cfg-energia'),contador:num('cfg-contador'),outros:num('cfg-outros'),hmes:num('cfg-hmes')||176,imposto:num('cfg-imposto'),markup:num('cfg-markup'),taxaMaquina:num('cfg-taxa-maquina'),saldoInicial:num('cfg-saldo-inicial')});
- DB.config.custosFixosExtras=extras;
- saveDB();log('editar','Configurações','Custos fixos padrão atualizados');saveDB();
- const {error}=await supa.from('config').upsert(Object.entries(DB.config.cf).map(([campo,valor])=>({campo,valor})));
+ const novoCf=Object.assign({},DB.config.cf,{aluguel:num('cfg-aluguel'),iptu:num('cfg-iptu'),agua:num('cfg-agua'),energia:num('cfg-energia'),contador:num('cfg-contador'),outros:num('cfg-outros'),hmes:num('cfg-hmes')||176,imposto:num('cfg-imposto'),markup:num('cfg-markup'),taxaMaquina:num('cfg-taxa-maquina'),saldoInicial:num('cfg-saldo-inicial')});
+ /* o custo por hora que valia até agora, para os pedidos já entregues: o do banco (outro aparelho pode ter mudado),
+    e sem resposta o deste aparelho */
+ let cfAntes=DB.config.cf,exAntes=DB.config.custosFixosExtras,hist=DB.config.custoFixoHist;
+ try{const r=await comPrazoRede(supa.from('config').select('campo,valor').in('campo',['aluguel','iptu','agua','energia','contador','outros','hmes','custosFixosExtras','custoFixoHist']),12000);
+  if(r&&!r.error&&(r.data||[]).length){const m={};r.data.forEach(l=>m[l.campo]=l.valor);
+   cfAntes=Object.assign({},cfAntes,m);
+   if(m.custosFixosExtras){const a=JSON.parse(m.custosFixosExtras);if(Array.isArray(a))exAntes=a;}
+   if(m.custoFixoHist){const a=JSON.parse(m.custoFixoHist);if(Array.isArray(a))hist=a;}}}catch(e){}
+ const horaAntes=custoFixoHoraDe(cfAntes,exAntes),horaNova=custoFixoHoraDe(novoCf,extras);
+ const novoHist=novoHistCustoFixo(hist,horaAntes,horaNova,today());
+ /* numa gravação só: o valor novo não pode entrar sem o registro do antigo */
+ const {error}=await supa.from('config').upsert(Object.entries(novoCf).map(([campo,valor])=>({campo,valor:String(valor)}))
+  .concat({campo:'custosFixosExtras',valor:JSON.stringify(extras)},{campo:'custoFixoHist',valor:JSON.stringify(novoHist)}));
  if(error){toast('Erro ao salvar no Supabase: '+error.message,'error');return;}
- const {error:erroExtras}=await supa.from('config').upsert({campo:'custosFixosExtras',valor:JSON.stringify(extras)});
- if(erroExtras){toast('Erro ao salvar no Supabase: '+erroExtras.message,'error');return;}
+ Object.assign(DB.config.cf,novoCf);DB.config.custosFixosExtras=extras;DB.config.custoFixoHist=novoHist;
+ const mudouHora=Math.abs(horaAntes-horaNova)>=0.005;
+ saveDB();log('editar','Configurações','Custos fixos padrão atualizados'+(mudouHora?': custo por hora de '+fmt(horaAntes)+' para '+fmt(horaNova):''));saveDB();
  Object.entries(DB.config.cf).forEach(([campo,valor])=>syncSheets('config','upsert',{campo,valor}));
  syncSheets('config','upsert',{campo:'custosFixosExtras',valor:JSON.stringify(extras)});
- toast('Configurações de custo salvas!','success');}
+ toast('Configurações de custo salvas!'+(mudouHora?' Custo por hora: '+fmt(horaNova)+' (era '+fmt(horaAntes)+'). Os pedidos já entregues ficam com o custo do dia da entrega.':''),'success',mudouHora?8000:undefined);}
 /* o prazo padrão do orçamento novo, em dias (Configurações de Orçamentos). Sem valor válido, os 15 dias de antes */
 function prazoPadraoOrc(){const n=Math.round(Number(DB.config.cf.prazoOrcDias));return n>=1&&n<=365?n:15;}
 async function saveMetaConfig(){if(!guard())return;
@@ -20267,6 +20294,7 @@ async function carregarConfigSupabase(){
    if(CUR==='servicos')renderServicos();}
   else if(campo==='mdoTipos'){try{const arr=JSON.parse(valor);if(Array.isArray(arr)&&arr.length)DB.config.mdoTipos=arr;}catch(e){}}
   else if(campo==='custosFixosExtras'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.custosFixosExtras=arr;}catch(e){}}
+  else if(campo==='custoFixoHist'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.custoFixoHist=arr;}catch(e){}}
   else if(campo==='temposProducao'){try{const obj=JSON.parse(valor);if(obj&&typeof obj==='object')DB.config.temposProducao=obj;}catch(e){}}
   else if(campo==='folhaPagamento'){try{const arr=JSON.parse(valor);if(Array.isArray(arr))DB.config.folhaPagamento=arr;}catch(e){}}
   else if(campo==='taxasMaquinas'){try{const o=JSON.parse(valor);if(o&&typeof o==='object'&&Array.isArray(o.maquinas))DB.config.taxasMaquinas=o;}catch(e){}
@@ -21528,7 +21556,8 @@ abaixo é o resumo em português.
     taxaMaquina, pixAntecipado, taxaParc1 a taxaParc10, saldoInicial e
     prazoOrcDias (prazo padrão do orçamento novo, em dias; 15 sem valor)
     (hsocio e haux são de antes dos tipos de mão de obra). Os compostos
-    são JSON em texto: custosFixosExtras, mdoTipos, folhaPagamento,
+    são JSON em texto: custosFixosExtras, custoFixoHist ([{ate,hora}]: o
+    custo por hora que valia antes do dia ate), mdoTipos, folhaPagamento,
     empresaInfo, servicos, comissionados, temposProducao, linksProdutos,
     fretesProdutos, fichasProdutos, descricoesProdutos (descrição de cada
     peça do portfólio) e saldoBancoOfx; ultimaImportacaoOfx
@@ -21696,7 +21725,10 @@ e não numera nada.
 - Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
   grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
-  real = horas de OFICINA × custoFixoHoraAtual() (custos fixos de hoje ÷ hmes).
+  real = horas de OFICINA × custoFixoHoraDoPedido (custos fixos ÷ hmes): no
+  pedido entregue, o do dia da entrega; nos outros, o de hoje. Cada mudança
+  nas Configurações de Custo guarda o valor antigo e o dia em custoFixoHist
+  (config), na mesma gravação.
   Desde 14/12/2026 a conta é uma só (contaDoPedido) para a ficha do pedido, o
   painel e o PDF: horas de oficina = o turno mais comprido de cada dia/turno,
   dividido entre os pedidos dele (horasOficinaTurnos), mais as horas lançadas à
@@ -23175,6 +23207,7 @@ function linhasConfigDoBackup(cfg){
  põe('empresaInfo',JSON.stringify(cfg.empresa||{}));
  põe('mdoTipos',JSON.stringify(cfg.mdoTipos||[]));
  põe('custosFixosExtras',JSON.stringify(cfg.custosFixosExtras||[]));
+ if(Array.isArray(cfg.custoFixoHist))põe('custoFixoHist',JSON.stringify(cfg.custoFixoHist));
  põe('folhaPagamento',JSON.stringify(cfg.folhaPagamento||[]));
  põe('servicos',JSON.stringify(cfg.servicos||[]));
  põe('comissionados',JSON.stringify(cfg.comissionados||[]));
@@ -23380,13 +23413,13 @@ async function loadDemoData(){if(!guard())return;
 (function(){const sec=$('section-configuracoes');if(!sec)return;
  ['input','change'].forEach(ev=>sec.addEventListener(ev,()=>{CFG_EDITANDO=true;},true));})();
 /* ================= APP INSTALADO (service worker) ================= */
-const APP_VERSAO='2026-12-14.1';
+const APP_VERSAO='2026-12-14.2';
 /* Quantas vezes o ERP já foi atualizado. Sobe de um a cada publicação, junto de APP_VERSAO
    (e dos dois iguais no sw.js) — é o número que aparece no aviso e nas Configurações. */
 /* escrito aqui embaixo porque o número só existe depois das constantes */
 function escreverVersaoNoLogin(){const el=$('login-versao');
  if(el)el.textContent=rotuloAtualizacao(APP_ATUALIZACAO,APP_VERSAO);}
-const APP_ATUALIZACAO=443;
+const APP_ATUALIZACAO=444;
 /* o número da versão já carrega a data: 2026-10-03.6 vira 03/10/2026 */
 function dataDaVersao(v){
  const d=String(v||'').slice(0,10);

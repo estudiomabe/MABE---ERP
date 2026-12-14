@@ -562,7 +562,8 @@ abaixo é o resumo em português.
     taxaMaquina, pixAntecipado, taxaParc1 a taxaParc10, saldoInicial e
     prazoOrcDias (prazo padrão do orçamento novo, em dias; 15 sem valor)
     (hsocio e haux são de antes dos tipos de mão de obra). Os compostos
-    são JSON em texto: custosFixosExtras, mdoTipos, folhaPagamento,
+    são JSON em texto: custosFixosExtras, custoFixoHist ([{ate,hora}]: o
+    custo por hora que valia antes do dia ate), mdoTipos, folhaPagamento,
     empresaInfo, servicos, comissionados, temposProducao, linksProdutos,
     fretesProdutos, fichasProdutos, descricoesProdutos (descrição de cada
     peça do portfólio) e saldoBancoOfx; ultimaImportacaoOfx
@@ -730,7 +731,10 @@ e não numera nada.
 - Análise dos últimos pedidos entregues (painel e PDF), desde 29/11/2026:
   grupo "Custo fixo da oficina" — orçado = cfRat de cada item do orçamento
   (composicaoDoItem, custos fixos do dia em que o item foi salvo) × qty;
-  real = horas de OFICINA × custoFixoHoraAtual() (custos fixos de hoje ÷ hmes).
+  real = horas de OFICINA × custoFixoHoraDoPedido (custos fixos ÷ hmes): no
+  pedido entregue, o do dia da entrega; nos outros, o de hoje. Cada mudança
+  nas Configurações de Custo guarda o valor antigo e o dia em custoFixoHist
+  (config), na mesma gravação.
   Desde 14/12/2026 a conta é uma só (contaDoPedido) para a ficha do pedido, o
   painel e o PDF: horas de oficina = o turno mais comprido de cada dia/turno,
   dividido entre os pedidos dele (horasOficinaTurnos), mais as horas lançadas à
